@@ -49,10 +49,12 @@ public class TrailHud {
     /** Ощущаемая игроком температура для иконки (с одеждой и огнём). */
     private static float felt;
     private static int feltTick = -1;
-    private static final float MILD_COLD = 10f, MILD_HEAT = 25f, HOT_LIMIT = 35f;
+    private static final float SNOW_LIMIT = -15f, MILD_COLD = 10f, MILD_HEAT = 25f, FIRE_LIMIT = 35f;
+    private static final ResourceLocation TEMP_SNOW = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_snowflake.png");
+    private static final ResourceLocation TEMP_BLUE = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_blue.png");
     private static final ResourceLocation TEMP_NORMAL = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_normal.png");
-    private static final ResourceLocation TEMP_COLD = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_cold.png");
-    private static final ResourceLocation TEMP_HEAT = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_heat.png");
+    private static final ResourceLocation TEMP_RED = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_red.png");
+    private static final ResourceLocation TEMP_FIRE = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_fire.png");
     private static final int ROW = 10, STEP = 8;
     /** Цвета частей тела по состоянию (ТЗ, 4.1) и контур. */
     private static final int OUTLINE = 0xFF1A1A1A, DESTROYED_OUTLINE = 0xFF6A6A6A;
@@ -202,27 +204,20 @@ public class TrailHud {
             feltTick = player.tickCount;
             felt = ClimateEvents.felt(player);
         }
-        boolean cold = felt < ClimateEvents.COLD_LIMIT;
-        boolean heat = felt > HOT_LIMIT;
-        boolean mildCold = !cold && felt < MILD_COLD;
-        boolean mildHeat = !heat && felt > MILD_HEAT;
-        ResourceLocation texture = cold ? TEMP_COLD : heat ? TEMP_HEAT : TEMP_NORMAL;
-        float red = 1f, green = 1f, blue = 1f;
-        if (mildCold) {
-            red = 0.62f;
-            green = 0.80f;
-            blue = 1f;
-        } else if (mildHeat) {
-            red = 1f;
-            green = 0.66f;
-            blue = 0.42f;
-        }
+        boolean extremeCold = felt <= SNOW_LIMIT;
+        boolean cold = felt < MILD_COLD;
+        boolean hot = felt > MILD_HEAT;
+        boolean extremeHeat = felt > FIRE_LIMIT;
+        ResourceLocation texture = extremeCold ? TEMP_SNOW
+                : cold ? TEMP_BLUE
+                : hot ? (extremeHeat ? TEMP_FIRE : TEMP_RED)
+                : TEMP_NORMAL;
         int sx = 0, sy = 0;
         if (cold) {
             // замерзает — иконку трясёт
             sx = player.tickCount % 3 - 1;
             sy = (player.tickCount / 2) % 3 - 1;
-        } else if (heat) {
+        } else if (hot) {
             // жарко — плывёт, как мираж
             double t = (player.tickCount + delta.getGameTimeDeltaPartialTick(true)) * 0.55;
             sx = (int) Math.round(Math.sin(t) * 1.5);
@@ -235,9 +230,7 @@ public class TrailHud {
         int size = (gap & 1) == 1 ? 15 : (gap >= 16 ? 16 : 14);
         int x = gapLeft + (gap - size) / 2 + sx;
         int y = rowY + (9 - size) / 2 + sy;
-        g.setColor(red, green, blue, 1f);
         g.blit(texture, x, y, 0, 0, size, size, 16, 16);
-        g.setColor(1f, 1f, 1f, 1f);
     }
 
     /** Кислород над водой, только пока он тратится; пустые пузыри не рисуются, как в ванилле. */
