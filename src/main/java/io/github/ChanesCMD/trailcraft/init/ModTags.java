@@ -64,4 +64,8 @@ public class ModTags {
             ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "cocoa_logs"));
     /** Блоки угля (топливо угольной горелки — как 9 углей). */
     public static final TagKey<Item> COAL_BLOCKS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "storage_blocks/coal"));
+
+    /** Медицина: её можно использовать правой рукой, даже если рука потеряна (на будущее). */
+    public static final TagKey<Item> MEDICINE = TagKey.create(Registries.ITEM,
+            ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "medicine"));
 }

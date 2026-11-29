@@ -6,6 +6,7 @@ import io.github.ChanesCMD.trailcraft.inventory.BackpackHandler;
 import io.github.ChanesCMD.trailcraft.inventory.BeltHandler;
 import io.github.ChanesCMD.trailcraft.inventory.DeathRecord;
 import io.github.ChanesCMD.trailcraft.inventory.PlayerSlots;
+import io.github.ChanesCMD.trailcraft.health.BodyHealthData;
 import io.github.ChanesCMD.trailcraft.stamina.Stamina;
 import io.github.ChanesCMD.trailcraft.water.Water;
 import net.minecraft.world.entity.player.Player;
@@ -96,6 +97,10 @@ public final class ModAttachments {
     /** Служебное состояние воды на сервере (не сохраняется). */
     public static final Supplier<AttachmentType<Water.Tracker>> WATER_TRACKER = ATTACHMENT_TYPES.register("water_tracker",
             () -> AttachmentType.builder(() -> new Water.Tracker()).build());
+
+    /** HP частей тела (health/BodyHealth). */
+    public static final Supplier<AttachmentType<BodyHealthData>> BODY_HEALTH = ATTACHMENT_TYPES.register("body_health",
+            () -> AttachmentType.<BodyHealthData>builder(() -> new BodyHealthData()).serialize(BodyHealthData.CODEC).build());
 
     private ModAttachments() {}
 }

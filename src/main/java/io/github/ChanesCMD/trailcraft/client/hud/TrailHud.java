@@ -320,13 +320,12 @@ public class TrailHud {
 
     /** Фигурка 18×35: голова 8×8, туловище 8×12, руки 4×12, ноги 4×13, зазоры 1 px. */
     private static void renderBody(GuiGraphics g, int x, int y, Player player) {
-        float fraction = BodyHealth.fraction(player);
-        part(g, x + 5, y, 8, 8, BodyHealth.state(player, Part.HEAD), fraction);
-        part(g, x + 5, y + 9, 8, 12, BodyHealth.state(player, Part.TORSO), fraction);
-        part(g, x, y + 9, 4, 12, BodyHealth.state(player, Part.RIGHT_ARM), fraction);
-        part(g, x + 14, y + 9, 4, 12, BodyHealth.state(player, Part.LEFT_ARM), fraction);
-        part(g, x + 5, y + 22, 4, 13, BodyHealth.state(player, Part.RIGHT_LEG), fraction);
-        part(g, x + 9, y + 22, 4, 13, BodyHealth.state(player, Part.LEFT_LEG), fraction);
+        part(g, x + 5, y, 8, 8, BodyHealth.state(player, Part.HEAD), BodyHealth.fraction(player, Part.HEAD));
+        part(g, x + 5, y + 9, 8, 12, BodyHealth.state(player, Part.TORSO), BodyHealth.fraction(player, Part.TORSO));
+        part(g, x, y + 9, 4, 12, BodyHealth.state(player, Part.RIGHT_ARM), BodyHealth.fraction(player, Part.RIGHT_ARM));
+        part(g, x + 14, y + 9, 4, 12, BodyHealth.state(player, Part.LEFT_ARM), BodyHealth.fraction(player, Part.LEFT_ARM));
+        part(g, x + 5, y + 22, 4, 13, BodyHealth.state(player, Part.RIGHT_LEG), BodyHealth.fraction(player, Part.RIGHT_LEG));
+        part(g, x + 9, y + 22, 4, 13, BodyHealth.state(player, Part.LEFT_LEG), BodyHealth.fraction(player, Part.LEFT_LEG));
     }
 
     /**
