@@ -52,7 +52,6 @@ public class TrailHud {
     private static final float SNOW_LIMIT = -15f, MILD_COLD = 10f, MILD_HEAT = 25f, FIRE_LIMIT = 35f;
     private static final ResourceLocation TEMP_SNOW = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_snowflake.png");
     private static final ResourceLocation TEMP_BLUE = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_blue.png");
-    private static final ResourceLocation TEMP_NORMAL = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_normal.png");
     private static final ResourceLocation TEMP_RED = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_red.png");
     private static final ResourceLocation TEMP_FIRE = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_fire.png");
     private static final int ROW = 10, STEP = 8;
@@ -208,10 +207,13 @@ public class TrailHud {
         boolean cold = felt < MILD_COLD;
         boolean hot = felt > MILD_HEAT;
         boolean extremeHeat = felt > FIRE_LIMIT;
+        if (!cold && !hot) {
+            // третья фаза (норма) — пусто
+            return;
+        }
         ResourceLocation texture = extremeCold ? TEMP_SNOW
                 : cold ? TEMP_BLUE
-                : hot ? (extremeHeat ? TEMP_FIRE : TEMP_RED)
-                : TEMP_NORMAL;
+                : extremeHeat ? TEMP_FIRE : TEMP_RED;
         int sx = 0, sy = 0;
         if (cold) {
             // замерзает — иконку трясёт
