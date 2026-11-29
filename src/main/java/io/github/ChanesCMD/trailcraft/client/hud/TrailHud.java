@@ -320,15 +320,20 @@ public class TrailHud {
 
     /** Фигурка 18×35: голова 8×8, туловище 8×12, руки 4×12, ноги 4×13, зазоры 1 px. */
     private static void renderBody(GuiGraphics g, int x, int y, Player player) {
-        part(g, x + 5, y, 8, 8, BodyHealth.state(player, Part.HEAD));
-        part(g, x + 5, y + 9, 8, 12, BodyHealth.state(player, Part.TORSO));
-        part(g, x, y + 9, 4, 12, BodyHealth.state(player, Part.RIGHT_ARM));
-        part(g, x + 14, y + 9, 4, 12, BodyHealth.state(player, Part.LEFT_ARM));
-        part(g, x + 5, y + 22, 4, 13, BodyHealth.state(player, Part.RIGHT_LEG));
-        part(g, x + 9, y + 22, 4, 13, BodyHealth.state(player, Part.LEFT_LEG));
+        float fraction = BodyHealth.fraction(player);
+        part(g, x + 5, y, 8, 8, BodyHealth.state(player, Part.HEAD), fraction);
+        part(g, x + 5, y + 9, 8, 12, BodyHealth.state(player, Part.TORSO), fraction);
+        part(g, x, y + 9, 4, 12, BodyHealth.state(player, Part.RIGHT_ARM), fraction);
+        part(g, x + 14, y + 9, 4, 12, BodyHealth.state(player, Part.LEFT_ARM), fraction);
+        part(g, x + 5, y + 22, 4, 13, BodyHealth.state(player, Part.RIGHT_LEG), fraction);
+        part(g, x + 9, y + 22, 4, 13, BodyHealth.state(player, Part.LEFT_LEG), fraction);
     }
 
-    private static void part(GuiGraphics g, int x, int y, int w, int h, BodyHealth.State state) {
+    /**
+     * Часть тела как вертикальная полоска HP: цветная (серая/жёлтая/красная) растёт снизу вверх,
+     * сверху остаётся чёрная незаполненная часть — при убывании HP полоска уходит вниз.
+     */
+    private static void part(GuiGraphics g, int x, int y, int w, int h, BodyHealth.State state, float fraction) {
         int color = switch (state) {
             case INTACT -> 0xFF9A9A9A;
             case DAMAGED -> 0xFFE8C33A;
@@ -336,7 +341,15 @@ public class TrailHud {
             case DESTROYED -> 0xFF111111;
             case PROSTHESIS -> 0xFF3F76E4;
         };
-        g.fill(x, y, x + w, y + h, state == BodyHealth.State.DESTROYED ? DESTROYED_OUTLINE : OUTLINE);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, color);
+        boolean destroyed = state == BodyHealth.State.DESTROYED;
+        g.fill(x, y, x + w, y + h, destroyed ? DESTROYED_OUTLINE : OUTLINE);
+        int top = y + 1, bottom = y + h - 1;
+        g.fill(x + 1, top, x + w - 1, bottom, 0xFF111111);
+        if (!destroyed) {
+            int fill = Math.round((bottom - top) * fraction);
+            if (fill > 0) {
+                g.fill(x + 1, bottom - fill, x + w - 1, bottom, color);
+            }
+        }
     }
 }
