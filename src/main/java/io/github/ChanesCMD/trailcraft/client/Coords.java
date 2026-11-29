@@ -3,7 +3,6 @@ package io.github.ChanesCMD.trailcraft.client;
 import io.github.ChanesCMD.trailcraft.TrailCraft;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -41,11 +40,9 @@ public final class Coords {
         return axis("X", x, ClientGear.hasSextant()) + " " + axis("Z", z, preciseZ());
     }
 
-    /** В аду хронометр не работает: Z остаётся грубым, по секторам. */
+    /** Хронометр уточняет Z в любом измерении; в аду скрывается только дата/время в HUD. */
     private static boolean preciseZ() {
-        Minecraft minecraft = Minecraft.getInstance();
-        return ClientGear.hasChronometer() && minecraft.level != null
-                && minecraft.level.dimension() != Level.NETHER;
+        return ClientGear.hasChronometer();
     }
 
     /** «MX 32» — номер чанка, если есть прибор этой оси, иначе «HX 3» — номер сектора. */

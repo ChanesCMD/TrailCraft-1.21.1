@@ -123,8 +123,10 @@ public class TrailHud {
             lines.add(Component.literal(Coords.of(player.getBlockX(), player.getBlockY(), player.getBlockZ())));
         }
         ClientConfig.DateMode dateMode = ClientConfig.dateMode();
-        // дата — с календарём в рюкзаке, время — с хронометром (или GPS) на поясе
-        boolean clock = ClientGear.hasChronometer() || ClientGear.hasGps();
+        boolean nether = player.level().dimension() == net.minecraft.world.level.Level.NETHER;
+        // дата — с календарём в рюкзаке, время — с хронометром (или GPS) на поясе;
+        // в аду время не показываем, но координаты остаются точными, как на поверхности
+        boolean clock = (ClientGear.hasChronometer() || ClientGear.hasGps()) && !nether;
         if ((ClientGear.hasCalendar() || clock) && dateMode != ClientConfig.DateMode.OFF) {
             Calendar date = Calendar.of(player.level().getDayTime(), ServerConfig.daysPerSeason());
             if (dateMode.showDate() && ClientGear.hasCalendar()) {
