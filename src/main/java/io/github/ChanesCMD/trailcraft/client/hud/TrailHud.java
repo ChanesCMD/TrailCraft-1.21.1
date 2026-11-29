@@ -127,7 +127,7 @@ public class TrailHud {
         // дата — с календарём в рюкзаке, время — с хронометром (или GPS) на поясе;
         // в аду время не показываем, но координаты остаются точными, как на поверхности
         boolean clock = (ClientGear.hasChronometer() || ClientGear.hasGps()) && !nether;
-        if ((ClientGear.hasCalendar() || clock) && dateMode != ClientConfig.DateMode.OFF) {
+        if (!nether && (ClientGear.hasCalendar() || clock) && dateMode != ClientConfig.DateMode.OFF) {
             Calendar date = Calendar.of(player.level().getDayTime(), ServerConfig.daysPerSeason());
             if (dateMode.showDate() && ClientGear.hasCalendar()) {
                 lines.add(Component.translatable("gui.trailcraft.hud.date", date.year(),
