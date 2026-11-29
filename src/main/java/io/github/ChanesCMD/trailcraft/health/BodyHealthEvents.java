@@ -123,6 +123,13 @@ public final class BodyHealthEvents {
             BodySync.send(player);
         }
 
+        // Джутовый бинт: временно останавливает кровотечение выбранной конечности.
+        for (int i = 0; i < data.bleedPause.length; i++) {
+            if (data.bleedPause[i] > 0) {
+                data.bleedPause[i]--;
+            }
+        }
+
         // Тело теряет HP от уничтоженных частей: голова — 10 за тик, каждая конечность — 1 в секунду.
         float health = player.getHealth();
         if (data.hp[HEAD.ordinal()] <= 0f) {
@@ -130,7 +137,7 @@ public final class BodyHealthEvents {
         }
         if (player.tickCount % 20 == 0) {
             for (BodyHealth.Part part : new BodyHealth.Part[]{LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG}) {
-                if (data.hp[part.ordinal()] <= 0f) {
+                if (data.hp[part.ordinal()] <= 0f && data.bleedPause[part.ordinal()] <= 0) {
                     health -= 1f;
                 }
             }

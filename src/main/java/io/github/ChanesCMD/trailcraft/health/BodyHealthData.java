@@ -11,6 +11,8 @@ public final class BodyHealthData {
     public final float[] hp;
     /** Оставшиеся тики КД после уничтожения части; 0 — можно лечить. */
     public final int[] cooldown;
+    /** Оставшиеся тики, на которые бинт остановил кровотечение конечности (не сохраняется). */
+    public final int[] bleedPause = new int[BodyHealth.MAX.length];
 
     public BodyHealthData() {
         this.hp = BodyHealth.MAX.clone();

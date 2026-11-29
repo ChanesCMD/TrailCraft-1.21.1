@@ -512,6 +512,8 @@
   Урон тела идёт ванильным hurt (звук и покачивание камеры); урон только конечности — вручную `PLAYER_HURT` +
   `ClientboundHurtAnimationPacket`; в тике мёртвого игрока `die` не повторяется; фигурка HUD сдвигается на 20 px,
   если в левой руке есть предмет.
+  Джутовый бинт (`item/JuteBandageItem`, 2 `trailcraft:cloth`): останавливает кровотечение случайной руки/ноги
+  (не головы) на 10 с через `BodyHealthData.bleedPause`; в `#trailcraft:medicine`, поэтому работает и без правой руки.
 - Креатив: ванильное креативное окно заменено своим — `client/gui/TrailCreativeScreen.java` (подмена —
   `client/ClientCreativeEvents.java`): того же размера и на том же месте, что инвентарь TrailCraft
   (`TrailInventoryScreen.left/top`), сетка `COLS × ROWS` с прокруткой и поиском, хотбар там же, где в инвентаре; клики —

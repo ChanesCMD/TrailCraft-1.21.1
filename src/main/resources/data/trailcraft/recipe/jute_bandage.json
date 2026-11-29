@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trailcraft:cloth"
+    },
+    {
+      "item": "trailcraft:cloth"
+    }
+  ],
+  "result": {
+    "id": "trailcraft:jute_bandage",
+    "count": 1
+  }
+}

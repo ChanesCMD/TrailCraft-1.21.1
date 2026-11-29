@@ -215,6 +215,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STONE_ANVIL);
                         output.accept(ModItems.CLOTH_BLANK);
                         output.accept(ModItems.CLOTH);
+                        output.accept(ModItems.JUTE_BANDAGE);
                         output.accept(ModSmelting.STRAW);
                         output.accept(ModSmelting.UNFIRED_REINFORCED_BRICK);
                         output.accept(ModSmelting.REINFORCED_BRICK);
