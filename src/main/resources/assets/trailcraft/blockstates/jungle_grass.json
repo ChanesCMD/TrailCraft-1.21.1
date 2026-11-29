@@ -1,10 +1,10 @@
 {
   "variants": {
     "half=lower": {
-      "model": "trailcraft:block/jungle_grass_top"
+      "model": "trailcraft:block/jungle_grass_bottom"
     },
     "half=upper": {
-      "model": "trailcraft:block/jungle_grass_bottom"
+      "model": "trailcraft:block/jungle_grass_top"
     }
   }
 }
