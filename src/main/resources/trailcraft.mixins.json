@@ -13,6 +13,8 @@
     "FluidTransportBehaviourMixin",
     "IceBlockMixin",
     "LeavesBlockMixin",
+    "LocateCommandMixin",
+    "ResourceOrTagArgumentMixin",
     "ServerLevelMixin",
     "SmartBlockEntityMixin",
     "SnowLayerBlockMixin",
