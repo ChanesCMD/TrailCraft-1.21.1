@@ -146,16 +146,17 @@ public final class BodyHealthEvents {
             }
         }
 
-        // Тело теряет HP от уничтоженных частей: голова — 10 за тик, каждая конечность — 1 в секунду.
+        // Тело теряет HP от уничтоженных частей: голова — 10 за тик, конечности вместе — 2 HP за 2 секунды.
         float before = player.getHealth();
         float health = before;
         if (data.hp[HEAD.ordinal()] <= 0f) {
             health -= 10f;
         }
-        if (player.tickCount % 20 == 0) {
+        if (player.tickCount % 40 == 0) {
             for (BodyHealth.Part part : new BodyHealth.Part[]{LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG}) {
                 if (data.hp[part.ordinal()] <= 0f && data.bleedPause[part.ordinal()] <= 0) {
-                    health -= 1f;
+                    health -= 2f;
+                    break;
                 }
             }
         }
@@ -167,15 +168,17 @@ public final class BodyHealthEvents {
                     SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 0.35f, 1f);
         }
         if (health <= 0f) {
-            player.setHealth(0f);
+            // Причиной становится последний удар, а не кровотечение, если удар был не от крови.
             DamageSource deathCause;
-            if (data.bleedDamage >= 3f) {
-                deathCause = player.damageSources().source(BLEEDING);
-            } else if (data.lastCause != null) {
+            if (data.lastCause != null) {
                 deathCause = data.lastCause;
+            } else if (data.bleedDamage >= 3f) {
+                deathCause = player.damageSources().source(BLEEDING);
             } else {
                 deathCause = player.damageSources().generic();
             }
+            player.getCombatTracker().recordDamage(deathCause, before);
+            player.setHealth(0f);
             player.die(deathCause);
             return;
         }
