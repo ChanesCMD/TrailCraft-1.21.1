@@ -51,9 +51,9 @@ public class TrailHud {
     private static int feltTick = -1;
     private static final float SNOW_LIMIT = -15f, MILD_COLD = 10f, MILD_HEAT = 25f, FIRE_LIMIT = 35f;
     private static final ResourceLocation TEMP_SNOW = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_snowflake.png");
-    private static final ResourceLocation TEMP_BLUE = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_blue.png");
-    private static final ResourceLocation TEMP_RED = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_red.png");
+    private static final ResourceLocation TEMP_SNOW_SMALL = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_snowflake_small.png");
     private static final ResourceLocation TEMP_FIRE = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_fire.png");
+    private static final ResourceLocation TEMP_FIRE_SMALL = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_fire_small.png");
     private static final int ROW = 10, STEP = 8;
     /** Цвета частей тела по состоянию (ТЗ, 4.1) и контур. */
     private static final int OUTLINE = 0xFF1A1A1A, DESTROYED_OUTLINE = 0xFF6A6A6A;
@@ -203,22 +203,24 @@ public class TrailHud {
             feltTick = player.tickCount;
             felt = ClimateEvents.felt(player);
         }
-        boolean extremeCold = felt <= SNOW_LIMIT;
+        boolean bigCold = felt <= SNOW_LIMIT;
         boolean cold = felt < MILD_COLD;
         boolean hot = felt > MILD_HEAT;
-        boolean extremeHeat = felt > FIRE_LIMIT;
+        boolean bigHeat = felt > FIRE_LIMIT;
         if (!cold && !hot) {
             // третья фаза (норма) — пусто
             return;
         }
-        ResourceLocation texture = extremeCold ? TEMP_SNOW
-                : cold ? TEMP_BLUE
-                : extremeHeat ? TEMP_FIRE : TEMP_RED;
+        ResourceLocation texture = cold
+                ? (bigCold ? TEMP_SNOW : TEMP_SNOW_SMALL)
+                : (bigHeat ? TEMP_FIRE : TEMP_FIRE_SMALL);
         int sx = 0, sy = 0;
         if (cold) {
-            // замерзает — иконку трясёт
-            sx = player.tickCount % 3 - 1;
-            sy = (player.tickCount / 2) % 3 - 1;
+            // большая снежинка трясётся всегда, маленькая — изредка
+            if (bigCold || player.tickCount % 80 < 12) {
+                sx = player.tickCount % 3 - 1;
+                sy = (player.tickCount / 2) % 3 - 1;
+            }
         } else if (hot) {
             // жарко — плывёт, как мираж
             double t = (player.tickCount + delta.getGameTimeDeltaPartialTick(true)) * 0.55;
