@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "S"
+  ],
+  "key": {
+    "C": {
+      "tag": "minecraft:coals"
+    },
+    "S": {
+      "item": "trailcraft:stick_processed"
+    }
+  },
+  "result": {
+    "id": "trailcraft:torch",
+    "count": 4
+  }
+}

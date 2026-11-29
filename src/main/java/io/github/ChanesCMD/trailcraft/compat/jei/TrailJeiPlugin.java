@@ -109,32 +109,12 @@ public class TrailJeiPlugin implements IModPlugin {
     }
 
     /**
-     * Убирает из JEI то, чего в мире TrailCraft нет: печь, коптильню, доменную печь, варку зелий (и автоматическую варку
-     * Create в смесителе), компостер, топливо; ванильное на наковальне и точиле (Create остаётся); верстаки из
-     * автоматического сжатия Create; ванильные костры, сёдла, конскую броню, ванильные траву и семена.
+     * Ничего не скрываем: в JEI должны быть видны рецепты всех предметов мода, Create и ингредиентов,
+     * нужных для их крафта (в том числе ванильные печь, наковальня, сжатие и т. п.).
      */
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
-        IRecipeManager recipes = runtime.getRecipeManager();
-        for (RecipeType<?> type : List.of(RecipeTypes.SMELTING, RecipeTypes.SMOKING, RecipeTypes.BLASTING,
-                RecipeTypes.BREWING, RecipeTypes.COMPOSTING, RecipeTypes.FUELING)) {
-            recipes.hideRecipeCategory(type);
-        }
-        recipes.getRecipeType(ResourceLocation.fromNamespaceAndPath("create", "automatic_brewing"))
-                .ifPresent(recipes::hideRecipeCategory);
-        recipes.hideRecipes(RecipeTypes.ANVIL, recipes.createRecipeLookup(RecipeTypes.ANVIL).get()
-                .filter(r -> vanilla(r.getLeftInputs())).toList());
-        recipes.hideRecipes(RecipeTypes.GRINDSTONE, recipes.createRecipeLookup(RecipeTypes.GRINDSTONE).get()
-                .filter(r -> vanilla(r.getTopInputs())).toList());
-        recipes.getRecipeType(ResourceLocation.fromNamespaceAndPath("create", "packing"))
-                .ifPresent(type -> hideWorkbenches(recipes, type));
-        List<ItemStack> hidden = new ArrayList<>();
-        for (Item item : List.of(Items.CAMPFIRE, Items.SOUL_CAMPFIRE, Items.SADDLE, Items.LEATHER_HORSE_ARMOR,
-                Items.IRON_HORSE_ARMOR, Items.GOLDEN_HORSE_ARMOR, Items.DIAMOND_HORSE_ARMOR, Items.SHORT_GRASS,
-                Items.TALL_GRASS, Items.FERN, Items.LARGE_FERN, Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS)) {
-            hidden.add(new ItemStack(item));
-        }
-        runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hidden);
+        // Намеренно пусто.
     }
 
     /** Все предметы — ванильные (minecraft). */
@@ -161,6 +141,10 @@ public class TrailJeiPlugin implements IModPlugin {
         registration.addRecipes(LARGE_BLOOMERY, largeBloomery());
         registration.addRecipes(HANDWORK, handwork());
         registration.addRecipes(APIARY, apiary());
+        registration.addIngredientInfo(new ItemStack(ModItems.PLANTAIN_LEAF.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.trailcraft.plantain_leaf"));
+        registration.addIngredientInfo(new ItemStack(ModItems.JUTE_BANDAGE.get()), VanillaTypes.ITEM_STACK,
+                Component.translatable("jei.trailcraft.jute_bandage"));
     }
 
     /** Пасека: соты каждого вида, виды, которые выводятся из двух других, и дикие ульи. */

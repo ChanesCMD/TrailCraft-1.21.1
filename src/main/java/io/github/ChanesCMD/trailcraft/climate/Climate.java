@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -40,6 +41,8 @@ public final class Climate {
     /** Огонь рядом: радиус поиска, тепло вплотную у горящего блока (костёр, печь, огонь), у лавы, предел. */
     public static final int HEAT_RADIUS = 4;
     public static final float FIRE_HEAT = 18f, LAVA_HEAT = 22f, MAX_HEAT = 30f;
+    /** Факел рядом греет на 2 °C. */
+    public static final float TORCH_HEAT = 2f;
 
     private Climate() {}
 
@@ -112,6 +115,9 @@ public final class Climate {
             return LAVA_HEAT;
         }
         Block block = state.getBlock();
+        if (block instanceof TorchBlock) {
+            return TORCH_HEAT;
+        }
         boolean stove = block instanceof CampfireBlock || block instanceof AbstractFurnaceBlock
                 || block instanceof TrailCampfireBlock || block instanceof BloomeryBlock;
         return stove && state.getValue(BlockStateProperties.LIT) ? FIRE_HEAT : 0;

@@ -32,6 +32,8 @@ public final class ClimateEvents {
     public static final int OTHER_CLOTHING_WARMTH = 3;
     /** На сколько градусов недостатка тепла замерзание идёт на 1 тик быстрее. */
     public static final float DEGREES_PER_RATE = 8f;
+    /** Прыжок во время спринта греет на 2 °C. */
+    public static final float SPRINT_JUMP_HEAT = 2f;
 
     /** Недостаток тепла у игрока (°C), пересчитывается раз в секунду. */
     private static final Map<Player, Float> DEFICIT = new WeakHashMap<>();
@@ -41,7 +43,9 @@ public final class ClimateEvents {
     /** Ощущаемая игроком температура: воздух, огонь рядом, одежда. */
     public static float felt(Player player) {
         Level level = player.level();
-        return Climate.air(level, player.blockPosition()) + Climate.heat(level, player.blockPosition()) + insulation(player);
+        float activity = player.isSprinting() && !player.onGround() ? SPRINT_JUMP_HEAT : 0f;
+        return Climate.air(level, player.blockPosition()) + Climate.heat(level, player.blockPosition())
+                + insulation(player) + activity;
     }
 
     /** Сколько градусов тепла даёт одежда в слотах «Тепло». */

@@ -128,7 +128,8 @@ public class InventoryEvents {
 
         boolean hadBackpack = loot.stream().anyMatch(stack -> stack.getItem() instanceof BackpackItem);
         // Могила ставится при любой смерти, даже без рюкзака и пустая: по ней видно место смерти
-        BlockPos gravePos = GraveBlock.place(player, loot, now);
+        String cause = event.getSource().getLocalizedDeathMessage(player).getString();
+        BlockPos gravePos = GraveBlock.place(player, loot, now, cause);
         event.getDrops().clear();
         if (gravePos == null) {
             // Места под могилу нет — вещи выпадают как обычно

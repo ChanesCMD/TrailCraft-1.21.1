@@ -2,6 +2,7 @@ package io.github.ChanesCMD.trailcraft.init;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
 import io.github.ChanesCMD.trailcraft.inventory.BarrelMenu;
+import io.github.ChanesCMD.trailcraft.inventory.GraveMenu;
 import io.github.ChanesCMD.trailcraft.inventory.TrailInventoryMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
@@ -19,6 +20,10 @@ public final class ModMenus {
     /** Окно бочки: бак, шкуры в танине, кожа (BarrelMenu). */
     public static final DeferredHolder<MenuType<?>, MenuType<BarrelMenu>> BARREL =
             MENUS.register("barrel", () -> new MenuType<>(BarrelMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    /** Окно могилы: 6 рядов вещей, живой таймер и причина смерти. */
+    public static final DeferredHolder<MenuType<?>, MenuType<GraveMenu>> GRAVE =
+            MENUS.register("grave", () -> new MenuType<>(GraveMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     private ModMenus() {}
 }

@@ -2,6 +2,7 @@ package io.github.ChanesCMD.trailcraft.block.entity;
 
 import io.github.ChanesCMD.trailcraft.init.ModBlockEntities;
 import io.github.ChanesCMD.trailcraft.inventory.DeathRecord;
+import io.github.ChanesCMD.trailcraft.inventory.GraveMenu;
 import io.github.ChanesCMD.trailcraft.item.BackpackItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -12,7 +13,6 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,6 +31,8 @@ public class GraveBlockEntity extends BaseContainerBlockEntity {
     private String ownerName = "";
     /** Реальное время смерти (мс); по нему могила связана с записью журнала смертей. */
     private long deathTime;
+    /** Причина смерти, записанная при смерти. */
+    private String cause = "";
 
     public GraveBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.GRAVE.get(), pos, state);
@@ -60,6 +62,15 @@ public class GraveBlockEntity extends BaseContainerBlockEntity {
         return ownerName;
     }
 
+    public void setCause(String cause) {
+        this.cause = cause == null ? "" : cause;
+        setChanged();
+    }
+
+    public String getCause() {
+        return cause;
+    }
+
     public boolean hasBackpack() {
         return items.stream().anyMatch(stack -> stack.getItem() instanceof BackpackItem);
     }
@@ -83,10 +94,8 @@ public class GraveBlockEntity extends BaseContainerBlockEntity {
 
     @Override
     protected Component getDefaultName() {
-        long left = privateFor();
-        return left > 0
-                ? Component.translatable("container.trailcraft.grave.timer", ownerName, formatDuration(left))
-                : Component.translatable("container.trailcraft.grave", ownerName);
+        return Component.translatable("container.trailcraft.grave.cause", ownerName,
+                cause.isEmpty() ? "?" : cause);
     }
 
     @Override
@@ -101,7 +110,7 @@ public class GraveBlockEntity extends BaseContainerBlockEntity {
 
     @Override
     protected AbstractContainerMenu createMenu(int containerId, Inventory inventory) {
-        return ChestMenu.sixRows(containerId, inventory, this);
+        return new GraveMenu(containerId, inventory, this);
     }
 
     @Override
@@ -126,6 +135,7 @@ public class GraveBlockEntity extends BaseContainerBlockEntity {
         }
         tag.putString("owner_name", ownerName);
         tag.putLong("death_time", deathTime);
+        tag.putString("cause", cause);
     }
 
     @Override
@@ -136,5 +146,6 @@ public class GraveBlockEntity extends BaseContainerBlockEntity {
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
         ownerName = tag.getString("owner_name");
         deathTime = tag.getLong("death_time");
+        cause = tag.getString("cause");
     }
 }

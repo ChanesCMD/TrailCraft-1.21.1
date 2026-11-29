@@ -58,6 +58,7 @@ public class ClientInventoryEvents {
             event.register(ModSmelting.BLOOMERY_MENU.get(), BloomeryScreen::new);
             event.register(ModSmelting.LARGE_BLOOMERY_MENU.get(), LargeBloomeryScreen::new);
             event.register(ModMenus.BARREL.get(), io.github.ChanesCMD.trailcraft.client.gui.BarrelScreen::new);
+            event.register(ModMenus.GRAVE.get(), io.github.ChanesCMD.trailcraft.client.gui.GraveScreen::new);
             event.register(io.github.ChanesCMD.trailcraft.init.ModBees.APIARY_MENU.get(), io.github.ChanesCMD.trailcraft.client.gui.ApiaryScreen::new);
         }
     }

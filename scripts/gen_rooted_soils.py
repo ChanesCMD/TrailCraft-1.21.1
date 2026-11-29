@@ -65,7 +65,7 @@ def main():
         merged = base.copy()
         merged.alpha_composite(roots)
         # слегка контрастные корни: на светлой почве притемняем, на тёмной подсвечиваем
-        shift = {"zheltozem": 0.82, "burozem": 1.0, "chernozem": 1.22}.get(soil, 1.0)
+        shift = {"zheltozem": 1.12, "burozem": 1.0, "chernozem": 0.90}.get(soil, 1.0)
         if shift != 1.0:
             px = merged.load()
             root_px = roots.load()

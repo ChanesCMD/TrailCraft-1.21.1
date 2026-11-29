@@ -139,7 +139,7 @@ public class GraveBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
      * (в радиусе SEARCH_RADIUS). Что не влезло в могилу, выпадает рядом. @return позиция могилы или null, если места нет
      */
     @Nullable
-    public static BlockPos place(ServerPlayer player, List<ItemStack> items, long deathTime) {
+    public static BlockPos place(ServerPlayer player, List<ItemStack> items, long deathTime, String cause) {
         Level level = player.level();
         BlockPos pos = findSpot(level, player.blockPosition());
         if (pos == null) {
@@ -151,6 +151,7 @@ public class GraveBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
             return null;
         }
         grave.setOwner(player, deathTime);
+        grave.setCause(cause);
         int slot = 0;
         for (ItemStack stack : items) {
             if (slot < GraveBlockEntity.SIZE) {

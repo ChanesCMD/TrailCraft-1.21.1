@@ -166,7 +166,7 @@ public final class BodyHealthEvents {
         }
         if (bleeding && player.tickCount % 2 == 0) {
             ServerLevel level = player.serverLevel();
-            for (int i = 0; i < 2; i++) {
+            for (int i = 0; i < 1; i++) {
                 double px = player.getX() + (player.getRandom().nextDouble() - 0.5) * 0.8;
                 double py = player.getY() + 0.4 + player.getRandom().nextDouble() * 1.0;
                 double pz = player.getZ() + (player.getRandom().nextDouble() - 0.5) * 0.8;
