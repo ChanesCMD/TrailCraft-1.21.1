@@ -2,10 +2,13 @@ package io.github.ChanesCMD.trailcraft.health;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
 import io.github.ChanesCMD.trailcraft.init.ModParticles;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -35,6 +38,8 @@ import static io.github.ChanesCMD.trailcraft.health.BodyHealth.Part.*;
 @EventBusSubscriber(modid = TrailCraft.MODID)
 public final class BodyHealthEvents {
     private static final ResourceLocation ONE_LEG = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "one_leg");
+    private static final ResourceKey<DamageType> BLEEDING = ResourceKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "bleeding"));
 
     @SubscribeEvent
     public static void onDamage(LivingIncomingDamageEvent event) {
@@ -156,7 +161,7 @@ public final class BodyHealthEvents {
         }
         if (health <= 0f) {
             player.setHealth(0f);
-            player.die(player.damageSources().generic());
+            player.die(player.damageSources().source(BLEEDING));
             return;
         }
         if (health < player.getHealth()) {

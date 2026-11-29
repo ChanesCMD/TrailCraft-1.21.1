@@ -544,6 +544,7 @@
   "item.trailcraft.steel_sickle": "Steel Sickle",
   "item.trailcraft.steel_spear": "Steel Spear",
   "enchantment.trailcraft.lunge": "Lunge",
+  "death.attack.bleeding": "%1$s bled to death",
   "death.attack.trailcraft.thirst": "%1$s died of thirst",
   "death.attack.trailcraft.thirst.player": "%1$s died of thirst while fighting %2$s",
   "item.trailcraft.wooden_ruler": "Wooden Ruler",
