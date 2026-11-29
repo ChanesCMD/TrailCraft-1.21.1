@@ -226,8 +226,9 @@ def models(client):
     for item, texture in flat.items():
         write(f"assets/{NS}/models/item/{item}.json",
               {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:{texture}"}})
-    for block in ("cactus", "dried_seaweed_block"):
-        write(f"assets/{NS}/models/item/{block}.json", {"parent": f"{NS}:block/{block}"})
+    write(f"assets/{NS}/models/item/cactus.json", {"parent": "minecraft:item/generated",
+                                                    "textures": {"layer0": f"{NS}:item/cactus"}})
+    write(f"assets/{NS}/models/item/dried_seaweed_block.json", {"parent": f"{NS}:block/dried_seaweed_block"})
 
 
 def swap_name(name):

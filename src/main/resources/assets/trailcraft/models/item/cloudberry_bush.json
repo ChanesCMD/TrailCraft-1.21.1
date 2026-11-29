@@ -1,3 +1,5 @@
 {
-  "parent": "trailcraft:block/cloudberry_bush_stage3"
-}
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trailcraft:item/cloudberry_bush"
+  }

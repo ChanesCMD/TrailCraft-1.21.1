@@ -1,3 +1,5 @@
 {
-  "parent": "trailcraft:block/blackberry_bush_stage3"
-}
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trailcraft:item/blackberry_bush"
+  }

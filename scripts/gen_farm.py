@@ -224,13 +224,13 @@ def models():
             stage = f"{berry}_bush_stage{i}"
             tinted_cross(stage, overlay=has_overlay(stage))
         blockstate(f"{berry}_bush", {f"age={i}": f"{berry}_bush_stage{i}" for i in range(4)})
-        block_item_model(f"{berry}_bush", f"{berry}_bush_stage3")
+        item_model(f"{berry}_bush", f"{NS}:item/{berry}_bush")
         item_model(berry)
 
     for plant in ("wild_carrot", "wild_potato"):
         tinted_cross(plant, overlay=has_overlay(plant))
         blockstate(plant, {"": plant})
-        block_item_model(plant, plant)
+        item_model(plant, f"{NS}:item/{plant}")
 
     for plant, *_ in PLANTS:
         if plant == "cattail":
@@ -242,16 +242,16 @@ def models():
                 "half=upper,waterlogged=false": "cattail_top",
                 "half=upper,waterlogged=true": "cattail_top",
             })
-            block_item_model("cattail", "cattail_top")
+            item_model("cattail", f"{NS}:item/cattail")
         else:
             tinted_cross(plant, overlay=has_overlay(plant))
             blockstate(plant, {"": plant})
-            block_item_model(plant, plant)
+            item_model(plant, f"{NS}:item/{plant}")
 
     tinted_cross("wild_jute_bottom", overlay=has_overlay("wild_jute_bottom"))
     tinted_cross("wild_jute_top", overlay=has_overlay("wild_jute_top"))
     blockstate("wild_jute", {"half=lower": "wild_jute_bottom", "half=upper": "wild_jute_top"})
-    block_item_model("wild_jute", "wild_jute_top")
+    item_model("wild_jute", f"{NS}:item/wild_jute")
 
     # Посевы джута: все стадии в два блока (рисунок автора — scripts/templates/jute_stages.png), на 4-й — цветы
     variants = {}

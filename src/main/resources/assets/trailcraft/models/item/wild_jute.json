@@ -1,3 +1,5 @@
 {
-  "parent": "trailcraft:block/wild_jute_top"
-}
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trailcraft:item/wild_jute"
+  }

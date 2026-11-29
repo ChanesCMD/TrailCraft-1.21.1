@@ -1,3 +1,5 @@
 {
-  "parent": "trailcraft:block/plantain"
-}
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trailcraft:item/plantain"
+  }

@@ -1,0 +1,49 @@
+"""Плоские иконки растений: база умножается на цвет травы, сверху — overlay (цветы/ягоды).
+Модели блоков при этом остаются объёмными; плоскими становятся только предметы и выброшенные растения."""
+from PIL import Image
+import os
+
+NS = 'trailcraft'
+ROOT = 'src/main/resources/assets/trailcraft'
+GRASS = (0x91, 0xBD, 0x59)
+
+# item -> (текстура основы, есть ли overlay)
+PLANTS = {
+    'cattail': ('cattail_top', True),
+    'wild_jute': ('wild_jute_top', True),
+    'columbine': ('columbine', True),
+    'millet': ('millet', True),
+    'nettle': ('nettle', True),
+    'plantain': ('plantain', True),
+    'wormwood': ('wormwood', True),
+    'wild_carrot': ('wild_carrot', True),
+    'wild_potato': ('wild_potato', True),
+    'blackberry_bush': ('blackberry_bush_stage3', True),
+    'cloudberry_bush': ('cloudberry_bush_stage3', True),
+    'currant_bush': ('currant_bush_stage3', True),
+    'gooseberry_bush': ('gooseberry_bush_stage3', True),
+    'cactus': ('cactus_side', False),
+}
+
+
+def load(path):
+    return Image.open(os.path.join(ROOT, 'textures', 'block', path + '.png')).convert('RGBA')
+
+
+os.makedirs(os.path.join(ROOT, 'textures', 'item'), exist_ok=True)
+for item, (tex, overlay) in PLANTS.items():
+    base = load(tex)
+    if item != 'cactus':
+        px = base.load()
+        for y in range(base.height):
+            for x in range(base.width):
+                r, g, b, a = px[x, y]
+                px[x, y] = (r * GRASS[0] // 255, g * GRASS[1] // 255, b * GRASS[2] // 255, a)
+    if overlay:
+        base.alpha_composite(load(tex + '_overlay'))
+    base.save(os.path.join(ROOT, 'textures', 'item', item + '.png'))
+    model = os.path.join(ROOT, 'models', 'item', item + '.json')
+    with open(model, 'w', encoding='utf-8') as f:
+        f.write('{\n  "parent": "minecraft:item/generated",\n  "textures": {\n'
+                f'    "layer0": "{NS}:item/{item}"\n  }}\n')
+print('ok')

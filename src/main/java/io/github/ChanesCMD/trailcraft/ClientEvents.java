@@ -193,19 +193,6 @@ public class ClientEvents {
                 ModItems.CLAY_RED_GRASS.get(),
                 ModItems.GRASS_SMALL.get(),
                 ModItems.GRASS_MEDIUM.get(),
-                ModItems.GRASS_TALL.get(),
-                ModItems.MILLET.get(),
-                ModItems.NETTLE.get(),
-                ModItems.PLANTAIN.get(),
-                ModItems.WORMWOOD.get(),
-                ModItems.COLUMBINE.get(),
-                ModItems.CATTAIL.get(),
-                ModItems.WILD_CARROT.get(),
-                ModItems.WILD_POTATO.get(),
-                ModItems.WILD_JUTE.get(),
-                ModItems.CURRANT_BUSH.get(),
-                ModItems.CLOUDBERRY_BUSH.get(),
-                ModItems.GOOSEBERRY_BUSH.get(),
-                ModItems.BLACKBERRY_BUSH.get());
+                ModItems.GRASS_TALL.get());
     }
 }
