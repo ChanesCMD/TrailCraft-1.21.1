@@ -3,6 +3,7 @@ package io.github.ChanesCMD.trailcraft.client;
 import io.github.ChanesCMD.trailcraft.TrailCraft;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -29,7 +30,7 @@ public final class Coords {
         if (ClientGear.hasAltimeter()) {
             line += " " + height(y);
         }
-        return line + " " + axis("Z", z, ClientGear.hasChronometer());
+        return line + " " + axis("Z", z, preciseZ());
     }
 
     /** Точка на карте: только X и Z. */
@@ -37,7 +38,14 @@ public final class Coords {
         if (ClientGear.hasGps()) {
             return "X " + x + " Z " + z;
         }
-        return axis("X", x, ClientGear.hasSextant()) + " " + axis("Z", z, ClientGear.hasChronometer());
+        return axis("X", x, ClientGear.hasSextant()) + " " + axis("Z", z, preciseZ());
+    }
+
+    /** В аду хронометр не работает: Z остаётся грубым, по секторам. */
+    private static boolean preciseZ() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return ClientGear.hasChronometer() && minecraft.level != null
+                && minecraft.level.dimension() != Level.NETHER;
     }
 
     /** «MX 32» — номер чанка, если есть прибор этой оси, иначе «HX 3» — номер сектора. */

@@ -4,6 +4,7 @@ import io.github.ChanesCMD.trailcraft.client.TrueDarkness;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import net.minecraft.util.Mth;
@@ -34,6 +35,9 @@ public abstract class LightTextureMixin {
         if (level == null) {
             return original;
         }
+        if (level.dimension() == Level.NETHER) {
+            return original * 0.45f;
+        }
         return original * (1f - TrueDarkness.strength(level));
     }
 
@@ -41,6 +45,10 @@ public abstract class LightTextureMixin {
     private void trailcraft$notGamma(float value, CallbackInfoReturnable<Float> cir) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
+            return;
+        }
+        if (level.dimension() == Level.NETHER) {
+            cir.setReturnValue(Mth.lerp(0.45f, cir.getReturnValueF(), value));
             return;
         }
         float strength = TrueDarkness.strength(level);
