@@ -159,10 +159,11 @@ public class ModCreativeTabs {
                         // Ил (1)
                         output.accept(ModBlocks.SILT);
 
-                        // Трава (3)
+                        // Трава (4)
                         output.accept(ModBlocks.GRASS_MEDIUM);
                         output.accept(ModBlocks.GRASS_SMALL);
                         output.accept(ModBlocks.GRASS_TALL);
+                        output.accept(ModItems.JUNGLE_GRASS);
 
                         // Дикие растения, джут
                         output.accept(ModItems.CURRANT_BUSH);
@@ -172,7 +173,6 @@ public class ModCreativeTabs {
                         output.accept(ModItems.WILD_CARROT);
                         output.accept(ModItems.WILD_POTATO);
                         output.accept(ModItems.WILD_JUTE);
-                        output.accept(ModItems.JUNGLE_GRASS);
                         output.accept(ModItems.MILLET);
                         output.accept(ModItems.NETTLE);
                         output.accept(ModItems.PLANTAIN);

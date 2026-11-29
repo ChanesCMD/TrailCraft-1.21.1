@@ -147,12 +147,14 @@ public final class BodyHealthEvents {
         }
 
         // Тело теряет HP от уничтоженных частей: голова — 10 за тик, конечности вместе — 2 HP за 2 секунды.
+        // В креативе кровь не отнимает здоровье (и не капает): иначе можно умереть на ровном месте.
+        boolean creative = player.isCreative();
         float before = player.getHealth();
         float health = before;
-        if (data.hp[HEAD.ordinal()] <= 0f) {
+        if (!creative && data.hp[HEAD.ordinal()] <= 0f) {
             health -= 10f;
         }
-        if (player.tickCount % 40 == 0) {
+        if (!creative && player.tickCount % 40 == 0) {
             for (BodyHealth.Part part : new BodyHealth.Part[]{LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG}) {
                 if (data.hp[part.ordinal()] <= 0f && data.bleedPause[part.ordinal()] <= 0) {
                     health -= 2f;
@@ -193,7 +195,7 @@ public final class BodyHealthEvents {
                 bleeding = true;
             }
         }
-        if (bleeding && player.tickCount % 2 == 0) {
+        if (bleeding && !creative && player.tickCount % 2 == 0) {
             ServerLevel level = player.serverLevel();
             for (int i = 0; i < 1; i++) {
                 double px = player.getX() + (player.getRandom().nextDouble() - 0.5) * 0.8;

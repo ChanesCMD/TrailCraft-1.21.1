@@ -163,6 +163,7 @@ public class ClientEvents {
                 ModBlocks.GRASS_SMALL.get(),
                 ModBlocks.GRASS_MEDIUM.get(),
                 ModBlocks.GRASS_TALL.get(),
+                ModBlocks.JUNGLE_GRASS.get(),
                 // дикие травы, водосбор, рогоз и кусты — листва/стебли тинтуются цветом травы биома,
                 // цветы и ягоды лежат в overlay без тинта
                 ModBlocks.MILLET.get(),
@@ -194,6 +195,7 @@ public class ClientEvents {
                 ModItems.CLAY_RED_GRASS.get(),
                 ModItems.GRASS_SMALL.get(),
                 ModItems.GRASS_MEDIUM.get(),
-                ModItems.GRASS_TALL.get());
+                ModItems.GRASS_TALL.get(),
+                ModItems.JUNGLE_GRASS.get());
     }
 }
