@@ -2,6 +2,7 @@ package io.github.ChanesCMD.trailcraft.health;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.world.damagesource.DamageSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +14,10 @@ public final class BodyHealthData {
     public final int[] cooldown;
     /** Оставшиеся тики, на которые бинт остановил кровотечение конечности (не сохраняется). */
     public final int[] bleedPause = new int[BodyHealth.MAX.length];
+    /** Сколько HP тело потеряло именно от кровотечения за эту жизнь (не сохраняется). */
+    public float bleedDamage;
+    /** Последний урон не от кровотечения — им и подписывается смерть, если кровь отняла меньше 3 HP. */
+    public DamageSource lastCause;
 
     public BodyHealthData() {
         this.hp = BodyHealth.MAX.clone();

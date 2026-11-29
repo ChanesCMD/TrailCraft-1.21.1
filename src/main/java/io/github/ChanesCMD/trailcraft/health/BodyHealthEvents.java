@@ -52,6 +52,7 @@ public final class BodyHealthEvents {
         }
         DamageSource source = event.getSource();
         BodyHealthData data = BodyHealth.data(player);
+        data.lastCause = source;
         DamageResult result;
         if (source.is(DamageTypes.FALL)) {
             result = damageFall(player, data, amount);
@@ -121,18 +122,20 @@ public final class BodyHealthEvents {
         }
 
         // После КД часть встаёт с 1 HP и дальше лечится постепенно, по 1 HP раз в 2 секунды,
-        // пока тело сыто и здоровье тела полное. Никакого мгновенного полного восстановления.
-        boolean partHealed = false;
-        if (player.getHealth() >= player.getMaxHealth() && player.tickCount % 40 == 0) {
+        // пока тело сыто и здоровье тела полное. Лечение тратит насыщение, как обычная регенерация.
+        int healedParts = 0;
+        if (player.getHealth() >= player.getMaxHealth() && player.tickCount % 40 == 0
+                && player.getFoodData().getSaturationLevel() > 0f) {
             for (BodyHealth.Part part : new BodyHealth.Part[]{HEAD, LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG}) {
                 int i = part.ordinal();
                 if (data.cooldown[i] == 0 && data.hp[i] < BodyHealth.MAX[i]) {
                     data.hp[i] = Math.min(BodyHealth.MAX[i], data.hp[i] + 1f);
-                    partHealed = true;
+                    healedParts++;
                 }
             }
         }
-        if (partHealed) {
+        if (healedParts > 0) {
+            player.causeFoodExhaustion(6f * healedParts);
             BodySync.send(player);
         }
 
@@ -144,7 +147,8 @@ public final class BodyHealthEvents {
         }
 
         // Тело теряет HP от уничтоженных частей: голова — 10 за тик, каждая конечность — 1 в секунду.
-        float health = player.getHealth();
+        float before = player.getHealth();
+        float health = before;
         if (data.hp[HEAD.ordinal()] <= 0f) {
             health -= 10f;
         }
@@ -155,13 +159,24 @@ public final class BodyHealthEvents {
                 }
             }
         }
+        if (health < before) {
+            data.bleedDamage += before - Math.max(0f, health);
+        }
         if (health < player.getHealth() && player.tickCount % 10 == 0) {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 0.35f, 1f);
         }
         if (health <= 0f) {
             player.setHealth(0f);
-            player.die(player.damageSources().source(BLEEDING));
+            DamageSource deathCause;
+            if (data.bleedDamage >= 3f) {
+                deathCause = player.damageSources().source(BLEEDING);
+            } else if (data.lastCause != null) {
+                deathCause = data.lastCause;
+            } else {
+                deathCause = player.damageSources().generic();
+            }
+            player.die(deathCause);
             return;
         }
         if (health < player.getHealth()) {
