@@ -1,5 +1,6 @@
 package io.github.ChanesCMD.trailcraft.client.hud;
 
+import io.github.ChanesCMD.trailcraft.climate.ClimateEvents;
 import io.github.ChanesCMD.trailcraft.climate.Climate;
 import io.github.ChanesCMD.trailcraft.ServerConfig;
 import io.github.ChanesCMD.trailcraft.TrailCraft;
@@ -45,6 +46,13 @@ import java.util.List;
 public class TrailHud {
     /** Температура в HUD и тик, когда её считали (-1 — ещё не считали). */
     private static int temperature, temperatureTick = -1;
+    /** Ощущаемая игроком температура для иконки (с одеждой и огнём). */
+    private static float felt;
+    private static int feltTick = -1;
+    private static final float MILD_COLD = 10f, MILD_HEAT = 25f, HOT_LIMIT = 35f;
+    private static final ResourceLocation TEMP_NORMAL = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_normal.png");
+    private static final ResourceLocation TEMP_COLD = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_cold.png");
+    private static final ResourceLocation TEMP_HEAT = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_heat.png");
     private static final int ROW = 10, STEP = 8;
     /** Цвета частей тела по состоянию (ТЗ, 4.1) и контур. */
     private static final int OUTLINE = 0xFF1A1A1A, DESTROYED_OUTLINE = 0xFF6A6A6A;
@@ -182,8 +190,54 @@ public class TrailHud {
             return;
         }
         FoodOverlay.renderThirst(g, g.guiWidth() / 2 + 91, g.guiHeight() - mc.gui.rightHeight, STEP);
+        int rowY = g.guiHeight() - mc.gui.rightHeight;
         int[] colors = player.hasEffect(ModEffects.SALT_THIRST) ? HudIcons.SALT_WATER : HudIcons.WATER;
         drawRightRow(g, mc, HudIcons.DROP, colors, WaterEvents.get(player));
+        renderTemperature(g, player, rowY, delta);
+    }
+
+    /** Иконка температуры между рядами еды и воды (16×16, по центру промежутка). */
+    private static void renderTemperature(GuiGraphics g, Player player, int rowY, DeltaTracker delta) {
+        if (feltTick < 0 || Math.abs(player.tickCount - feltTick) >= 10) {
+            feltTick = player.tickCount;
+            felt = ClimateEvents.felt(player);
+        }
+        boolean cold = felt < ClimateEvents.COLD_LIMIT;
+        boolean heat = felt > HOT_LIMIT;
+        boolean mildCold = !cold && felt < MILD_COLD;
+        boolean mildHeat = !heat && felt > MILD_HEAT;
+        ResourceLocation texture = cold ? TEMP_COLD : heat ? TEMP_HEAT : TEMP_NORMAL;
+        float red = 1f, green = 1f, blue = 1f;
+        if (mildCold) {
+            red = 0.62f;
+            green = 0.80f;
+            blue = 1f;
+        } else if (mildHeat) {
+            red = 1f;
+            green = 0.66f;
+            blue = 0.42f;
+        }
+        int sx = 0, sy = 0;
+        if (cold) {
+            // замерзает — иконку трясёт
+            sx = player.tickCount % 3 - 1;
+            sy = (player.tickCount / 2) % 3 - 1;
+        } else if (heat) {
+            // жарко — плывёт, как мираж
+            double t = (player.tickCount + delta.getGameTimeDeltaPartialTick(true)) * 0.55;
+            sx = (int) Math.round(Math.sin(t) * 1.5);
+            sy = (int) Math.round(Math.cos(t * 0.7));
+        }
+        int center = g.guiWidth() / 2;
+        int gapLeft = center - 10;
+        int gapRight = center + 10;
+        int gap = gapRight - gapLeft;
+        int size = (gap & 1) == 1 ? 15 : (gap >= 16 ? 16 : 14);
+        int x = gapLeft + (gap - size) / 2 + sx;
+        int y = rowY + (9 - size) / 2 + sy;
+        g.setColor(red, green, blue, 1f);
+        g.blit(texture, x, y, 0, 0, size, size, 16, 16);
+        g.setColor(1f, 1f, 1f, 1f);
     }
 
     /** Кислород над водой, только пока он тратится; пустые пузыри не рисуются, как в ванилле. */
