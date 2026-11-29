@@ -13,8 +13,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.ArrayList;
@@ -28,21 +28,31 @@ public final class BodyHealthEvents {
     private static final ResourceLocation ONE_LEG = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "one_leg");
 
     @SubscribeEvent
-    public static void onDamage(LivingDamageEvent.Post event) {
+    public static void onDamage(LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        float amount = event.getNewDamage();
+        float amount = event.getAmount();
         if (amount <= 0f) {
             return;
         }
+        event.setCanceled(true);
         DamageSource source = event.getSource();
-        BodyHealthData data = BodyHealth.data(player);        if (source.is(DamageTypes.FALL)) {
+        BodyHealthData data = BodyHealth.data(player);
+        if (source.is(DamageTypes.FALL)) {
             damageFall(player, data, amount);
         } else if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.FREEZE)) {
             damageThermal(player, data, amount);
         } else {
             damage(data, TORSO, amount);
+        }
+        BodyHealth.applyHealth(player);
+        float sum = 0f;
+        for (float hp : data.hp) {
+            sum += hp;
+        }
+        if (sum <= 0f) {
+            player.die(source);
         }
         BodySync.send(player);
     }
@@ -61,6 +71,7 @@ public final class BodyHealthEvents {
                 }
             }
             BodySync.send(player);
+            BodyHealth.applyHealth(player);
             return;
         }
         float totalMax = 0f;
@@ -76,6 +87,7 @@ public final class BodyHealthEvents {
                     data.hp[i] + event.getAmount() * BodyHealth.MAX[i] / totalMax);
         }
         BodySync.send(player);
+        BodyHealth.applyHealth(player);
     }
 
     @SubscribeEvent
@@ -95,9 +107,10 @@ public final class BodyHealthEvents {
             if (data.cooldown[i] > 0) {
                 data.cooldown[i]--;
                 cooldownChanged = true;
-                if (data.cooldown[i] == 0 && data.hp[i] <= 0f
-                        && player.getHealth() >= player.getMaxHealth()) {
-                    data.hp[i] = BodyHealth.MAX[i];
+                if (data.cooldown[i] == 0 && data.hp[i] <= 0f) {
+                    // После КД часть встаёт с 1 HP, а не с полным запасом.
+                    data.hp[i] = 1f;
+                    BodyHealth.applyHealth(player);
                 }
             }
         }

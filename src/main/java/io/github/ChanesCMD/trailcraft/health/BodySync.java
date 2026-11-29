@@ -29,6 +29,7 @@ public final class BodySync {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            BodyHealth.applyHealth(player);
             send(player);
         }
     }

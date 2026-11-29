@@ -72,6 +72,19 @@ public final class BodyHealth {
         player.setData(ModAttachments.BODY_HEALTH, new BodyHealthData());
     }
 
+    /** Ванильное здоровье = доля суммы HP частей; пока хоть одна часть жива, игрок не умирает. */
+    public static void applyHealth(ServerPlayer player) {
+        BodyHealthData data = data(player);
+        float sum = 0f;
+        float total = 0f;
+        for (int i = 0; i < MAX.length; i++) {
+            sum += data.hp[i];
+            total += MAX[i];
+        }
+        float health = total <= 0f ? 0f : player.getMaxHealth() * sum / total;
+        player.setHealth(Math.max(0f, Math.min(player.getMaxHealth(), health)));
+    }
+
     public static float[] normalize(float[] values) {
         float[] out = new float[MAX.length];
         for (int i = 0; i < out.length; i++) {
