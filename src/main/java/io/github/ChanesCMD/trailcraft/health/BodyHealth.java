@@ -5,8 +5,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Здоровье по частям тела для модульного HP в HUD. Части живут отдельно от ванильного здоровья:
- * падение сначала съедает ноги (случайную), потом тело, тепловой урон — незащищённые части.
+ * Здоровье по частям тела. Тело — это ванильные 20 HP; голова (10) и конечности (8) живут отдельно.
+ * Потеря головы быстро убивает тело, потеря конечности медленно отнимает HP тела.
  */
 public final class BodyHealth {
     public enum Part { HEAD, TORSO, LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG }
@@ -17,8 +17,8 @@ public final class BodyHealth {
     /** Доля здоровья, ниже которой часть считается повреждённой и критической. */
     public static final float DAMAGED_BELOW = 0.66f, CRITICAL_BELOW = 0.33f;
 
-    /** Максимум HP каждой части в порядке {@link Part}. */
-    public static final float[] MAX = {5f, 10f, 5f, 5f, 5f, 5f};
+    /** Максимум HP каждой части: голова 10, тело 20 (ванильное), руки/ноги по 8. */
+    public static final float[] MAX = {10f, 20f, 8f, 8f, 8f, 8f};
 
     /** Через сколько тиков после уничтожения часть можно начинать лечить (90 с). */
     public static final int DESTROY_COOLDOWN = 90 * 20;
@@ -34,8 +34,12 @@ public final class BodyHealth {
         return fraction < DAMAGED_BELOW ? State.DAMAGED : State.INTACT;
     }
 
-    /** Доля HP части (0..1): на клиенте — из последней посылки, на сервере — из attachment. */
+    /** Доля HP части: тело — ванильное здоровье, остальные — из attachment/посылки. */
     public static float fraction(Player player, Part part) {
+        if (part == Part.TORSO) {
+            float max = player.getMaxHealth();
+            return max <= 0 ? 0f : Math.max(0f, Math.min(1f, player.getHealth() / max));
+        }
         float[] hp = player.level().isClientSide
                 ? ClientBodyHealth.hp()
                 : data(player).hp;
@@ -44,6 +48,9 @@ public final class BodyHealth {
 
     /** Оставшаяся доля КД (1 — только уничтожена, 0 — уже можно лечить). */
     public static float cooldown(Player player, Part part) {
+        if (part == Part.TORSO) {
+            return 0f;
+        }
         int[] cooldown = player.level().isClientSide
                 ? ClientBodyHealth.cooldown()
                 : data(player).cooldown;
@@ -70,19 +77,6 @@ public final class BodyHealth {
 
     public static void reset(ServerPlayer player) {
         player.setData(ModAttachments.BODY_HEALTH, new BodyHealthData());
-    }
-
-    /** Ванильное здоровье = доля суммы HP частей; пока хоть одна часть жива, игрок не умирает. */
-    public static void applyHealth(ServerPlayer player) {
-        BodyHealthData data = data(player);
-        float sum = 0f;
-        float total = 0f;
-        for (int i = 0; i < MAX.length; i++) {
-            sum += data.hp[i];
-            total += MAX[i];
-        }
-        float health = total <= 0f ? 0f : player.getMaxHealth() * sum / total;
-        player.setHealth(Math.max(0f, Math.min(player.getMaxHealth(), health)));
     }
 
     public static float[] normalize(float[] values) {

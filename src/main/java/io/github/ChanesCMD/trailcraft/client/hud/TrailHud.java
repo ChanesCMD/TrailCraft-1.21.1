@@ -368,8 +368,9 @@ public class TrailHud {
             g.fill(x, y + row, x + 1, y + row + 1, color);
             g.fill(x + w - 1, y + row, x + w, y + row + 1, color);
         }
-        int edge = OUTLINE;
-        g.fill(x + 1, y, x + w - 1, y + 1, edge);
-        g.fill(x + 1, y + h - 1, x + w - 1, y + h, edge);
+        int topEdge = destroyed && darkRows == 0 ? DESTROYED_OUTLINE : OUTLINE;
+        int bottomEdge = destroyed && cooldown > 0f ? DESTROYED_OUTLINE : OUTLINE;
+        g.fill(x + 1, y, x + w - 1, y + 1, topEdge);
+        g.fill(x + 1, y + h - 1, x + w - 1, y + h, bottomEdge);
     }
 }

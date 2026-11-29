@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "trailcraft:block/grave",
     "0": "trailcraft:block/grave",
@@ -150,12 +151,12 @@
       "from": [
         2,
         7,
-        5.9
+        6
       ],
       "to": [
         14,
         13,
-        10.1
+        10
       ],
       "faces": {
         "north": {

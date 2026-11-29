@@ -17,6 +17,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 public final class BodySync {
     public static void send(ServerPlayer player) {
         BodyHealthData data = BodyHealth.data(player);
+        data.hp[BodyHealth.Part.TORSO.ordinal()] = player.getHealth();
         PacketDistributor.sendToPlayer(player, new BodyPayload(
                 data.hp[BodyHealth.Part.HEAD.ordinal()], data.hp[BodyHealth.Part.TORSO.ordinal()],
                 data.hp[BodyHealth.Part.LEFT_ARM.ordinal()], data.hp[BodyHealth.Part.RIGHT_ARM.ordinal()],
@@ -29,7 +30,6 @@ public final class BodySync {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            BodyHealth.applyHealth(player);
             send(player);
         }
     }
