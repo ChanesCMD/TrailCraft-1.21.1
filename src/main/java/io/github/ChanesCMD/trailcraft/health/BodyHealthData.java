@@ -1,27 +1,36 @@
 package io.github.ChanesCMD.trailcraft.health;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** HP частей тела игрока (сохраняется в attachment). */
+/** HP частей тела игрока и КД восстановления после уничтожения (сохраняется в attachment). */
 public final class BodyHealthData {
     public final float[] hp;
+    /** Оставшиеся тики КД после уничтожения части; 0 — можно лечить. */
+    public final int[] cooldown;
 
     public BodyHealthData() {
         this.hp = BodyHealth.MAX.clone();
+        this.cooldown = new int[BodyHealth.MAX.length];
     }
 
-    public BodyHealthData(float[] values) {
-        this.hp = BodyHealth.normalize(values);
+    public BodyHealthData(float[] hp, int[] cooldown) {
+        this.hp = BodyHealth.normalize(hp);
+        this.cooldown = new int[BodyHealth.MAX.length];
+        for (int i = 0; i < this.cooldown.length; i++) {
+            this.cooldown[i] = i < cooldown.length ? Math.max(0, Math.min(BodyHealth.DESTROY_COOLDOWN, cooldown[i])) : 0;
+        }
     }
 
-    public static final Codec<BodyHealthData> CODEC = Codec.FLOAT.listOf().xmap(
-            list -> new BodyHealthData(fromList(list)),
-            data -> toList(data.hp));
+    public static final Codec<BodyHealthData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.FLOAT.listOf().fieldOf("hp").forGetter(data -> toFloats(data.hp)),
+            Codec.INT.listOf().fieldOf("cooldown").forGetter(data -> toInts(data.cooldown))
+    ).apply(instance, (hp, cooldown) -> new BodyHealthData(fromFloats(hp), fromInts(cooldown))));
 
-    private static float[] fromList(List<Float> list) {
+    private static float[] fromFloats(List<Float> list) {
         float[] out = new float[BodyHealth.MAX.length];
         for (int i = 0; i < out.length && i < list.size(); i++) {
             out[i] = list.get(i);
@@ -29,9 +38,25 @@ public final class BodyHealthData {
         return out;
     }
 
-    private static List<Float> toList(float[] hp) {
+    private static int[] fromInts(List<Integer> list) {
+        int[] out = new int[BodyHealth.MAX.length];
+        for (int i = 0; i < out.length && i < list.size(); i++) {
+            out[i] = list.get(i);
+        }
+        return out;
+    }
+
+    private static List<Float> toFloats(float[] hp) {
         List<Float> list = new ArrayList<>(hp.length);
         for (float v : hp) {
+            list.add(v);
+        }
+        return list;
+    }
+
+    private static List<Integer> toInts(int[] values) {
+        List<Integer> list = new ArrayList<>(values.length);
+        for (int v : values) {
             list.add(v);
         }
         return list;

@@ -18,7 +18,10 @@ public final class BodyHealth {
     public static final float DAMAGED_BELOW = 0.66f, CRITICAL_BELOW = 0.33f;
 
     /** Максимум HP каждой части в порядке {@link Part}. */
-    public static final float[] MAX = {6f, 12f, 6f, 6f, 8f, 8f};
+    public static final float[] MAX = {5f, 10f, 5f, 5f, 5f, 5f};
+
+    /** Через сколько тиков после уничтожения часть можно начинать лечить (90 с). */
+    public static final int DESTROY_COOLDOWN = 90 * 20;
 
     public static State state(Player player, Part part) {
         float fraction = fraction(player, part);
@@ -34,9 +37,17 @@ public final class BodyHealth {
     /** Доля HP части (0..1): на клиенте — из последней посылки, на сервере — из attachment. */
     public static float fraction(Player player, Part part) {
         float[] hp = player.level().isClientSide
-                ? ClientBodyHealth.get()
+                ? ClientBodyHealth.hp()
                 : data(player).hp;
         return Math.max(0f, Math.min(1f, hp[part.ordinal()] / MAX[part.ordinal()]));
+    }
+
+    /** Оставшаяся доля КД (1 — только уничтожена, 0 — уже можно лечить). */
+    public static float cooldown(Player player, Part part) {
+        int[] cooldown = player.level().isClientSide
+                ? ClientBodyHealth.cooldown()
+                : data(player).cooldown;
+        return Math.max(0f, Math.min(1f, cooldown[part.ordinal()] / (float) DESTROY_COOLDOWN));
     }
 
     public static boolean isDestroyed(Player player, Part part) {

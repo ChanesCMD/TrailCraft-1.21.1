@@ -2,7 +2,6 @@ package io.github.ChanesCMD.trailcraft.health;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -13,15 +12,18 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
-/** Синхронизация HP частей тела на клиент для HUD. */
+/** Синхронизация HP частей тела и КД на клиент для HUD. */
 @EventBusSubscriber(modid = TrailCraft.MODID)
 public final class BodySync {
     public static void send(ServerPlayer player) {
-        float[] hp = BodyHealth.data(player).hp;
+        BodyHealthData data = BodyHealth.data(player);
         PacketDistributor.sendToPlayer(player, new BodyPayload(
-                hp[BodyHealth.Part.HEAD.ordinal()], hp[BodyHealth.Part.TORSO.ordinal()],
-                hp[BodyHealth.Part.LEFT_ARM.ordinal()], hp[BodyHealth.Part.RIGHT_ARM.ordinal()],
-                hp[BodyHealth.Part.LEFT_LEG.ordinal()], hp[BodyHealth.Part.RIGHT_LEG.ordinal()]));
+                data.hp[BodyHealth.Part.HEAD.ordinal()], data.hp[BodyHealth.Part.TORSO.ordinal()],
+                data.hp[BodyHealth.Part.LEFT_ARM.ordinal()], data.hp[BodyHealth.Part.RIGHT_ARM.ordinal()],
+                data.hp[BodyHealth.Part.LEFT_LEG.ordinal()], data.hp[BodyHealth.Part.RIGHT_LEG.ordinal()],
+                data.cooldown[BodyHealth.Part.HEAD.ordinal()], data.cooldown[BodyHealth.Part.TORSO.ordinal()],
+                data.cooldown[BodyHealth.Part.LEFT_ARM.ordinal()], data.cooldown[BodyHealth.Part.RIGHT_ARM.ordinal()],
+                data.cooldown[BodyHealth.Part.LEFT_LEG.ordinal()], data.cooldown[BodyHealth.Part.RIGHT_LEG.ordinal()]));
     }
 
     @SubscribeEvent
@@ -40,18 +42,31 @@ public final class BodySync {
     }
 
     public record BodyPayload(float head, float torso, float leftArm, float rightArm,
-                              float leftLeg, float rightLeg) implements CustomPacketPayload {
+                              float leftLeg, float rightLeg,
+                              int headCd, int torsoCd, int leftArmCd, int rightArmCd,
+                              int leftLegCd, int rightLegCd) implements CustomPacketPayload {
         public static final Type<BodyPayload> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "body_health"));
-        public static final StreamCodec<ByteBuf, BodyPayload> STREAM_CODEC =
-                StreamCodec.composite(
-                        ByteBufCodecs.FLOAT, BodyPayload::head,
-                        ByteBufCodecs.FLOAT, BodyPayload::torso,
-                        ByteBufCodecs.FLOAT, BodyPayload::leftArm,
-                        ByteBufCodecs.FLOAT, BodyPayload::rightArm,
-                        ByteBufCodecs.FLOAT, BodyPayload::leftLeg,
-                        ByteBufCodecs.FLOAT, BodyPayload::rightLeg,
-                        BodyPayload::new);
+        public static final StreamCodec<ByteBuf, BodyPayload> STREAM_CODEC = StreamCodec.of(
+                (buf, p) -> {
+                    buf.writeFloat(p.head());
+                    buf.writeFloat(p.torso());
+                    buf.writeFloat(p.leftArm());
+                    buf.writeFloat(p.rightArm());
+                    buf.writeFloat(p.leftLeg());
+                    buf.writeFloat(p.rightLeg());
+                    buf.writeInt(p.headCd());
+                    buf.writeInt(p.torsoCd());
+                    buf.writeInt(p.leftArmCd());
+                    buf.writeInt(p.rightArmCd());
+                    buf.writeInt(p.leftLegCd());
+                    buf.writeInt(p.rightLegCd());
+                },
+                buf -> new BodyPayload(
+                        buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+                        buf.readFloat(), buf.readFloat(),
+                        buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt(),
+                        buf.readInt(), buf.readInt()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -64,9 +79,11 @@ public final class BodySync {
         @SubscribeEvent
         public static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
             event.registrar("1").playToClient(BodyPayload.TYPE, BodyPayload.STREAM_CODEC,
-                    (payload, context) -> context.enqueueWork(() -> ClientBodyHealth.set(new float[]{
-                            payload.head(), payload.torso(), payload.leftArm(),
-                            payload.rightArm(), payload.leftLeg(), payload.rightLeg()})));
+                    (payload, context) -> context.enqueueWork(() -> ClientBodyHealth.set(
+                            new float[]{payload.head(), payload.torso(), payload.leftArm(),
+                                    payload.rightArm(), payload.leftLeg(), payload.rightLeg()},
+                            new int[]{payload.headCd(), payload.torsoCd(), payload.leftArmCd(),
+                                    payload.rightArmCd(), payload.leftLegCd(), payload.rightLegCd()})));
         }
     }
 

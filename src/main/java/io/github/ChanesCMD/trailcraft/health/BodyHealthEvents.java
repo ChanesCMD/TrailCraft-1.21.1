@@ -54,7 +54,12 @@ public final class BodyHealthEvents {
         }
         BodyHealthData data = BodyHealth.data(player);
         if (player.getHealth() + event.getAmount() >= player.getMaxHealth()) {
-            BodyHealth.reset(player);
+            for (BodyHealth.Part part : BodyHealth.Part.values()) {
+                int i = part.ordinal();
+                if (data.cooldown[i] == 0) {
+                    data.hp[i] = BodyHealth.MAX[i];
+                }
+            }
             BodySync.send(player);
             return;
         }
@@ -64,6 +69,9 @@ public final class BodyHealthEvents {
         }
         for (BodyHealth.Part part : BodyHealth.Part.values()) {
             int i = part.ordinal();
+            if (data.cooldown[i] > 0) {
+                continue;
+            }
             data.hp[i] = Math.min(BodyHealth.MAX[i],
                     data.hp[i] + event.getAmount() * BodyHealth.MAX[i] / totalMax);
         }
@@ -81,8 +89,29 @@ public final class BodyHealthEvents {
         boolean both = left && right;
         boolean one = left ^ right;
 
+        // КД восстановления: тикает на сервере; после 90 с часть снова можно лечить.
+        boolean cooldownChanged = false;
+        for (int i = 0; i < data.cooldown.length; i++) {
+            if (data.cooldown[i] > 0) {
+                data.cooldown[i]--;
+                cooldownChanged = true;
+                if (data.cooldown[i] == 0 && data.hp[i] <= 0f
+                        && player.getHealth() >= player.getMaxHealth()) {
+                    data.hp[i] = BodyHealth.MAX[i];
+                }
+            }
+        }
+        if (cooldownChanged && player.tickCount % 20 == 0) {
+            BodySync.send(player);
+        }
+
         // Обе ноги — принудительное ползание; одна — замедление без эффекта Slow.
-        player.setForcedPose(both ? Pose.SWIMMING : null);
+        if (both) {
+            player.setForcedPose(Pose.SWIMMING);
+            player.setPose(Pose.SWIMMING);
+        } else {
+            player.setForcedPose(null);
+        }
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             boolean has = speed.hasModifier(ONE_LEG);
@@ -110,7 +139,7 @@ public final class BodyHealthEvents {
                 }
             }
             float step = Math.min(1f, remaining);
-            data.hp[leg.ordinal()] = Math.max(0f, data.hp[leg.ordinal()] - step);
+            damage(data, leg, step);
             remaining -= step;
         }
     }
@@ -139,13 +168,21 @@ public final class BodyHealthEvents {
         while (remaining > 0.001f) {
             BodyHealth.Part part = unprotected.get(player.getRandom().nextInt(unprotected.size()));
             float step = Math.min(1f, remaining);
-            data.hp[part.ordinal()] = Math.max(0f, data.hp[part.ordinal()] - step);
+            damage(data, part, step);
             remaining -= step;
         }
     }
 
+    /** Наносит урон части и, если она только что уничтожена, запускает 90-секундный КД. */
     private static void damage(BodyHealthData data, BodyHealth.Part part, float amount) {
-        data.hp[part.ordinal()] = Math.max(0f, data.hp[part.ordinal()] - amount);
+        int i = part.ordinal();
+        if (data.hp[i] <= 0f) {
+            return;
+        }
+        data.hp[i] = Math.max(0f, data.hp[i] - amount);
+        if (data.hp[i] <= 0f) {
+            data.cooldown[i] = BodyHealth.DESTROY_COOLDOWN;
+        }
     }
 
     private BodyHealthEvents() {}

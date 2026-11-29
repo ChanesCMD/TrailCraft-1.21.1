@@ -320,19 +320,27 @@ public class TrailHud {
 
     /** Фигурка 18×35: голова 8×8, туловище 8×12, руки 4×12, ноги 4×13, зазоры 1 px. */
     private static void renderBody(GuiGraphics g, int x, int y, Player player) {
-        part(g, x + 5, y, 8, 8, BodyHealth.state(player, Part.HEAD), BodyHealth.fraction(player, Part.HEAD));
-        part(g, x + 5, y + 9, 8, 12, BodyHealth.state(player, Part.TORSO), BodyHealth.fraction(player, Part.TORSO));
-        part(g, x, y + 9, 4, 12, BodyHealth.state(player, Part.RIGHT_ARM), BodyHealth.fraction(player, Part.RIGHT_ARM));
-        part(g, x + 14, y + 9, 4, 12, BodyHealth.state(player, Part.LEFT_ARM), BodyHealth.fraction(player, Part.LEFT_ARM));
-        part(g, x + 5, y + 22, 4, 13, BodyHealth.state(player, Part.RIGHT_LEG), BodyHealth.fraction(player, Part.RIGHT_LEG));
-        part(g, x + 9, y + 22, 4, 13, BodyHealth.state(player, Part.LEFT_LEG), BodyHealth.fraction(player, Part.LEFT_LEG));
+        part(g, x + 5, y, 8, 8, BodyHealth.state(player, Part.HEAD), BodyHealth.fraction(player, Part.HEAD),
+                BodyHealth.cooldown(player, Part.HEAD));
+        part(g, x + 5, y + 9, 8, 12, BodyHealth.state(player, Part.TORSO), BodyHealth.fraction(player, Part.TORSO),
+                BodyHealth.cooldown(player, Part.TORSO));
+        part(g, x, y + 9, 4, 12, BodyHealth.state(player, Part.RIGHT_ARM), BodyHealth.fraction(player, Part.RIGHT_ARM),
+                BodyHealth.cooldown(player, Part.RIGHT_ARM));
+        part(g, x + 14, y + 9, 4, 12, BodyHealth.state(player, Part.LEFT_ARM), BodyHealth.fraction(player, Part.LEFT_ARM),
+                BodyHealth.cooldown(player, Part.LEFT_ARM));
+        part(g, x + 5, y + 22, 4, 13, BodyHealth.state(player, Part.RIGHT_LEG), BodyHealth.fraction(player, Part.RIGHT_LEG),
+                BodyHealth.cooldown(player, Part.RIGHT_LEG));
+        part(g, x + 9, y + 22, 4, 13, BodyHealth.state(player, Part.LEFT_LEG), BodyHealth.fraction(player, Part.LEFT_LEG),
+                BodyHealth.cooldown(player, Part.LEFT_LEG));
     }
 
     /**
      * Часть тела как вертикальная полоска HP: цветная (серая/жёлтая/красная) растёт снизу вверх,
-     * сверху остаётся чёрная незаполненная часть — при убывании HP полоска уходит вниз.
+     * сверху остаётся чёрная незаполненная часть. У уничтоженной части обводка светлая и по мере
+     * 90-секундного КД заменяется тёмными пикселями.
      */
-    private static void part(GuiGraphics g, int x, int y, int w, int h, BodyHealth.State state, float fraction) {
+    private static void part(GuiGraphics g, int x, int y, int w, int h, BodyHealth.State state, float fraction,
+                             float cooldown) {
         int color = switch (state) {
             case INTACT -> 0xFF9A9A9A;
             case DAMAGED -> 0xFFE8C33A;
@@ -341,7 +349,9 @@ public class TrailHud {
             case PROSTHESIS -> 0xFF3F76E4;
         };
         boolean destroyed = state == BodyHealth.State.DESTROYED;
-        g.fill(x, y, x + w, y + h, destroyed ? DESTROYED_OUTLINE : OUTLINE);
+        int perimeter = 2 * (w + h) - 4;
+        int dark = destroyed ? Math.round(perimeter * (1f - cooldown)) : perimeter;
+        outline(g, x, y, w, h, dark);
         int top = y + 1, bottom = y + h - 1;
         g.fill(x + 1, top, x + w - 1, bottom, 0xFF111111);
         if (!destroyed) {
@@ -349,6 +359,23 @@ public class TrailHud {
             if (fill > 0) {
                 g.fill(x + 1, bottom - fill, x + w - 1, bottom, color);
             }
+        }
+    }
+
+    /** Рисует обводку по часовой стрелке: первые dark пикселей тёмные, остальные светлые. */
+    private static void outline(GuiGraphics g, int x, int y, int w, int h, int dark) {
+        int index = 0;
+        for (int px = x; px < x + w; px++) {
+            g.fill(px, y, px + 1, y + 1, index++ < dark ? OUTLINE : DESTROYED_OUTLINE);
+        }
+        for (int py = y + 1; py < y + h; py++) {
+            g.fill(x + w - 1, py, x + w, py + 1, index++ < dark ? OUTLINE : DESTROYED_OUTLINE);
+        }
+        for (int px = x + w - 2; px >= x; px--) {
+            g.fill(px, y + h - 1, px + 1, y + h, index++ < dark ? OUTLINE : DESTROYED_OUTLINE);
+        }
+        for (int py = y + h - 2; py > y; py--) {
+            g.fill(x, py, x + 1, py + 1, index++ < dark ? OUTLINE : DESTROYED_OUTLINE);
         }
     }
 }

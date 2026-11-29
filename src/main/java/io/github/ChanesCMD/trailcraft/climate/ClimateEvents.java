@@ -75,6 +75,10 @@ public final class ClimateEvents {
             int max = player.getTicksRequiredToFreeze() + 2;
             player.setTicksFrozen(Math.min(max, player.getTicksFrozen() + 2 + rate));
         }
+        // Тепловой урон начинается уже при 40 °C (ощущаемая температура, с одеждой и огнём).
+        if (player.tickCount % 40 == 0 && felt(player) > 40f) {
+            player.hurt(player.damageSources().hotFloor(), 1f);
+        }
     }
 
     @SubscribeEvent
