@@ -1,0 +1,61 @@
+{
+  "type": "minecraft:random_patch",
+  "config": {
+    "tries": 6,
+    "xz_spread": 2,
+    "y_spread": 1,
+    "feature": {
+      "feature": {
+        "type": "minecraft:block_column",
+        "config": {
+          "layers": [
+            {
+              "height": 1,
+              "provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "trailcraft:jungle_grass",
+                  "Properties": {
+                    "half": "lower"
+                  }
+                }
+              }
+            },
+            {
+              "height": 1,
+              "provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "trailcraft:jungle_grass",
+                  "Properties": {
+                    "half": "upper"
+                  }
+                }
+              }
+            }
+          ],
+          "direction": "up",
+          "allowed_placement": {
+            "type": "minecraft:matching_blocks",
+            "blocks": "minecraft:air"
+          },
+          "prioritize_tip": false
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "minecraft:air",
+              "trailcraft:grass_small",
+              "trailcraft:grass_medium",
+              "trailcraft:grass_tall"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

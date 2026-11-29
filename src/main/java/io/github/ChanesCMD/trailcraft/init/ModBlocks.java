@@ -481,6 +481,9 @@ public class ModBlocks {
 
     /** Дикий джут: в два блока высотой, с нижней половины падают джут и семена джута. */
     public static final DeferredBlock<Block> WILD_JUTE = BLOCKS.registerBlock("wild_jute", io.github.ChanesCMD.trailcraft.block.WildJuteBlock::new, wildPlantProps());
+    /** Джунглевая трава: два блока, густая, замедляет движение на 15 %. */
+    public static final DeferredBlock<Block> JUNGLE_GRASS = BLOCKS.registerBlock("jungle_grass",
+            io.github.ChanesCMD.trailcraft.block.JungleGrassBlock::new, wildPlantProps().speedFactor(0.85f));
     /** Посаженный джут (из семян, на грядке). Своего предмета нет: ставится и выпадает как семена (jute_seeds). */
     public static final DeferredBlock<Block> JUTE_CROP = BLOCKS.registerBlock("jute_crop", JuteCropBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.CROP)

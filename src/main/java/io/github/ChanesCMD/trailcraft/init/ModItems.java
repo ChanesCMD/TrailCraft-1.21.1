@@ -105,6 +105,8 @@ public class ModItems {
     public static final DeferredItem<BlockItem> WILD_POTATO = ITEMS.registerSimpleBlockItem("wild_potato", ModBlocks.WILD_POTATO);
     public static final DeferredItem<DoubleHighBlockItem> WILD_JUTE = ITEMS.registerItem("wild_jute",
             props -> new DoubleHighBlockItem(ModBlocks.WILD_JUTE.get(), props));
+    public static final DeferredItem<DoubleHighBlockItem> JUNGLE_GRASS = ITEMS.registerItem("jungle_grass",
+            props -> new DoubleHighBlockItem(ModBlocks.JUNGLE_GRASS.get(), props));
 
     // === НОВЫЕ ДИКИЕ РАСТЕНИЯ ===
     public static final DeferredItem<BlockItem> MILLET = ITEMS.registerSimpleBlockItem("millet", ModBlocks.MILLET);

@@ -366,7 +366,7 @@ public class TrailHud {
             // Полоска бинта посередине конечности: 3 экранных пикселя на GUI scale 4 = 3/4 пикселя,
             // на чётной высоте сдвигаем вниз, чтобы она стояла ровно по центру.
             int stripY = y + (h - 3) / 2 + ((h & 1) == 0 ? 1 : 0);
-            g.fill(x + 1, stripY, x + w - 1, stripY + 3, 0xFFC9A55A);
+            g.fill(x, stripY, x + w, stripY + 3, 0xFFC9A55A);
         }
     }
 

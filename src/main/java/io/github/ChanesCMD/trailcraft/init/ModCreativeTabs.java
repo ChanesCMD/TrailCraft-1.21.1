@@ -172,6 +172,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.WILD_CARROT);
                         output.accept(ModItems.WILD_POTATO);
                         output.accept(ModItems.WILD_JUTE);
+                        output.accept(ModItems.JUNGLE_GRASS);
                         output.accept(ModItems.MILLET);
                         output.accept(ModItems.NETTLE);
                         output.accept(ModItems.PLANTAIN);
