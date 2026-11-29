@@ -52,8 +52,9 @@ public class TrailHud {
     private static final float SNOW_LIMIT = -15f, MILD_COLD = 10f, MILD_HEAT = 25f, FIRE_LIMIT = 35f;
     private static final ResourceLocation TEMP_SNOW = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_snowflake.png");
     private static final ResourceLocation TEMP_SNOW_SMALL = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_snowflake_small.png");
-    private static final ResourceLocation TEMP_FIRE = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_fire.png");
-    private static final ResourceLocation TEMP_FIRE_SMALL = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_fire_small.png");
+    private static final ResourceLocation TEMP_FIRE = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_fire_anim.png");
+    private static final ResourceLocation TEMP_FIRE_SMALL = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_fire_small_anim.png");
+    private static final int FIRE_FRAMES = 8, FIRE_BIG_FRAME_MS = 200, FIRE_SMALL_FRAME_MS = 400;
     private static final int ROW = 10, STEP = 8;
     /** Цвета частей тела по состоянию (ТЗ, 4.1) и контур. */
     private static final int OUTLINE = 0xFF1A1A1A, DESTROYED_OUTLINE = 0xFF6A6A6A;
@@ -211,9 +212,20 @@ public class TrailHud {
             // третья фаза (норма) — пусто
             return;
         }
-        ResourceLocation texture = cold
-                ? (bigCold ? TEMP_SNOW : TEMP_SNOW_SMALL)
-                : (bigHeat ? TEMP_FIRE : TEMP_FIRE_SMALL);
+        ResourceLocation texture;
+        int drawSize, frameSize, texHeight, frameMs = 0;
+        if (cold) {
+            texture = bigCold ? TEMP_SNOW : TEMP_SNOW_SMALL;
+            drawSize = 16;
+            frameSize = 16;
+            texHeight = 16;
+        } else {
+            texture = bigHeat ? TEMP_FIRE : TEMP_FIRE_SMALL;
+            drawSize = bigHeat ? 16 : 8;
+            frameSize = drawSize;
+            texHeight = drawSize * FIRE_FRAMES;
+            frameMs = bigHeat ? FIRE_BIG_FRAME_MS : FIRE_SMALL_FRAME_MS;
+        }
         int sx = 0, sy = 0;
         if (cold) {
             // большая снежинка трясётся всегда, маленькая — изредка
@@ -231,10 +243,18 @@ public class TrailHud {
         int gapLeft = center - 10;
         int gapRight = center + 10;
         int gap = gapRight - gapLeft;
-        int size = (gap & 1) == 1 ? 15 : (gap >= 16 ? 16 : 14);
-        int x = gapLeft + (gap - size) / 2 + sx;
-        int y = rowY + (9 - size) / 2 + sy;
-        g.blit(texture, x, y, 0, 0, size, size, 16, 16);
+        int slotSize = (gap & 1) == 1 ? 15 : (gap >= 16 ? 16 : 14);
+        int slotX = gapLeft + (gap - slotSize) / 2;
+        int slotY = rowY + (9 - slotSize) / 2;
+        int x = slotX + (slotSize - drawSize) / 2 + sx;
+        int y = slotY + (slotSize - drawSize) / 2 + sy;
+        int frame = 0;
+        if (hot) {
+            long ms = (long) player.tickCount * 50L
+                    + (long) (delta.getGameTimeDeltaPartialTick(true) * 50.0);
+            frame = (int) ((ms / frameMs) % FIRE_FRAMES);
+        }
+        g.blit(texture, x, y, 0, frame * frameSize, drawSize, drawSize, frameSize, texHeight);
     }
 
     /** Кислород над водой, только пока он тратится; пустые пузыри не рисуются, как в ванилле. */
