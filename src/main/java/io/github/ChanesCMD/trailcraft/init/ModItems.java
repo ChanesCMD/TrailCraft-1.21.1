@@ -239,6 +239,12 @@ public class ModItems {
     public static final DeferredItem<Item> SCRAPED_HIDE = ITEMS.registerSimpleItem("scraped_hide");
     /** Своя кожа (c:leathers вместо ванильной). */
     public static final DeferredItem<Item> LEATHER = ITEMS.registerSimpleItem("leather");
+    /** Мелкая сырая шкура: падает с кроликов вместо их шкурки и с лис/фенеков. */
+    public static final DeferredItem<Item> SMALL_RAW_HIDE = ITEMS.registerSimpleItem("small_raw_hide");
+    /** Мелкая выскобленная шкура: ножом, дубится в бочке до мелкой кожи. */
+    public static final DeferredItem<Item> SMALL_SCRAPED_HIDE = ITEMS.registerSimpleItem("small_scraped_hide");
+    /** Мелкая кожа: результат дубления мелкой шкуры. */
+    public static final DeferredItem<Item> SMALL_LEATHER = ITEMS.registerSimpleItem("small_leather");
     /** Куриное яйцо: курица несёт его вместо ванильного (TrailBird), c:eggs. */
     public static final DeferredItem<Item> EGG = ITEMS.registerSimpleItem("egg");
     /** Плоды фруктовых деревьев на амадзу (ModWood.FRUIT_TREES): падают с их листвы (scripts/gen_fruit_trees.py). */

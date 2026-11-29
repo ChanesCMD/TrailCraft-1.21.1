@@ -1,0 +1,6 @@
+{
+  "type": "trailcraft:replace_item",
+  "conditions": [],
+  "from": "minecraft:rabbit_hide",
+  "to": "trailcraft:small_raw_hide"
+}

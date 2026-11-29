@@ -1451,5 +1451,8 @@
   "commands.trailcraft.tomb.gone": "Могила не найдена или уже разграблена",
   "commands.trailcraft.tomb.not_owner": "Это не ваша могила",
   "commands.trailcraft.tomb.empty_grave": "В могиле нет вещей",
-  "commands.trailcraft.tomb.taken": "Забрано предметов: %s"
+  "commands.trailcraft.tomb.taken": "Забрано предметов: %s",
+  "item.trailcraft.small_raw_hide": "Мелкая сырая шкура",
+  "item.trailcraft.small_scraped_hide": "Мелкая выскобленная шкура",
+  "item.trailcraft.small_leather": "Мелкая кожа"
 }

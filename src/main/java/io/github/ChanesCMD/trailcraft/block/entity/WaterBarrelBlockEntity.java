@@ -58,7 +58,20 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
     public final ItemStackHandler items = new ItemStackHandler(2) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return slot == HIDES && stack.is(ModItems.SCRAPED_HIDE.get());
+            if (slot != HIDES) {
+                return false;
+            }
+            ItemStack current = getStackInSlot(HIDES);
+            if (!current.isEmpty()) {
+                return ItemStack.isSameItemSameComponents(current, stack);
+            }
+            ItemStack output = getStackInSlot(LEATHER);
+            if (!output.isEmpty()) {
+                return stack.is(ModItems.SMALL_SCRAPED_HIDE.get())
+                        ? output.is(ModItems.SMALL_LEATHER.get())
+                        : output.is(ModItems.LEATHER.get());
+            }
+            return stack.is(ModItems.SCRAPED_HIDE.get()) || stack.is(ModItems.SMALL_SCRAPED_HIDE.get());
         }
 
         @Override
@@ -251,11 +264,16 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
             return;
         }
         int hides = barrel.hides();
+        boolean small = barrel.items.getStackInSlot(HIDES).is(ModItems.SMALL_SCRAPED_HIDE.get());
+        net.minecraft.world.item.Item leatherItem = small ? ModItems.SMALL_LEATHER.get() : ModItems.LEATHER.get();
+        ItemStack output = barrel.items.getStackInSlot(LEATHER);
+        boolean sameOutput = output.isEmpty() || output.is(leatherItem);
         // кожа ложится в свой слот, пока там есть место
-        if (hides > 0 && barrel.tannin() >= TANNIN_NEEDED && barrel.leather() + hides <= 64 && ++barrel.soak >= SOAK_TICKS) {
+        if (hides > 0 && barrel.tannin() >= TANNIN_NEEDED && sameOutput
+                && barrel.leather() + hides <= 64 && ++barrel.soak >= SOAK_TICKS) {
             barrel.take(hides * HIDE_MB);
             barrel.items.setStackInSlot(HIDES, ItemStack.EMPTY);
-            barrel.items.setStackInSlot(LEATHER, new ItemStack(ModItems.LEATHER.get(), barrel.leather() + hides));
+            barrel.items.setStackInSlot(LEATHER, new ItemStack(leatherItem, barrel.leather() + hides));
             barrel.soak = 0;
         } else if (barrel.soak % 200 == 0 && barrel.soak > 0) {
             barrel.setChanged();

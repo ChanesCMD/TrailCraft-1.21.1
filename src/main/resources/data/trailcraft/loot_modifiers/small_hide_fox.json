@@ -1,0 +1,15 @@
+{
+  "type": "trailcraft:add_item",
+  "conditions": [
+    {
+      "condition": "minecraft:entity_properties",
+      "entity": "this",
+      "predicate": {
+        "type": "minecraft:fox"
+      }
+    }
+  ],
+  "item": "trailcraft:small_raw_hide",
+  "min": 1,
+  "max": 2
+}

@@ -32,6 +32,9 @@ LANG = {
     "item.trailcraft.raw_hide": ("Сырая шкура", "Raw Hide"),
     "item.trailcraft.scraped_hide": ("Выскобленная шкура", "Scraped Hide"),
     "item.trailcraft.leather": ("Кожа", "Leather"),
+    "item.trailcraft.small_raw_hide": ("Мелкая сырая шкура", "Small Raw Hide"),
+    "item.trailcraft.small_scraped_hide": ("Мелкая выскобленная шкура", "Small Scraped Hide"),
+    "item.trailcraft.small_leather": ("Мелкая кожа", "Small Leather"),
     "item.trailcraft.egg": ("Яйцо", "Egg"),
 }
 
@@ -69,12 +72,43 @@ def hsv_map(img, fn):
     return out
 
 
+def palette_of(img):
+    colors = {p[:3] for p in img.convert("RGBA").getdata() if p[3]}
+    return sorted(colors, key=lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
+
+
+def recolor_from(img, palette):
+    img = img.convert("RGBA")
+    px = img.load()
+    levels = [0.299 * px[x, y][0] + 0.587 * px[x, y][1] + 0.114 * px[x, y][2]
+              for y in range(img.height) for x in range(img.width) if px[x, y][3]]
+    lo, hi = min(levels), max(levels)
+    colors = sorted(palette, key=lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            lum = 0.299 * r + 0.587 * g + 0.114 * b
+            rank = 0 if hi == lo else round((lum - lo) / (hi - lo) * (len(colors) - 1))
+            c = colors[max(0, min(len(colors) - 1, rank))]
+            px[x, y] = (c[0], c[1], c[2], a)
+    return img
+
+
 def textures(client):
     vanilla = lambda name: Image.open(BytesIO(client.read(f"assets/minecraft/textures/item/{name}.png")))
+    raw = recolor(vanilla("leather"), RAW_HIDE)
+    scraped = recolor(vanilla("leather"), SCRAPED_HIDE)
+    leather = hsv_map(vanilla("leather"), lambda h, s, v: (h - 0.015, min(1, s * 1.1), v * 0.9))
+    rabbit = vanilla("rabbit_hide")
     items = {
-        "raw_hide": recolor(vanilla("leather"), RAW_HIDE),
-        "scraped_hide": recolor(vanilla("leather"), SCRAPED_HIDE),
-        "leather": hsv_map(vanilla("leather"), lambda h, s, v: (h - 0.015, min(1, s * 1.1), v * 0.9)),
+        "raw_hide": raw,
+        "scraped_hide": scraped,
+        "leather": leather,
+        "small_raw_hide": recolor_from(rabbit, palette_of(raw)),
+        "small_scraped_hide": recolor_from(rabbit, palette_of(scraped)),
+        "small_leather": recolor_from(rabbit, palette_of(leather)),
         "egg": hsv_map(vanilla("egg"), lambda h, s, v: (0.08, min(1, s + 0.22), v * 0.93)),
     }
     for name, img in items.items():
@@ -86,7 +120,9 @@ def textures(client):
 
 def loot():
     mods = read("data/neoforge/loot_modifiers/global_loot_modifiers.json", {"replace": False, "entries": []})
-    for name, vanilla, ours in (("leather", "minecraft:leather", f"{NS}:raw_hide"), ("egg", "minecraft:egg", f"{NS}:egg")):
+    for name, vanilla, ours in (("leather", "minecraft:leather", f"{NS}:raw_hide"),
+                                ("small_hide", "minecraft:rabbit_hide", f"{NS}:small_raw_hide"),
+                                ("egg", "minecraft:egg", f"{NS}:egg")):
         write(f"data/{NS}/loot_modifiers/{name}.json",
               {"type": f"{NS}:replace_item", "conditions": [], "from": vanilla, "to": ours})
         if f"{NS}:{name}" not in mods["entries"]:
@@ -99,6 +135,10 @@ def recipes():
         "type": "minecraft:crafting_shapeless", "category": "misc",
         "ingredients": [{"item": f"{NS}:raw_hide"}, {"tag": f"{NS}:knives"}],
         "result": {"id": f"{NS}:scraped_hide", "count": 1}})
+    write(f"data/{NS}/recipe/small_scraped_hide.json", {
+        "type": "minecraft:crafting_shapeless", "category": "misc",
+        "ingredients": [{"item": f"{NS}:small_raw_hide"}, {"tag": f"{NS}:knives"}],
+        "result": {"id": f"{NS}:small_scraped_hide", "count": 1}})
 
 
 def lang():

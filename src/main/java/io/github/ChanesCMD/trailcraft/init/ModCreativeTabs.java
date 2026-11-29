@@ -97,6 +97,9 @@ public class ModCreativeTabs {
                         output.accept(ModItems.RAW_HIDE);
                         output.accept(ModItems.SCRAPED_HIDE);
                         output.accept(ModItems.LEATHER);
+                        output.accept(ModItems.SMALL_RAW_HIDE);
+                        output.accept(ModItems.SMALL_SCRAPED_HIDE);
+                        output.accept(ModItems.SMALL_LEATHER);
                         output.accept(ModItems.SEAWEED);
                         output.accept(ModItems.TALL_SEAWEED);
                         output.accept(ModItems.DRIED_SEAWEED_BLOCK);

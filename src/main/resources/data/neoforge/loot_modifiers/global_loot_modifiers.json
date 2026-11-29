@@ -2,6 +2,9 @@
   "replace": false,
   "entries": [
     "trailcraft:leather",
-    "trailcraft:egg"
+    "trailcraft:egg",
+    "trailcraft:small_hide",
+    "trailcraft:small_hide_fox",
+    "trailcraft:small_hide_fennec"
   ]
 }

@@ -29,6 +29,7 @@ public class ReplaceItemModifier extends LootModifier {
 
     static {
         SERIALIZERS.register("replace_item", () -> CODEC);
+        SERIALIZERS.register("add_item", AddItemModifier::serializer);
     }
 
     private final Item from, to;

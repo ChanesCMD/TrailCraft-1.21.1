@@ -1451,5 +1451,8 @@
   "commands.trailcraft.tomb.gone": "Grave not found or already looted",
   "commands.trailcraft.tomb.not_owner": "This grave is not yours",
   "commands.trailcraft.tomb.empty_grave": "The grave is empty",
-  "commands.trailcraft.tomb.taken": "Items taken: %s"
+  "commands.trailcraft.tomb.taken": "Items taken: %s",
+  "item.trailcraft.small_raw_hide": "Small Raw Hide",
+  "item.trailcraft.small_scraped_hide": "Small Scraped Hide",
+  "item.trailcraft.small_leather": "Small Leather"
 }

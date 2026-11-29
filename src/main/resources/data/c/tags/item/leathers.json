@@ -1,7 +1,8 @@
 {
   "replace": true,
   "values": [
-    "trailcraft:leather"
+    "trailcraft:leather",
+    "trailcraft:small_leather"
   ],
   "remove": [
     "minecraft:leather"
