@@ -144,11 +144,18 @@ public final class SkyBodies {
         double day = (level.getDayTime() + partialTick) / 24000.0;
         begin();
         for (Body body : PLANETS) {
-            double angle = body.phase() + day * body.speed() * Math.PI * 2.0;
-            // затемнение цветом, как раньше (не прозрачность)
-            float dim = Math.min(1.0F, 0.35F + brightness * 0.65F) * body.dim();
-            drawBody(matrix, body.texture(), 0.0F, 0.0F, 1.0F, 1.0F,
-                    body.size(), angle, body.tilt(), 0.0F, dim, dim, dim, 1.0F);
+            double azimuth = body.phase() + day * body.speed() * Math.PI * 2.0;
+            // Все планеты держим над горизонтом (20–57°), иначе часть из них уходит под землю
+            // и в ночном небе её не видно.
+            double elevation = Math.toRadians(20.0 + body.tilt() * 1.2);
+            Vector3f pos = new Vector3f(
+                    (float) (Math.cos(azimuth) * Math.cos(elevation) * RADIUS),
+                    (float) (Math.sin(elevation) * RADIUS),
+                    (float) (Math.sin(azimuth) * Math.cos(elevation) * RADIUS));
+            // Дальние планеты не должны тонуть в темноте: нижняя граница яркости выше.
+            float dim = Math.min(1.0F, 0.5F + brightness * 0.5F) * (0.65F + 0.35F * body.dim());
+            drawBodyAt(matrix, body.texture(), 0.0F, 0.0F, 1.0F, 1.0F, pos,
+                    body.size(), 0.0F, dim, dim, dim, 1.0F);
         }
         end();
     }
@@ -230,6 +237,12 @@ public final class SkyBodies {
                 (float) (Math.cos(angle) * RADIUS),
                 (float) (Math.sin(angle) * Math.cos(tilt) * RADIUS),
                 (float) (Math.sin(angle) * Math.sin(tilt) * RADIUS));
+        drawBodyAt(matrix, texture, u0, v0, uw, vh, pos, size, roll, red, green, blue, alpha);
+    }
+
+    private static void drawBodyAt(Matrix4f matrix, ResourceLocation texture, float u0, float v0,
+                                   float uw, float vh, Vector3f pos, float size, float roll,
+                                   float red, float green, float blue, float alpha) {
         Vector3f right = new Vector3f();
         Vector3f up = new Vector3f();
         billboardBasis(matrix, pos, right, up, roll);
