@@ -109,32 +109,19 @@ public class TrailJeiPlugin implements IModPlugin {
     }
 
     /**
-     * Убирает из JEI то, чего в мире TrailCraft нет: печь, коптильню, доменную печь, варку зелий (и автоматическую варку
-     * Create в смесителе), компостер, топливо; ванильное на наковальне и точиле (Create остаётся); верстаки из
-     * автоматического сжатия Create; ванильные костры, сёдла, конскую броню, ванильные траву и семена.
+     * Прячем только рецепты ненужных ванильных станков — доменной печи, коптильни и наковальни.
+     * Сами категории мода (горн, ручная работа, пасека) и все рецепты модовых предметов остаются.
      */
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
         IRecipeManager recipes = runtime.getRecipeManager();
-        for (RecipeType<?> type : List.of(RecipeTypes.SMELTING, RecipeTypes.SMOKING, RecipeTypes.BLASTING,
-                RecipeTypes.BREWING, RecipeTypes.COMPOSTING, RecipeTypes.FUELING)) {
-            recipes.hideRecipeCategory(type);
-        }
-        recipes.getRecipeType(ResourceLocation.fromNamespaceAndPath("create", "automatic_brewing"))
-                .ifPresent(recipes::hideRecipeCategory);
-        recipes.hideRecipes(RecipeTypes.ANVIL, recipes.createRecipeLookup(RecipeTypes.ANVIL).get()
-                .filter(r -> vanilla(r.getLeftInputs())).toList());
-        recipes.hideRecipes(RecipeTypes.GRINDSTONE, recipes.createRecipeLookup(RecipeTypes.GRINDSTONE).get()
-                .filter(r -> vanilla(r.getTopInputs())).toList());
-        recipes.getRecipeType(ResourceLocation.fromNamespaceAndPath("create", "packing"))
-                .ifPresent(type -> hideWorkbenches(recipes, type));
-        List<ItemStack> hidden = new ArrayList<>();
-        for (Item item : List.of(Items.CAMPFIRE, Items.SOUL_CAMPFIRE, Items.SADDLE, Items.LEATHER_HORSE_ARMOR,
-                Items.IRON_HORSE_ARMOR, Items.GOLDEN_HORSE_ARMOR, Items.DIAMOND_HORSE_ARMOR, Items.SHORT_GRASS,
-                Items.TALL_GRASS, Items.FERN, Items.LARGE_FERN, Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS)) {
-            hidden.add(new ItemStack(item));
-        }
-        runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hidden);
+        hideAll(recipes, RecipeTypes.BLASTING);
+        hideAll(recipes, RecipeTypes.SMOKING);
+        hideAll(recipes, RecipeTypes.ANVIL);
+    }
+
+    private static <T> void hideAll(IRecipeManager recipes, mezz.jei.api.recipe.RecipeType<T> type) {
+        recipes.hideRecipes(type, recipes.createRecipeLookup(type).get().toList());
     }
 
     /** Все предметы — ванильные (minecraft). */
@@ -263,6 +250,13 @@ public class TrailJeiPlugin implements IModPlugin {
                 List.of(new ItemStack(io.github.ChanesCMD.trailcraft.init.ModFluids.TANNIN.bucket.get(),
                         io.github.ChanesCMD.trailcraft.block.entity.WaterBarrelBlockEntity.TANNIN_NEEDED / 1000))),
                 new ItemStack(ModItems.LEATHER.get()), Component.translatable("jei.trailcraft.tanning",
+                io.github.ChanesCMD.trailcraft.block.entity.WaterBarrelBlockEntity.TANNIN_NEEDED,
+                io.github.ChanesCMD.trailcraft.block.entity.WaterBarrelBlockEntity.MAX_HIDES,
+                io.github.ChanesCMD.trailcraft.block.entity.WaterBarrelBlockEntity.HIDE_MB)));
+        recipes.add(new TrailJeiRecipe(List.of(List.of(new ItemStack(ModItems.SMALL_SCRAPED_HIDE.get())), barrels,
+                List.of(new ItemStack(io.github.ChanesCMD.trailcraft.init.ModFluids.TANNIN.bucket.get(),
+                        io.github.ChanesCMD.trailcraft.block.entity.WaterBarrelBlockEntity.TANNIN_NEEDED / 1000))),
+                new ItemStack(ModItems.SMALL_LEATHER.get()), Component.translatable("jei.trailcraft.tanning",
                 io.github.ChanesCMD.trailcraft.block.entity.WaterBarrelBlockEntity.TANNIN_NEEDED,
                 io.github.ChanesCMD.trailcraft.block.entity.WaterBarrelBlockEntity.MAX_HIDES,
                 io.github.ChanesCMD.trailcraft.block.entity.WaterBarrelBlockEntity.HIDE_MB)));
