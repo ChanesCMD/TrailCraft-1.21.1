@@ -73,16 +73,6 @@ public final class BodyHealthEvents {
             return;
         }
         BodyHealthData data = BodyHealth.data(player);
-        if (player.getHealth() + event.getAmount() >= player.getMaxHealth()) {
-            for (BodyHealth.Part part : BodyHealth.Part.values()) {
-                int i = part.ordinal();
-                if (part != TORSO && data.cooldown[i] == 0) {
-                    data.hp[i] = BodyHealth.MAX[i];
-                }
-            }
-            BodySync.send(player);
-            return;
-        }
         float totalMax = 0f;
         for (int i = 0; i < BodyHealth.MAX.length; i++) {
             if (i != TORSO.ordinal()) {
@@ -122,6 +112,22 @@ public final class BodyHealthEvents {
             }
         }
         if (cooldownChanged && player.tickCount % 20 == 0) {
+            BodySync.send(player);
+        }
+
+        // После КД часть встаёт с 1 HP и дальше лечится постепенно, по 1 HP раз в 2 секунды,
+        // пока тело сыто и здоровье тела полное. Никакого мгновенного полного восстановления.
+        boolean partHealed = false;
+        if (player.getHealth() >= player.getMaxHealth() && player.tickCount % 40 == 0) {
+            for (BodyHealth.Part part : new BodyHealth.Part[]{HEAD, LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG}) {
+                int i = part.ordinal();
+                if (data.cooldown[i] == 0 && data.hp[i] < BodyHealth.MAX[i]) {
+                    data.hp[i] = Math.min(BodyHealth.MAX[i], data.hp[i] + 1f);
+                    partHealed = true;
+                }
+            }
+        }
+        if (partHealed) {
             BodySync.send(player);
         }
 
