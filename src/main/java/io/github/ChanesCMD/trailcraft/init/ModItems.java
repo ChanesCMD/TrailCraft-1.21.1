@@ -26,6 +26,7 @@ import io.github.ChanesCMD.trailcraft.item.JuteBandageItem;
 import io.github.ChanesCMD.trailcraft.item.PlantainLeafItem;
 import io.github.ChanesCMD.trailcraft.item.FirestarterItem;
 import io.github.ChanesCMD.trailcraft.item.HammerItem;
+import io.github.ChanesCMD.trailcraft.item.PebbleItem;
 import io.github.ChanesCMD.trailcraft.item.ThermometerItem;
 import io.github.ChanesCMD.trailcraft.item.TurfCutterItem;
 import io.github.ChanesCMD.trailcraft.farm.Farm;
@@ -173,18 +174,30 @@ public class ModItems {
     // Остальные инструменты (кирки, топоры, ножи, копья и т. д.) — в ModTools
 
     // === КАМЕШКИ (12) ===
-    public static final DeferredItem<BlockItem> ANDESITE_PEBBLE = ITEMS.registerSimpleBlockItem("andesite_pebble", ModBlocks.ANDESITE_PEBBLE);
-    public static final DeferredItem<BlockItem> BASALT_PEBBLE = ITEMS.registerSimpleBlockItem("basalt_pebble", ModBlocks.BASALT_PEBBLE);
-    public static final DeferredItem<BlockItem> CHALK_PEBBLE = ITEMS.registerSimpleBlockItem("chalk_pebble", ModBlocks.CHALK_PEBBLE);
-    public static final DeferredItem<BlockItem> DIORITE_PEBBLE = ITEMS.registerSimpleBlockItem("diorite_pebble", ModBlocks.DIORITE_PEBBLE);
-    public static final DeferredItem<BlockItem> DOLOMITE_PEBBLE = ITEMS.registerSimpleBlockItem("dolomite_pebble", ModBlocks.DOLOMITE_PEBBLE);
-    public static final DeferredItem<BlockItem> GABBRO_PEBBLE = ITEMS.registerSimpleBlockItem("gabbro_pebble", ModBlocks.GABBRO_PEBBLE);
-    public static final DeferredItem<BlockItem> GRANITE_PEBBLE = ITEMS.registerSimpleBlockItem("granite_pebble", ModBlocks.GRANITE_PEBBLE);
-    public static final DeferredItem<BlockItem> GRAY_GRANITE_PEBBLE = ITEMS.registerSimpleBlockItem("gray_granite_pebble", ModBlocks.GRAY_GRANITE_PEBBLE);
-    public static final DeferredItem<BlockItem> LIMESTONE_PEBBLE = ITEMS.registerSimpleBlockItem("limestone_pebble", ModBlocks.LIMESTONE_PEBBLE);
-    public static final DeferredItem<BlockItem> MARBLE_PEBBLE = ITEMS.registerSimpleBlockItem("marble_pebble", ModBlocks.MARBLE_PEBBLE);
-    public static final DeferredItem<BlockItem> SANDSTONE_PEBBLE = ITEMS.registerSimpleBlockItem("sandstone_pebble", ModBlocks.SANDSTONE_PEBBLE);
-    public static final DeferredItem<BlockItem> SHALE_PEBBLE = ITEMS.registerSimpleBlockItem("shale_pebble", ModBlocks.SHALE_PEBBLE);
+    public static final DeferredItem<PebbleItem> ANDESITE_PEBBLE = ITEMS.registerItem("andesite_pebble",
+            props -> new PebbleItem(ModBlocks.ANDESITE_PEBBLE.get(), props));
+    public static final DeferredItem<PebbleItem> BASALT_PEBBLE = ITEMS.registerItem("basalt_pebble",
+            props -> new PebbleItem(ModBlocks.BASALT_PEBBLE.get(), props));
+    public static final DeferredItem<PebbleItem> CHALK_PEBBLE = ITEMS.registerItem("chalk_pebble",
+            props -> new PebbleItem(ModBlocks.CHALK_PEBBLE.get(), props));
+    public static final DeferredItem<PebbleItem> DIORITE_PEBBLE = ITEMS.registerItem("diorite_pebble",
+            props -> new PebbleItem(ModBlocks.DIORITE_PEBBLE.get(), props));
+    public static final DeferredItem<PebbleItem> DOLOMITE_PEBBLE = ITEMS.registerItem("dolomite_pebble",
+            props -> new PebbleItem(ModBlocks.DOLOMITE_PEBBLE.get(), props));
+    public static final DeferredItem<PebbleItem> GABBRO_PEBBLE = ITEMS.registerItem("gabbro_pebble",
+            props -> new PebbleItem(ModBlocks.GABBRO_PEBBLE.get(), props));
+    public static final DeferredItem<PebbleItem> GRANITE_PEBBLE = ITEMS.registerItem("granite_pebble",
+            props -> new PebbleItem(ModBlocks.GRANITE_PEBBLE.get(), props));
+    public static final DeferredItem<PebbleItem> GRAY_GRANITE_PEBBLE = ITEMS.registerItem("gray_granite_pebble",
+            props -> new PebbleItem(ModBlocks.GRAY_GRANITE_PEBBLE.get(), props));
+    public static final DeferredItem<PebbleItem> LIMESTONE_PEBBLE = ITEMS.registerItem("limestone_pebble",
+            props -> new PebbleItem(ModBlocks.LIMESTONE_PEBBLE.get(), props));
+    public static final DeferredItem<PebbleItem> MARBLE_PEBBLE = ITEMS.registerItem("marble_pebble",
+            props -> new PebbleItem(ModBlocks.MARBLE_PEBBLE.get(), props));
+    public static final DeferredItem<PebbleItem> SANDSTONE_PEBBLE = ITEMS.registerItem("sandstone_pebble",
+            props -> new PebbleItem(ModBlocks.SANDSTONE_PEBBLE.get(), props));
+    public static final DeferredItem<PebbleItem> SHALE_PEBBLE = ITEMS.registerItem("shale_pebble",
+            props -> new PebbleItem(ModBlocks.SHALE_PEBBLE.get(), props));
 
     // === ПАЛКИ ===
     /** Обычная ветка: 3 раза ПКМ по породе, и получается обработанная палка; кладётся на землю (блок fallen_branch). */
