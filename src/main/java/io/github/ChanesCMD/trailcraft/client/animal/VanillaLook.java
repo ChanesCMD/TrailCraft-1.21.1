@@ -35,10 +35,12 @@ import java.util.Set;
  */
 public final class VanillaLook {
     private static final Set<Species> SPECIES = EnumSet.of(Species.CHICKEN, Species.PIG, Species.COW, Species.SHEEP,
-            Species.GOAT, Species.WOLF, Species.FOX, Species.ARCTIC_FOX, Species.HARE);
+            Species.GOAT, Species.WOLF, Species.FOX, Species.FENNEC, Species.ARCTIC_FOX, Species.HARE);
 
     private static final ResourceLocation SNOW_FOX = ResourceLocation.withDefaultNamespace("textures/entity/fox/snow_fox.png");
     private static final ResourceLocation SNOW_FOX_SLEEP = ResourceLocation.withDefaultNamespace("textures/entity/fox/snow_fox_sleep.png");
+    private static final ResourceLocation FENNEC = ResourceLocation.fromNamespaceAndPath(
+            io.github.ChanesCMD.trailcraft.TrailCraft.MODID, "textures/entity/fennec.png");
 
     /** Рисуется ли вид ванильной моделью. */
     public static boolean has(Species species) {
@@ -55,6 +57,7 @@ public final class VanillaLook {
             case GOAT -> e.<Goat>registerEntityRenderer(as(species), GoatRenderer::new);
             case WOLF -> e.<Wolf>registerEntityRenderer(as(species), WolfRenderer::new);
             case FOX -> e.<Fox>registerEntityRenderer(as(species), FoxRenderer::new);
+            case FENNEC -> e.<Fox>registerEntityRenderer(as(species), FennecRenderer::new);
             case ARCTIC_FOX -> e.<Fox>registerEntityRenderer(as(species), SnowFoxRenderer::new);
             case HARE -> e.<Rabbit>registerEntityRenderer(as(species), RabbitRenderer::new);
             default -> throw new IllegalArgumentException("Нет ванильной модели для " + species);
@@ -64,6 +67,18 @@ public final class VanillaLook {
     @SuppressWarnings("unchecked")
     private static <T extends Entity> EntityType<? extends T> as(Species species) {
         return (EntityType<? extends T>) ModAnimals.type(species);
+    }
+
+    /** Фенек: ванильная лиса с собственной текстурой (модель лисы 64×32). */
+    private static class FennecRenderer extends FoxRenderer {
+        FennecRenderer(EntityRendererProvider.Context context) {
+            super(context);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Fox fox) {
+            return FENNEC;
+        }
     }
 
     /** Песец: ванильная лиса с текстурой снежной лисы (у спящей — со своей). */

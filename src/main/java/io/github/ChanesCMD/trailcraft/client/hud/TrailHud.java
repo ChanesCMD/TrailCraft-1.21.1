@@ -57,8 +57,8 @@ public class TrailHud {
     private static final ResourceLocation TEMP_SNOW = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_snowflake.png");
     private static final ResourceLocation TEMP_SNOW_SMALL = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_snowflake_small.png");
     private static final ResourceLocation TEMP_FIRE = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_fire_anim.png");
-    private static final ResourceLocation TEMP_FIRE_SMALL = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_fire_small_anim.png");
-    private static final int FIRE_FRAMES = 8, FIRE_BIG_FRAME_MS = 200, FIRE_SMALL_FRAME_MS = 400;
+    private static final ResourceLocation TEMP_FIRE_SMALL = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_fire_small.png");
+    private static final int FIRE_FRAMES = 8, FIRE_BIG_FRAME_MS = 200;
     private static final int ROW = 10, STEP = 8;
     /** Цвета частей тела по состоянию (ТЗ, 4.1) и контур. */
     private static final int OUTLINE = 0xFF1A1A1A, DESTROYED_OUTLINE = 0xFF6A6A6A;
@@ -238,9 +238,9 @@ public class TrailHud {
         } else {
             texture = bigHeat ? TEMP_FIRE : TEMP_FIRE_SMALL;
             drawSize = bigHeat ? 16 : 8;
-            frameSize = drawSize;
-            texHeight = drawSize * FIRE_FRAMES;
-            frameMs = bigHeat ? FIRE_BIG_FRAME_MS : FIRE_SMALL_FRAME_MS;
+            frameSize = bigHeat ? 16 : 8;
+            texHeight = bigHeat ? 16 * FIRE_FRAMES : 8;
+            frameMs = bigHeat ? FIRE_BIG_FRAME_MS : 0;
         }
         int sx = 0, sy = 0;
         if (cold) {
@@ -267,7 +267,7 @@ public class TrailHud {
         // снежинки поднимаем на 2 пикселя, огни — на 4
         y -= hot ? 4 : 2;
         int frame = 0;
-        if (hot) {
+        if (hot && bigHeat) {
             long ms = (long) player.tickCount * 50L
                     + (long) (delta.getGameTimeDeltaPartialTick(true) * 50.0);
             frame = (int) ((ms / frameMs) % FIRE_FRAMES);

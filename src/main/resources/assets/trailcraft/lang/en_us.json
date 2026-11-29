@@ -1442,5 +1442,14 @@
   "gui.trailcraft.knapping.no_chips": "Mouse moves the strip, Q/E rotates, Space chips, Shift - fine chip",
   "block.trailcraft.torch": "Torch",
   "block.trailcraft.wall_torch": "Wall Torch",
-  "commands.trailcraft.build": "TrailCraft build: %s"
+  "commands.trailcraft.build": "TrailCraft build: %s",
+  "commands.trailcraft.tomb.player_only": "This command is player-only",
+  "commands.trailcraft.tomb.empty": "No deaths yet",
+  "commands.trailcraft.tomb.not_found": "Death record not found",
+  "commands.trailcraft.tomb.bad_dimension": "The grave dimension is unavailable",
+  "commands.trailcraft.tomb.teleported": "Teleported to the grave: %s %s %s",
+  "commands.trailcraft.tomb.gone": "Grave not found or already looted",
+  "commands.trailcraft.tomb.not_owner": "This grave is not yours",
+  "commands.trailcraft.tomb.empty_grave": "The grave is empty",
+  "commands.trailcraft.tomb.taken": "Items taken: %s"
 }

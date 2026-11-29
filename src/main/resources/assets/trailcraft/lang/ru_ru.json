@@ -1442,5 +1442,14 @@
   "gui.trailcraft.knapping.no_chips": "Мышь — положение полоски, Q/E — поворот, пробел — скол, Shift — малый скол",
   "block.trailcraft.torch": "Факел",
   "block.trailcraft.wall_torch": "Настенный факел",
-  "commands.trailcraft.build": "Сборка TrailCraft: %s"
+  "commands.trailcraft.build": "Сборка TrailCraft: %s",
+  "commands.trailcraft.tomb.player_only": "Команда только для игрока",
+  "commands.trailcraft.tomb.empty": "Смертей пока нет",
+  "commands.trailcraft.tomb.not_found": "Запись о смерти не найдена",
+  "commands.trailcraft.tomb.bad_dimension": "Измерение могилы недоступно",
+  "commands.trailcraft.tomb.teleported": "Телепорт к могиле: %s %s %s",
+  "commands.trailcraft.tomb.gone": "Могила не найдена или уже разграблена",
+  "commands.trailcraft.tomb.not_owner": "Это не ваша могила",
+  "commands.trailcraft.tomb.empty_grave": "В могиле нет вещей",
+  "commands.trailcraft.tomb.taken": "Забрано предметов: %s"
 }
