@@ -44,11 +44,15 @@ import java.util.List;
  */
 @EventBusSubscriber(modid = TrailCraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class TrailHud {
-    /** Температура в HUD и тик, когда её считали (-1 — ещё не считали). */
-    private static int temperature, temperatureTick = -1;
+    /** Цель температуры в HUD (воздух + огонь) и сглаженное значение. */
+    private static int temperatureTick = -1;
+    private static float temperatureTarget, shownTemperature = Float.NaN;
     /** Ощущаемая игроком температура для иконки (с одеждой и огнём). */
     private static float felt;
     private static int feltTick = -1;
+    private static float shownFelt = Float.NaN;
+    /** За сколько тиков сглаживание догоняет цель (примерно 2 с). */
+    private static final float SMOOTH_TICKS = 40f;
     private static final float SNOW_LIMIT = -15f, MILD_COLD = 10f, MILD_HEAT = 25f, FIRE_LIMIT = 35f;
     private static final ResourceLocation TEMP_SNOW = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_snowflake.png");
     private static final ResourceLocation TEMP_SNOW_SMALL = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/temperature_snowflake_small.png");
@@ -131,13 +135,17 @@ public class TrailHud {
                 lines.add(Component.literal(date.time()));
             }
         }
-        // температура воздуха с огнём рядом (без одежды) — раз в секунду (climate/Climate)
+        // температура воздуха с огнём рядом (без одежды) — раз в секунду; переход плавный
         if (temperatureTick < 0 || Math.abs(player.tickCount - temperatureTick) >= 20) {
             temperatureTick = player.tickCount;
-            temperature = Math.round(Climate.air(player.level(), player.blockPosition())
-                    + Climate.heat(player.level(), player.blockPosition()));
+            temperatureTarget = Climate.air(player.level(), player.blockPosition())
+                    + Climate.heat(player.level(), player.blockPosition());
+            if (Float.isNaN(shownTemperature)) {
+                shownTemperature = temperatureTarget;
+            }
         }
-        lines.add(Component.translatable("gui.trailcraft.hud.temperature", temperature));
+        shownTemperature = smooth(shownTemperature, temperatureTarget, delta);
+        lines.add(Component.translatable("gui.trailcraft.hud.temperature", Math.round(shownTemperature)));
         int textH = lines.size() * 10, gap = showMap && textH > 0 ? 3 : 0;
         int blockH = (showMap ? size : 0) + gap + textH;
         int top = corner.bottom() ? g.guiHeight() - 6 - blockH : 6;
@@ -204,10 +212,14 @@ public class TrailHud {
             feltTick = player.tickCount;
             felt = ClimateEvents.felt(player);
         }
-        boolean bigCold = felt <= SNOW_LIMIT;
-        boolean cold = felt < MILD_COLD;
-        boolean hot = felt > MILD_HEAT;
-        boolean bigHeat = felt > FIRE_LIMIT;
+        if (Float.isNaN(shownFelt)) {
+            shownFelt = felt;
+        }
+        shownFelt = smooth(shownFelt, felt, delta);
+        boolean bigCold = shownFelt <= SNOW_LIMIT;
+        boolean cold = shownFelt < MILD_COLD;
+        boolean hot = shownFelt > MILD_HEAT;
+        boolean bigHeat = shownFelt > FIRE_LIMIT;
         if (!cold && !hot) {
             // третья фаза (норма) — пусто
             return;
@@ -248,6 +260,8 @@ public class TrailHud {
         int slotY = rowY + (9 - slotSize) / 2;
         int x = slotX + (slotSize - drawSize) / 2 + sx;
         int y = slotY + (slotSize - drawSize) / 2 + sy;
+        // снежинки поднимаем на 2 пикселя, огни — на 4
+        y -= hot ? 4 : 2;
         int frame = 0;
         if (hot) {
             long ms = (long) player.tickCount * 50L
@@ -255,6 +269,16 @@ public class TrailHud {
             frame = (int) ((ms / frameMs) % FIRE_FRAMES);
         }
         g.blit(texture, x, y, 0, frame * frameSize, drawSize, drawSize, frameSize, texHeight);
+    }
+
+    /** Плавно догоняет цель: при смене биома температура не прыгает, а едет за ~2 с. */
+    private static float smooth(float current, float target, DeltaTracker delta) {
+        float ticks = Math.min(2f, delta.getGameTimeDeltaTicks());
+        if (ticks <= 0f) {
+            return current;
+        }
+        float blend = 1f - (float) Math.exp(-ticks / SMOOTH_TICKS);
+        return current + (target - current) * blend;
     }
 
     /** Кислород над водой, только пока он тратится; пустые пузыри не рисуются, как в ванилле. */
