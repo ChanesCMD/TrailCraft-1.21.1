@@ -40,7 +40,14 @@ public final class TimeSetCommand {
         for (ServerLevel level : source.getServer().getAllLevels()) {
             // день календаря начинается в полночь (Calendar.MIDNIGHT_OFFSET): время ставится внутри него
             long shift = Calendar.MIDNIGHT_OFFSET;
-            level.setDayTime(Math.floorDiv(level.getDayTime() + shift, DAY) * DAY + Math.floorMod(time + shift, DAY) - shift);
+            long target = Math.floorDiv(level.getDayTime() + shift, DAY) * DAY
+                    + Math.floorMod(time + shift, DAY) - shift;
+            // У дней до первого полуночного сдвига результат выходит отрицательным (например, /time set midnight
+            // при dayTime 0 даёт -6000): небо от такого «времени» светлеет. Переносим на следующие сутки.
+            if (target < 0) {
+                target += DAY;
+            }
+            level.setDayTime(target);
         }
         source.sendSuccess(() -> Component.translatable("commands.time.set", time), true);
         return (int) Math.floorMod(source.getLevel().getDayTime(), DAY);

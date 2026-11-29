@@ -46,6 +46,17 @@ def main():
     # цинк — наша перекраска слитка Create (сине-серая гамма, assets/create/...)
     palette = [(38, 44, 52), (62, 70, 82), (94, 106, 120), (132, 146, 160), (170, 182, 194), (207, 216, 224)]
     sheet = recolor(os.path.join(TEMPLATES, "create_iron_sheet.png"), palette)
+    # Ободок листа — тот же тёмный тон, что у контура слитка.
+    border = (38, 44, 52, 255)
+    pixels = sheet.load()
+    for y in range(sheet.height):
+        for x in range(sheet.width):
+            if pixels[x, y][3] == 0:
+                continue
+            if any(pixels[x + dx, y + dy][3] == 0
+                   for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                   if 0 <= x + dx < sheet.width and 0 <= y + dy < sheet.height):
+                pixels[x, y] = border
     sheet.save(os.path.join(ASSETS, "textures", "item", "zinc_sheet.png"))
     write(f"assets/{NS}/models/item/zinc_sheet.json",
           {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/zinc_sheet"}})

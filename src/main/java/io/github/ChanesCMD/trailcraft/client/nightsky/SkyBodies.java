@@ -137,8 +137,9 @@ public final class SkyBodies {
 
     /** Планеты: только ночью, каждая на своей орбите. */
     public static void renderPlanets(Matrix4f matrix, float partialTick, ClientLevel level, float brightness) {
-        // Планеты не видны днём и вскоре после восхода: смотрим на солнце, а не только на яркость звёзд.
-        if (brightness <= 0.02F || Math.sin(level.getSunAngle(partialTick)) > -0.05F) {
+        // Планеты не видны днём. Ориентируемся на яркость звёзд, а не на getSunAngle: после /time set
+        // угол солнца может дать день на полуночном времени и спрятать все планеты.
+        if (brightness <= 0.02F) {
             return;
         }
         double day = (level.getDayTime() + partialTick) / 24000.0;
