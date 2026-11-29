@@ -1419,6 +1419,7 @@
   "item.trailcraft.copper_hammer": "Медный молоток",
   "item.trailcraft.bronze_hammer": "Бронзовый молоток",
   "item.trailcraft.iron_hammer": "Железный молоток",
+  "item.trailcraft.steel_hammer": "Стальной молоток",
   "item.trailcraft.hammer.desc": "Дробит кусок руды в чистую шихту (остаётся в сетке, теряет прочность)",
   "item.trailcraft.bismuth_mix": "Шихта чистого висмута",
   "item.trailcraft.lead_mix": "Шихта чистого свинца",
