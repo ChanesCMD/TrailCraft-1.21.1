@@ -1455,5 +1455,6 @@
   "item.trailcraft.small_raw_hide": "Small Raw Hide",
   "item.trailcraft.small_scraped_hide": "Small Scraped Hide",
   "item.trailcraft.small_leather": "Small Leather",
-  "gui.trailcraft.jug.mixed": "Metal and non-metal in the jug — above 150 °C the non-metals will burn"
+  "gui.trailcraft.jug.mixed": "Metal and non-metal in the jug — above 150 °C the non-metals will burn",
+  "gui.trailcraft.waypoint.portal": "Portal"
 }
