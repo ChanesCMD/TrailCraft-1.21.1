@@ -2,6 +2,7 @@ package io.github.ChanesCMD.trailcraft.item;
 
 import io.github.ChanesCMD.trailcraft.health.BodyHealth;
 import io.github.ChanesCMD.trailcraft.health.BodyHealthData;
+import io.github.ChanesCMD.trailcraft.health.BodySync;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.Level;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Лист подорожника: останавливает кровотечение случайной руки/ноги на 3 секунды. */
+/** Р›РёСЃС‚ РїРѕРґРѕСЂРѕР¶РЅРёРєР°: РѕСЃС‚Р°РЅР°РІР»РёРІР°РµС‚ РєСЂРѕРІРѕС‚РµС‡РµРЅРёРµ СЃР»СѓС‡Р°Р№РЅРѕР№ СЂСѓРєРё/РЅРѕРіРё РЅР° 3 СЃРµРєСѓРЅРґС‹. */
 public class PlantainLeafItem extends Item {
     public static final int BLEED_PAUSE = 3 * 20;
 
@@ -51,6 +52,7 @@ public class PlantainLeafItem extends Item {
         }
         BodyHealth.Part chosen = bleeding.get(server.getRandom().nextInt(bleeding.size()));
         data.bleedPause[chosen.ordinal()] = BLEED_PAUSE;
+        BodySync.send(server);
         if (!server.getAbilities().instabuild) {
             stack.shrink(1);
         }
@@ -65,3 +67,4 @@ public class PlantainLeafItem extends Item {
         tooltip.add(Component.translatable("tooltip.trailcraft.plantain_leaf").withStyle(ChatFormatting.GRAY));
     }
 }
+

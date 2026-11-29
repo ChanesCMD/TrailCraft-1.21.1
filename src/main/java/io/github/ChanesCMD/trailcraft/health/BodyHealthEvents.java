@@ -1,8 +1,10 @@
 package io.github.ChanesCMD.trailcraft.health;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
+import io.github.ChanesCMD.trailcraft.init.ModParticles;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -153,6 +155,23 @@ public final class BodyHealthEvents {
         }
         if (health < player.getHealth()) {
             player.setHealth(health);
+        }
+
+        // Кровь: мелкие капли густо падают вокруг игрока, пока какая-то часть кровоточит.
+        boolean bleeding = data.hp[HEAD.ordinal()] <= 0f;
+        for (BodyHealth.Part part : new BodyHealth.Part[]{LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG}) {
+            if (data.hp[part.ordinal()] <= 0f && data.bleedPause[part.ordinal()] <= 0) {
+                bleeding = true;
+            }
+        }
+        if (bleeding && player.tickCount % 2 == 0) {
+            ServerLevel level = player.serverLevel();
+            for (int i = 0; i < 2; i++) {
+                double px = player.getX() + (player.getRandom().nextDouble() - 0.5) * 0.8;
+                double py = player.getY() + 0.4 + player.getRandom().nextDouble() * 1.0;
+                double pz = player.getZ() + (player.getRandom().nextDouble() - 0.5) * 0.8;
+                level.sendParticles(ModParticles.BLOOD_DROP.get(), px, py, pz, 1, 0.0, -0.08, 0.0, 0.01);
+            }
         }
 
         boolean left = data.hp[LEFT_LEG.ordinal()] <= 0f;

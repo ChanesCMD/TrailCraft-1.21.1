@@ -24,7 +24,10 @@ public final class BodySync {
                 data.hp[BodyHealth.Part.LEFT_LEG.ordinal()], data.hp[BodyHealth.Part.RIGHT_LEG.ordinal()],
                 data.cooldown[BodyHealth.Part.HEAD.ordinal()], data.cooldown[BodyHealth.Part.TORSO.ordinal()],
                 data.cooldown[BodyHealth.Part.LEFT_ARM.ordinal()], data.cooldown[BodyHealth.Part.RIGHT_ARM.ordinal()],
-                data.cooldown[BodyHealth.Part.LEFT_LEG.ordinal()], data.cooldown[BodyHealth.Part.RIGHT_LEG.ordinal()]));
+                data.cooldown[BodyHealth.Part.LEFT_LEG.ordinal()], data.cooldown[BodyHealth.Part.RIGHT_LEG.ordinal()],
+                data.bleedPause[BodyHealth.Part.HEAD.ordinal()], data.bleedPause[BodyHealth.Part.TORSO.ordinal()],
+                data.bleedPause[BodyHealth.Part.LEFT_ARM.ordinal()], data.bleedPause[BodyHealth.Part.RIGHT_ARM.ordinal()],
+                data.bleedPause[BodyHealth.Part.LEFT_LEG.ordinal()], data.bleedPause[BodyHealth.Part.RIGHT_LEG.ordinal()]));
     }
 
     @SubscribeEvent
@@ -45,7 +48,9 @@ public final class BodySync {
     public record BodyPayload(float head, float torso, float leftArm, float rightArm,
                               float leftLeg, float rightLeg,
                               int headCd, int torsoCd, int leftArmCd, int rightArmCd,
-                              int leftLegCd, int rightLegCd) implements CustomPacketPayload {
+                              int leftLegCd, int rightLegCd,
+                              int headBleed, int torsoBleed, int leftArmBleed, int rightArmBleed,
+                              int leftLegBleed, int rightLegBleed) implements CustomPacketPayload {
         public static final Type<BodyPayload> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "body_health"));
         public static final StreamCodec<ByteBuf, BodyPayload> STREAM_CODEC = StreamCodec.of(
@@ -62,10 +67,18 @@ public final class BodySync {
                     buf.writeInt(p.rightArmCd());
                     buf.writeInt(p.leftLegCd());
                     buf.writeInt(p.rightLegCd());
+                    buf.writeInt(p.headBleed());
+                    buf.writeInt(p.torsoBleed());
+                    buf.writeInt(p.leftArmBleed());
+                    buf.writeInt(p.rightArmBleed());
+                    buf.writeInt(p.leftLegBleed());
+                    buf.writeInt(p.rightLegBleed());
                 },
                 buf -> new BodyPayload(
                         buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
                         buf.readFloat(), buf.readFloat(),
+                        buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt(),
+                        buf.readInt(), buf.readInt(),
                         buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt(),
                         buf.readInt(), buf.readInt()));
 
@@ -84,7 +97,9 @@ public final class BodySync {
                             new float[]{payload.head(), payload.torso(), payload.leftArm(),
                                     payload.rightArm(), payload.leftLeg(), payload.rightLeg()},
                             new int[]{payload.headCd(), payload.torsoCd(), payload.leftArmCd(),
-                                    payload.rightArmCd(), payload.leftLegCd(), payload.rightLegCd()})));
+                                    payload.rightArmCd(), payload.leftLegCd(), payload.rightLegCd()},
+                            new int[]{payload.headBleed(), payload.torsoBleed(), payload.leftArmBleed(),
+                                    payload.rightArmBleed(), payload.leftLegBleed(), payload.rightLegBleed()})));
         }
     }
 

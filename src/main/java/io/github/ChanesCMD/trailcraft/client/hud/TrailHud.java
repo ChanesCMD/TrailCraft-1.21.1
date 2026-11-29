@@ -325,17 +325,17 @@ public class TrailHud {
     /** Фигурка 18×35: голова 8×8, туловище 8×12, руки 4×12, ноги 4×13, зазоры 1 px. */
     private static void renderBody(GuiGraphics g, int x, int y, Player player) {
         part(g, x + 5, y, 8, 8, BodyHealth.state(player, Part.HEAD), BodyHealth.fraction(player, Part.HEAD),
-                BodyHealth.cooldown(player, Part.HEAD));
+                BodyHealth.cooldown(player, Part.HEAD), BodyHealth.bandaged(player, Part.HEAD));
         part(g, x + 5, y + 9, 8, 12, BodyHealth.state(player, Part.TORSO), BodyHealth.fraction(player, Part.TORSO),
-                BodyHealth.cooldown(player, Part.TORSO));
+                BodyHealth.cooldown(player, Part.TORSO), false);
         part(g, x, y + 9, 4, 12, BodyHealth.state(player, Part.RIGHT_ARM), BodyHealth.fraction(player, Part.RIGHT_ARM),
-                BodyHealth.cooldown(player, Part.RIGHT_ARM));
+                BodyHealth.cooldown(player, Part.RIGHT_ARM), BodyHealth.bandaged(player, Part.RIGHT_ARM));
         part(g, x + 14, y + 9, 4, 12, BodyHealth.state(player, Part.LEFT_ARM), BodyHealth.fraction(player, Part.LEFT_ARM),
-                BodyHealth.cooldown(player, Part.LEFT_ARM));
+                BodyHealth.cooldown(player, Part.LEFT_ARM), BodyHealth.bandaged(player, Part.LEFT_ARM));
         part(g, x + 5, y + 22, 4, 13, BodyHealth.state(player, Part.RIGHT_LEG), BodyHealth.fraction(player, Part.RIGHT_LEG),
-                BodyHealth.cooldown(player, Part.RIGHT_LEG));
+                BodyHealth.cooldown(player, Part.RIGHT_LEG), BodyHealth.bandaged(player, Part.RIGHT_LEG));
         part(g, x + 9, y + 22, 4, 13, BodyHealth.state(player, Part.LEFT_LEG), BodyHealth.fraction(player, Part.LEFT_LEG),
-                BodyHealth.cooldown(player, Part.LEFT_LEG));
+                BodyHealth.cooldown(player, Part.LEFT_LEG), BodyHealth.bandaged(player, Part.LEFT_LEG));
     }
 
     /**
@@ -344,7 +344,7 @@ public class TrailHud {
      * 90-секундного КД заменяется тёмными пикселями.
      */
     private static void part(GuiGraphics g, int x, int y, int w, int h, BodyHealth.State state, float fraction,
-                             float cooldown) {
+                             float cooldown, boolean bandaged) {
         int color = switch (state) {
             case INTACT -> 0xFF9A9A9A;
             case DAMAGED -> 0xFFE8C33A;
@@ -361,6 +361,12 @@ public class TrailHud {
             if (fill > 0) {
                 g.fill(x + 1, bottom - fill, x + w - 1, bottom, color);
             }
+        }
+        if (bandaged) {
+            // Полоска бинта посередине конечности: 3 экранных пикселя на GUI scale 4 = 3/4 пикселя,
+            // на чётной высоте сдвигаем вниз, чтобы она стояла ровно по центру.
+            int stripY = y + (h - 3) / 2 + ((h & 1) == 0 ? 1 : 0);
+            g.fill(x + 1, stripY, x + w - 1, stripY + 3, 0xFFC9A55A);
         }
     }
 

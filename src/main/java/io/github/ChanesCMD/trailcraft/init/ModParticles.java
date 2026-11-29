@@ -26,6 +26,8 @@ public final class ModParticles {
     /** Лепесток сакуры и лист ивы, падающие с листвы (client/LeafParticles), — как лепестки ванильной вишни. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SAKURA_PETAL = register("sakura_petal");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WILLOW_LEAF = register("willow_leaf");
+    /** Капля крови при кровотечении. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BLOOD_DROP = register("blood_drop");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> register(String name) {
         // overrideLimiter: частицы видны и дальше 32 блоков, плотность погода считает сама

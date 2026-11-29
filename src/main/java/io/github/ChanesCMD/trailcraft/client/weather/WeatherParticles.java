@@ -210,6 +210,7 @@ public final class WeatherParticles {
             event.registerSpriteSet(ModParticles.DUST_MOTE.get(), DustMoteParticle.Provider::new);
             event.registerSpriteSet(ModParticles.SAKURA_PETAL.get(), io.github.ChanesCMD.trailcraft.client.LeafParticles.Provider::new);
             event.registerSpriteSet(ModParticles.WILLOW_LEAF.get(), io.github.ChanesCMD.trailcraft.client.LeafParticles.Provider::new);
+            event.registerSpriteSet(ModParticles.BLOOD_DROP.get(), BloodDropParticle.Provider::new);
         }
     }
 

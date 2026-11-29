@@ -2,6 +2,7 @@ package io.github.ChanesCMD.trailcraft.item;
 
 import io.github.ChanesCMD.trailcraft.health.BodyHealth;
 import io.github.ChanesCMD.trailcraft.health.BodyHealthData;
+import io.github.ChanesCMD.trailcraft.health.BodySync;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.Level;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Джутовый бинт: останавливает кровотечение случайной руки/ноги на 10 секунд. */
+/** Р”Р¶СѓС‚РѕРІС‹Р№ Р±РёРЅС‚: РѕСЃС‚Р°РЅР°РІР»РёРІР°РµС‚ РєСЂРѕРІРѕС‚РµС‡РµРЅРёРµ СЃР»СѓС‡Р°Р№РЅРѕР№ СЂСѓРєРё/РЅРѕРіРё РЅР° 10 СЃРµРєСѓРЅРґ. */
 public class JuteBandageItem extends Item {
     public static final int BLEED_PAUSE = 10 * 20;
 
@@ -51,6 +52,7 @@ public class JuteBandageItem extends Item {
         }
         BodyHealth.Part chosen = bleeding.get(server.getRandom().nextInt(bleeding.size()));
         data.bleedPause[chosen.ordinal()] = BLEED_PAUSE;
+        BodySync.send(server);
         if (!server.getAbilities().instabuild) {
             stack.shrink(1);
         }
@@ -65,3 +67,4 @@ public class JuteBandageItem extends Item {
         tooltip.add(Component.translatable("tooltip.trailcraft.jute_bandage").withStyle(ChatFormatting.GRAY));
     }
 }
+

@@ -61,6 +61,17 @@ public final class BodyHealth {
         return fraction(player, part) <= 0f;
     }
 
+    /** Наложен ли на конечность бинт (кровотечение временно остановлено). */
+    public static boolean bandaged(Player player, Part part) {
+        if (part == Part.TORSO) {
+            return false;
+        }
+        int[] pause = player.level().isClientSide
+                ? ClientBodyHealth.bleedPause()
+                : data(player).bleedPause;
+        return pause[part.ordinal()] > 0;
+    }
+
     public static BodyHealthData data(Player player) {
         return player.getData(ModAttachments.BODY_HEALTH);
     }
