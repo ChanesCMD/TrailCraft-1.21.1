@@ -25,7 +25,11 @@ public abstract class LocateCommandMixin {
                                                 Pair<BlockPos, ? extends Holder<?>> found,
                                                 String key, boolean includeY, Duration duration) {
         BlockPos pos = found.getFirst();
-        int y = source.getLevel().getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ());
+        // Без загрузки чанка heightmap может вернуть минимум мира (-64) — телепорт уходит под бедрок.
+        source.getLevel().getChunk(pos.getX() >> 4, pos.getZ() >> 4,
+                net.minecraft.world.level.chunk.status.ChunkStatus.FULL, true);
+        int y = source.getLevel().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
+        y = Math.max(y, source.getLevel().getMinBuildHeight() + 2);
         Pair<BlockPos, ? extends Holder<?>> surface = Pair.of(
                 new BlockPos(pos.getX(), y, pos.getZ()), found.getSecond());
         return LocateCommand.showLocateResult(source, result, origin, surface, key, includeY, duration);

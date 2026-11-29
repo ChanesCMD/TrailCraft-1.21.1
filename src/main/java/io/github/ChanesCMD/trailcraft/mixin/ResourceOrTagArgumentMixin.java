@@ -55,6 +55,12 @@ public abstract class ResourceOrTagArgumentMixin {
         if (possible.stream().noneMatch(id -> TrailCraft.MODID.equals(id.getNamespace()))) {
             return;
         }
+        // В пресете TrailCraft из ванильных биомов есть только эти пещеры; всё остальное — свои.
+        Set<ResourceLocation> allowed = possible.stream()
+                .filter(id -> id.getNamespace().equals(TrailCraft.MODID)
+                        || id.equals(ResourceLocation.withDefaultNamespace("dripstone_caves"))
+                        || id.equals(ResourceLocation.withDefaultNamespace("lush_caves")))
+                .collect(Collectors.toSet());
         CompletableFuture<Suggestions> original = cir.getReturnValue();
         if (original == null) {
             return;
@@ -68,7 +74,7 @@ public abstract class ResourceOrTagArgumentMixin {
                     continue;
                 }
                 ResourceLocation id = ResourceLocation.tryParse(text);
-                if (id != null && possible.contains(id)) {
+                if (id != null && allowed.contains(id)) {
                     filtered.suggest(text);
                 }
             }
