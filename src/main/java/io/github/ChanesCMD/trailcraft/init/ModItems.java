@@ -23,6 +23,7 @@ import io.github.ChanesCMD.trailcraft.item.WalletItem;
 import io.github.ChanesCMD.trailcraft.item.BranchStickItem;
 import io.github.ChanesCMD.trailcraft.item.ClothBlankItem;
 import io.github.ChanesCMD.trailcraft.item.JuteBandageItem;
+import io.github.ChanesCMD.trailcraft.item.PlantainLeafItem;
 import io.github.ChanesCMD.trailcraft.item.FirestarterItem;
 import io.github.ChanesCMD.trailcraft.item.HammerItem;
 import io.github.ChanesCMD.trailcraft.item.ThermometerItem;
@@ -133,6 +134,7 @@ public class ModItems {
     /** Тканевое полотно: 3 полотна и верёвка — армейский вещмешок. */
     public static final DeferredItem<Item> CLOTH = ITEMS.registerSimpleItem("cloth");
     public static final DeferredItem<Item> JUTE_BANDAGE = ITEMS.registerItem("jute_bandage", JuteBandageItem::new);
+    public static final DeferredItem<Item> PLANTAIN_LEAF = ITEMS.registerItem("plantain_leaf", PlantainLeafItem::new);
     public static final DeferredItem<DeferredSpawnEggItem> CAPERCAILLIE_SPAWN_EGG = ITEMS.registerItem("capercaillie_spawn_egg",
             props -> new DeferredSpawnEggItem(ModEntities.CAPERCAILLIE, 0x2F3034, 0x3E6F5F, props));
 

@@ -306,7 +306,10 @@ def loot():
             cut = state_is("cattail", half="lower")
             loot_table("cattail", [pool(f"{NS}:cattail", [count(1, 2)], [cut])])
         else:
-            loot_table(plant, [pool(f"{NS}:{plant}")])
+            if plant == "plantain":
+                loot_table("plantain", [pool(f"{NS}:plantain"), pool(f"{NS}:plantain_leaf")])
+            else:
+                loot_table(plant, [pool(f"{NS}:{plant}")])
     # двойные растения — только с нижней половины (верхнюю ломают — нижняя ломается следом и даёт лут)
     lower = state_is("wild_jute", half="lower")
     loot_table("wild_jute", [pool(f"{NS}:jute", [count(1, 2)], [lower]), pool(f"{NS}:jute_seeds", [], [lower])])

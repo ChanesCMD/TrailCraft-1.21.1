@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "trailcraft:jute_bandage"
+    "trailcraft:jute_bandage",
+    "trailcraft:plantain_leaf"
   ]
 }

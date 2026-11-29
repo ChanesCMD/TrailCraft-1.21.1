@@ -102,6 +102,7 @@
   Предметы растений — плоские иконки `textures/item/<plant>` (основа × цвет травы + overlay,
   `scripts/gen_flat_plants.py`): в инвентаре и у выброшенных растений плоско, блоки в мире остаются объёмными;
   item colors для этих предметов не нужны.
+  Подорожник при разрушении роняет и сам себя (для пересадки), и `plantain_leaf` — лист, останавливающий кровотечение на 3 с.
   Все JSON (модели, блокстейты, лут, тэги, рецепты тяпок и верёвки, генерация `*_patch` и
   `neoforge/biome_modifier/wild_plants_*.json`, переводы) пишет `scripts/gen_farm.py`, текстуры —
   `scripts/gen_farm_textures.py` (нужен Pillow); тяпки — рисунок автора с обводкой головки, как у кирок (`outline()`),
@@ -516,6 +517,7 @@
   если в левой руке есть предмет.
   Джутовый бинт (`item/JuteBandageItem`, 2 `trailcraft:cloth`): останавливает кровотечение случайной руки/ноги
   (не головы) на 10 с через `BodyHealthData.bleedPause`; в `#trailcraft:medicine`, поэтому работает и без правой руки.
+  Лист подорожника (`item/PlantainLeafItem`, дроп подорожника) — то же самое на 3 с; тоже в `#trailcraft:medicine`.
 - Креатив: ванильное креативное окно заменено своим — `client/gui/TrailCreativeScreen.java` (подмена —
   `client/ClientCreativeEvents.java`): того же размера и на том же месте, что инвентарь TrailCraft
   (`TrailInventoryScreen.left/top`), сетка `COLS × ROWS` с прокруткой и поиском, хотбар там же, где в инвентаре; клики —
