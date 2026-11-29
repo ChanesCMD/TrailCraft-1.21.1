@@ -91,18 +91,9 @@ public class CattailBlock extends DoublePlantBlock implements SimpleWaterloggedB
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos clicked = context.getClickedPos();
-        BlockPos lower = null;
-        // Клик по воде — нижняя половина прямо в этой воде.
-        if (level.getFluidState(clicked).is(FluidTags.WATER)) {
-            lower = clicked;
-        } else {
-            // Клик по илу/почве под водой (сверху или сбоку) — сажаем в воду над этим блоком.
-            BlockPos above = clicked.above();
-            if (level.getFluidState(above).is(FluidTags.WATER)) {
-                lower = above;
-            }
-        }
-        if (lower == null) {
+        // Сажаем только в кликнутую воду. Почву под водой не трогаем: BlockItem всё равно поставит
+        // блок в точку клика, и ветка «над почвой» заменила бы ил.
+        if (!level.getFluidState(clicked).is(FluidTags.WATER)) {
             return null;
         }
         BlockState state = defaultBlockState()
@@ -110,7 +101,7 @@ public class CattailBlock extends DoublePlantBlock implements SimpleWaterloggedB
                 .setValue(WATERLOGGED, true)
                 .setValue(FROZEN, false)
                 .setValue(SnowCover.SNOW, 0);
-        return state.canSurvive(level, lower) ? state : null;
+        return state.canSurvive(level, clicked) ? state : null;
     }
 
     @Override
