@@ -349,9 +349,7 @@ public class TrailHud {
             case PROSTHESIS -> 0xFF3F76E4;
         };
         boolean destroyed = state == BodyHealth.State.DESTROYED;
-        int perimeter = 2 * (w + h) - 4;
-        int dark = destroyed ? Math.round(perimeter * (1f - cooldown)) : perimeter;
-        outline(g, x, y, w, h, dark);
+        outline(g, x, y, w, h, destroyed, cooldown);
         int top = y + 1, bottom = y + h - 1;
         g.fill(x + 1, top, x + w - 1, bottom, 0xFF111111);
         if (!destroyed) {
@@ -362,20 +360,16 @@ public class TrailHud {
         }
     }
 
-    /** Рисует обводку по часовой стрелке: первые dark пикселей тёмные, остальные светлые. */
-    private static void outline(GuiGraphics g, int x, int y, int w, int h, int dark) {
-        int index = 0;
-        for (int px = x; px < x + w; px++) {
-            g.fill(px, y, px + 1, y + 1, index++ < dark ? OUTLINE : DESTROYED_OUTLINE);
+    /** Обводка: у уничтоженной части КД идёт сверху вниз по обеим боковым сторонам (светлое → тёмное). */
+    private static void outline(GuiGraphics g, int x, int y, int w, int h, boolean destroyed, float cooldown) {
+        int darkRows = destroyed ? Math.round(h * (1f - cooldown)) : h;
+        for (int row = 0; row < h; row++) {
+            int color = row < darkRows ? OUTLINE : DESTROYED_OUTLINE;
+            g.fill(x, y + row, x + 1, y + row + 1, color);
+            g.fill(x + w - 1, y + row, x + w, y + row + 1, color);
         }
-        for (int py = y + 1; py < y + h; py++) {
-            g.fill(x + w - 1, py, x + w, py + 1, index++ < dark ? OUTLINE : DESTROYED_OUTLINE);
-        }
-        for (int px = x + w - 2; px >= x; px--) {
-            g.fill(px, y + h - 1, px + 1, y + h, index++ < dark ? OUTLINE : DESTROYED_OUTLINE);
-        }
-        for (int py = y + h - 2; py > y; py--) {
-            g.fill(x, py, x + 1, py + 1, index++ < dark ? OUTLINE : DESTROYED_OUTLINE);
-        }
+        int edge = destroyed && cooldown > 0f ? DESTROYED_OUTLINE : OUTLINE;
+        g.fill(x + 1, y, x + w - 1, y + 1, edge);
+        g.fill(x + 1, y + h - 1, x + w - 1, y + h, edge);
     }
 }
