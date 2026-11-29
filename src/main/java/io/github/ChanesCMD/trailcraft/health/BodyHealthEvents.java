@@ -1,8 +1,11 @@
 package io.github.ChanesCMD.trailcraft.health;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
+import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -40,15 +43,24 @@ public final class BodyHealthEvents {
         if (amount <= 0f) {
             return;
         }
-        event.setCanceled(true);
         DamageSource source = event.getSource();
         BodyHealthData data = BodyHealth.data(player);
+        DamageResult result;
         if (source.is(DamageTypes.FALL)) {
-            damageFall(player, data, amount, source);
+            result = damageFall(player, data, amount);
         } else if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.FREEZE)) {
-            damageThermal(player, data, amount, source);
+            result = damageThermal(player, data, amount);
         } else {
-            damageBody(player, amount, source);
+            result = new DamageResult(amount, false);
+        }
+        if (result.body() > 0f) {
+            // Ванильный урон телу: остаются звук и покачивание камеры.
+            event.setAmount(result.body());
+        } else {
+            event.setCanceled(true);
+            if (result.part()) {
+                hurtEffect(player);
+            }
         }
         BodySync.send(player);
     }
@@ -91,6 +103,9 @@ public final class BodyHealthEvents {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) {
             return;
         }
+        if (player.isDeadOrDying()) {
+            return;
+        }
         BodyHealthData data = BodyHealth.data(player);
 
         // КД восстановления: 90 секунд, после — часть встаёт с 1 HP.
@@ -119,6 +134,10 @@ public final class BodyHealthEvents {
                     health -= 1f;
                 }
             }
+        }
+        if (health < player.getHealth() && player.tickCount % 10 == 0) {
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 0.35f, 1f);
         }
         if (health <= 0f) {
             player.setHealth(0f);
@@ -153,8 +172,9 @@ public final class BodyHealthEvents {
         }
     }
 
-    private static void damageFall(ServerPlayer player, BodyHealthData data, float amount, DamageSource source) {
+    private static DamageResult damageFall(ServerPlayer player, BodyHealthData data, float amount) {
         float remaining = amount;
+        boolean part = false;
         while (remaining > 0.001f) {
             BodyHealth.Part leg = player.getRandom().nextBoolean() ? LEFT_LEG : RIGHT_LEG;
             if (data.hp[leg.ordinal()] <= 0f) {
@@ -167,14 +187,13 @@ public final class BodyHealthEvents {
             }
             float step = Math.min(1f, Math.min(remaining, data.hp[leg.ordinal()]));
             damage(data, leg, step);
+            part = true;
             remaining -= step;
         }
-        if (remaining > 0.001f) {
-            damageBody(player, remaining, source);
-        }
+        return new DamageResult(remaining, part);
     }
 
-    private static void damageThermal(ServerPlayer player, BodyHealthData data, float amount, DamageSource source) {
+    private static DamageResult damageThermal(ServerPlayer player, BodyHealthData data, float amount) {
         List<BodyHealth.Part> unprotected = new ArrayList<>();
         if (player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
             unprotected.add(HEAD);
@@ -192,10 +211,11 @@ public final class BodyHealthEvents {
             unprotected.add(RIGHT_LEG);
         }
         if (unprotected.isEmpty()) {
-            return;
+            return new DamageResult(0f, false);
         }
         float remaining = amount;
         float body = 0f;
+        boolean partDamaged = false;
         while (remaining > 0.001f) {
             BodyHealth.Part part = unprotected.get(player.getRandom().nextInt(unprotected.size()));
             float step = Math.min(1f, remaining);
@@ -203,23 +223,22 @@ public final class BodyHealthEvents {
                 body += step;
             } else {
                 damage(data, part, step);
+                partDamaged = true;
             }
             remaining -= step;
         }
-        if (body > 0f) {
-            damageBody(player, body, source);
-        }
+        return new DamageResult(body, partDamaged);
     }
 
-    private static void damageBody(ServerPlayer player, float amount, DamageSource source) {
-        float health = player.getHealth() - amount;
-        if (health <= 0f) {
-            player.setHealth(0f);
-            player.die(source);
-        } else {
-            player.setHealth(health);
-        }
+    /** Звук удара и покачивание камеры, когда тело не получило урона, а часть тела — да. */
+    private static void hurtEffect(ServerPlayer player) {
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 0.6f, 1f);
+        player.animateHurt(player.getYRot());
+        player.connection.send(new ClientboundHurtAnimationPacket(player));
     }
+
+    private record DamageResult(float body, boolean part) {}
 
     /** Наносит урон части и, если она только что уничтожена, запускает 90-секундный КД. */
     private static void damage(BodyHealthData data, BodyHealth.Part part, float amount) {
