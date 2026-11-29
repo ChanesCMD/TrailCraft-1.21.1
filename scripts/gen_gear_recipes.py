@@ -43,8 +43,8 @@ def recolor(src, palette):
 
 
 def main():
-    # цинк — холодный серо-голубой, как на фото автора
-    palette = [(70, 78, 88), (100, 112, 125), (135, 150, 165), (175, 190, 205), (215, 225, 235)]
+    # цинк — зелёно-серый, как у слитка Create
+    palette = [(33, 59, 63), (80, 109, 99), (120, 130, 115), (165, 192, 160), (214, 255, 220)]
     sheet = recolor(os.path.join(TEMPLATES, "create_iron_sheet.png"), palette)
     sheet.save(os.path.join(ASSETS, "textures", "item", "zinc_sheet.png"))
     write(f"assets/{NS}/models/item/zinc_sheet.json",
