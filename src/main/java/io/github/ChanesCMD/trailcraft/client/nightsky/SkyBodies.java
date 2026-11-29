@@ -144,15 +144,11 @@ public final class SkyBodies {
         double day = (level.getDayTime() + partialTick) / 24000.0;
         begin();
         for (Body body : PLANETS) {
-            float visibility = Math.max(0.0F, Math.min(1.0F, (brightness - 0.15F) / 0.35F));
-            if (visibility <= 0.01F) {
-                continue;
-            }
             double angle = body.phase() + day * body.speed() * Math.PI * 2.0;
-            // Цвет не затемняем (иначе планеты чёрные) — плавно проявляем прозрачностью.
-            float alpha = visibility * (0.6F + 0.4F * body.dim());
+            // затемнение цветом, как раньше (не прозрачность)
+            float dim = Math.min(1.0F, 0.35F + brightness * 0.65F) * body.dim();
             drawBody(matrix, body.texture(), 0.0F, 0.0F, 1.0F, 1.0F,
-                    body.size(), angle, body.tilt(), 0.0F, 1.0F, 1.0F, 1.0F, alpha);
+                    body.size(), angle, body.tilt(), 0.0F, dim, dim, dim, 1.0F);
         }
         end();
     }

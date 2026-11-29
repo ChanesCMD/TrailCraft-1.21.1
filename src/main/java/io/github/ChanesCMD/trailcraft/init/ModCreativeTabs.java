@@ -145,6 +145,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CHRONOMETER);
                         output.accept(ModItems.MINI_PRECISION_MECHANISM);
                         output.accept(ModItems.GPS);
+                        output.accept(ModItems.THERMOMETER);
                         ModItems.COINS.forEach(output::accept);
                         output.accept(ModItems.CALENDAR);
                         output.accept(ModItems.ATLAS);

@@ -42,6 +42,7 @@ import io.github.ChanesCMD.trailcraft.block.GrassPlantBlock;
 import io.github.ChanesCMD.trailcraft.block.CattailBlock;
 import io.github.ChanesCMD.trailcraft.block.ColumbineBlock;
 import io.github.ChanesCMD.trailcraft.block.StoneAnvilBlock;
+import io.github.ChanesCMD.trailcraft.block.ThermometerBlock;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -116,6 +117,10 @@ public class ModBlocks {
 
     public static final DeferredBlock<Block> PEAT = BLOCKS.registerSimpleBlock("peat",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(0.5f).sound(SoundType.GRAVEL));
+
+    /** Стационарный градусник: ПКМ показывает точную температуру в этой точке. */
+    public static final DeferredBlock<Block> THERMOMETER = BLOCKS.registerBlock("thermometer", ThermometerBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.6f).sound(SoundType.METAL));
 
     // === ТРАВЯНЫЕ ПАРЫ (9 блоков): дёрн на почве, зарастает соседнюю почву и отмирает под блоком (TurfBlock) ===
     public static final DeferredBlock<Block> ZHELTOZEM_GRASS = BLOCKS.registerBlock("zheltozem_grass", props -> new TurfBlock(props, ZHELTOZEM),

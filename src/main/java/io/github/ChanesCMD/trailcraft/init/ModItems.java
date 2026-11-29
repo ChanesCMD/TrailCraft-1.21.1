@@ -24,6 +24,7 @@ import io.github.ChanesCMD.trailcraft.item.BranchStickItem;
 import io.github.ChanesCMD.trailcraft.item.ClothBlankItem;
 import io.github.ChanesCMD.trailcraft.item.FirestarterItem;
 import io.github.ChanesCMD.trailcraft.item.HammerItem;
+import io.github.ChanesCMD.trailcraft.item.ThermometerItem;
 import io.github.ChanesCMD.trailcraft.item.TurfCutterItem;
 import io.github.ChanesCMD.trailcraft.farm.Farm;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
@@ -332,6 +333,10 @@ public class ModItems {
     public static final DeferredItem<Item> MINI_PRECISION_MECHANISM = ITEMS.registerSimpleItem("mini_precision_mechanism");
     /** GPS: в любом слоте приборов пояса даёт точные координаты, два других слота при нём закрыты. */
     public static final DeferredItem<Item> GPS = ITEMS.registerItem("gps", props -> new Item(props.stacksTo(1)));
+
+    /** Стационарный градусник. */
+    public static final DeferredItem<BlockItem> THERMOMETER = ITEMS.registerItem("thermometer",
+            props -> new ThermometerItem(ModBlocks.THERMOMETER.get(), props));
 
     // === МОНЕТЫ (по возрастанию, каждая в 10 раз дороже предыдущей; в кошельке меняются сами) ===
     public static final List<DeferredItem<CoinItem>> COINS = registerCoins("copper_coin", "bronze_coin", "silver_coin", "gold_coin",
