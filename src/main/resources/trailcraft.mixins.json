@@ -23,6 +23,7 @@
     "TrunkPlacerMixin"
   ],
   "client": [
+    "CommandSuggestionsMixin",
     "LevelRendererMixin",
     "LeavesBlockClientMixin",
     "SkyColorMixin",
