@@ -176,26 +176,30 @@ public class TrailJeiPlugin implements IModPlugin {
 
     private static List<TrailJeiRecipe> bloomery() {
         List<TrailJeiRecipe> recipes = new ArrayList<>();
-        Component one = Component.translatable("jei.trailcraft.bloomery.one");
         for (Metal metal : List.of(Metal.COPPER, Metal.TIN, Metal.ZINC, Metal.BISMUTH, Metal.LEAD, Metal.GOLD)) {
-            recipes.add(new TrailJeiRecipe(List.of(stacks(Smelting.sources(metal), 1)), new ItemStack(metal.ingot()), one));
+            recipes.add(new TrailJeiRecipe(List.of(stacks(Smelting.sources(metal), 1)), new ItemStack(metal.ingot()),
+                    Component.translatable("jei.trailcraft.bloomery.one", metal.meltingPoint())));
         }
-        Component alloy = Component.translatable("jei.trailcraft.bloomery.alloy");
         List<Item> copper = Smelting.sources(Metal.COPPER);
         recipes.add(new TrailJeiRecipe(List.of(stacks(copper, 3), stacks(Smelting.sources(Metal.TIN), 1)),
-                new ItemStack(Metal.TIN_BRONZE.ingot(), 4), alloy));
+                new ItemStack(Metal.TIN_BRONZE.ingot(), 4),
+                Component.translatable("jei.trailcraft.bloomery.alloy", Metal.TIN_BRONZE.meltingPoint())));
         recipes.add(new TrailJeiRecipe(List.of(stacks(copper, 3), stacks(Smelting.sources(Metal.ZINC), 1)),
-                new ItemStack(Metal.BRASS.ingot(), 4), alloy));
+                new ItemStack(Metal.BRASS.ingot(), 4),
+                Component.translatable("jei.trailcraft.bloomery.alloy", Metal.BRASS.meltingPoint())));
         recipes.add(new TrailJeiRecipe(List.of(stacks(copper, 2), stacks(Smelting.sources(Metal.BISMUTH), 1),
-                stacks(Smelting.sources(Metal.ZINC), 1)), new ItemStack(Metal.BISMUTH_BRONZE.ingot(), 4), alloy));
+                stacks(Smelting.sources(Metal.ZINC), 1)), new ItemStack(Metal.BISMUTH_BRONZE.ingot(), 4),
+                Component.translatable("jei.trailcraft.bloomery.alloy", Metal.BISMUTH_BRONZE.meltingPoint())));
         // шихта сплавов плавится сразу в сплав
-        Component mix = Component.translatable("jei.trailcraft.bloomery.mix");
         for (String[] pair : new String[][]{{"tin_bronze_mix", "tin_bronze_ingot"}, {"bismuth_bronze_mix", "bismuth_bronze_ingot"}}) {
+            Metal metal = pair[0].startsWith("tin") ? Metal.TIN_BRONZE : Metal.BISMUTH_BRONZE;
             recipes.add(new TrailJeiRecipe(List.of(List.of(stack(TrailCraft.MODID + ":" + pair[0]))),
-                    stack(TrailCraft.MODID + ":" + pair[1]), mix));
+                    stack(TrailCraft.MODID + ":" + pair[1]),
+                    Component.translatable("jei.trailcraft.bloomery.mix", metal.meltingPoint())));
         }
         recipes.add(new TrailJeiRecipe(List.of(List.of(stack(TrailCraft.MODID + ":brass_mix"))),
-                new ItemStack(Metal.BRASS.ingot()), mix));
+                new ItemStack(Metal.BRASS.ingot()),
+                Component.translatable("jei.trailcraft.bloomery.mix", Metal.BRASS.meltingPoint())));
         return recipes;
     }
 

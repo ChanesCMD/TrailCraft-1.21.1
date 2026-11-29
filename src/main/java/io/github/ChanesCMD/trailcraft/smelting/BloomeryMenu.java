@@ -53,9 +53,14 @@ public class BloomeryMenu extends AbstractContainerMenu {
         return data.get(2) / (float) JugItem.MAX_HEAT;
     }
 
-    /** Нагрет ли кувшин до температуры литья. */
+    /** Нагрет ли кувшин до температуры литья уже расплавленного металла. */
     public boolean canPour() {
-        return data.get(2) >= JugItem.MELT_HEAT;
+        Molten molten = JugItem.molten(jug());
+        return molten != null && data.get(2) >= molten.metal().meltingPoint();
+    }
+
+    public int requiredTemperature() {
+        return JugItem.requiredTemperature(jug());
     }
 
     @Override

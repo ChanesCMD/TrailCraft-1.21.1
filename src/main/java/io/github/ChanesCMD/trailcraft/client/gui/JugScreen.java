@@ -19,7 +19,7 @@ import java.util.Optional;
  * в малой сыродутной печи (или жидкий металл в кувшине, если он ещё горячий) и слот формы.
  */
 public class JugScreen extends AbstractContainerScreen<JugMenu> {
-    private static final float POUR_MARK = JugItem.MELT_HEAT / (float) JugItem.MAX_HEAT;
+    private static final float POUR_MARK = 0f;
 
     public JugScreen(JugMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -47,16 +47,16 @@ public class JugScreen extends AbstractContainerScreen<JugMenu> {
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         super.renderLabels(g, mouseX, mouseY);
-        int percent = Math.round(menu.heat() * JugItem.MAX_HEAT);
+        int celsius = Math.round(menu.heat() * JugItem.MAX_HEAT);
         int y = JugMenu.JUG_Y + 22;
         Molten molten = menu.molten();
         List<ItemStack> items = menu.jugItems();
         if (molten != null) {
             if (menu.canPour()) {
-                centered(g, Component.translatable("gui.trailcraft.jug.pour_ok", percent, molten.describe()),
+                centered(g, Component.translatable("gui.trailcraft.jug.pour_ok", celsius, molten.describe()),
                         y, 0xFFB04A00);
             } else {
-                centered(g, Component.translatable("gui.trailcraft.jug.pour_cold", percent, JugItem.MELT_HEAT),
+                centered(g, Component.translatable("gui.trailcraft.jug.pour_cold", celsius, menu.requiredTemperature()),
                         y, 0xFF8A5A00);
             }
         } else if (items.stream().anyMatch(Smelting::melts)) {
@@ -65,8 +65,8 @@ public class JugScreen extends AbstractContainerScreen<JugMenu> {
                     ? Component.translatable("tooltip.trailcraft.jug.result", result.get().describe())
                     : Component.translatable(Smelting.hasForeign(items) ? "tooltip.trailcraft.jug.foreign" : "tooltip.trailcraft.jug.no_alloy");
             centered(g, text, y, 0xFF8A5A00);
-        } else if (percent > 0) {
-            centered(g, Component.translatable("tooltip.trailcraft.jug.heat", percent), y, 0xFF8A5A00);
+        } else if (celsius > 0) {
+            centered(g, Component.translatable("tooltip.trailcraft.jug.heat", celsius), y, 0xFF8A5A00);
         }
         Component label = Component.translatable("gui.trailcraft.jug.mold");
         g.drawString(font, label, JugMenu.MOLD_X - 4 - font.width(label), JugMenu.MOLD_Y + 4, UiDraw.LABEL, false);

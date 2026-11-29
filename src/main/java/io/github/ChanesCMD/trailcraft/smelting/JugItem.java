@@ -31,9 +31,9 @@ import java.util.List;
  */
 public class JugItem extends Item {
     public static final int SLOTS = 4, SLOT_LIMIT = 16, SMALL_LIMIT = 64;
-    /** Нагрев: полный, с которого металл жидкий и льётся, и как часто печь греет (тиков на 1 %) и кувшин остывает. */
-    public static final int MAX_HEAT = 100, MELT_HEAT = 80;
-    public static final int HEAT_EVERY = 10, COOL_EVERY = 20;
+    /** Нагрев: 0..MAX_HEAT °C; печь греет на 1 °C за HEAT_EVERY тиков, кувшин остывает на 1 °C за COOL_EVERY. */
+    public static final int MAX_HEAT = Smelting.MAX_TEMPERATURE;
+    public static final int HEAT_EVERY = 1, COOL_EVERY = 20;
     public static final TagKey<Item> JUG_ITEMS = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "jug_items"));
 
@@ -94,9 +94,19 @@ public class JugItem extends Item {
         }
     }
 
-    /** Жидкость достаточно горячая, чтобы литься в форму. */
+    /** Достаточно ли кувшин горячий, чтобы лить уже расплавленный металл. */
     public static boolean canPour(ItemStack jug) {
-        return heat(jug) >= MELT_HEAT;
+        Molten molten = molten(jug);
+        return molten != null && heat(jug) >= molten.metal().meltingPoint();
+    }
+
+    /** Температура, до которой нужно греть кувшин: для жидкого металла — его температура плавления. */
+    public static int requiredTemperature(ItemStack jug) {
+        Molten molten = molten(jug);
+        if (molten != null) {
+            return molten.metal().meltingPoint();
+        }
+        return Smelting.requiredTemperature(contents(jug));
     }
 
     /** Без печи кувшин остывает сам: 1 % в секунду. */
@@ -120,7 +130,7 @@ public class JugItem extends Item {
             tooltip.add(Component.translatable("tooltip.trailcraft.jug.heat", heat)
                     .withStyle(canPour(stack) ? ChatFormatting.GOLD : ChatFormatting.GRAY));
             if (molten != null && !canPour(stack)) {
-                tooltip.add(Component.translatable("tooltip.trailcraft.jug.cold", MELT_HEAT)
+                tooltip.add(Component.translatable("tooltip.trailcraft.jug.cold", requiredTemperature(stack))
                         .withStyle(ChatFormatting.GRAY));
             }
         }

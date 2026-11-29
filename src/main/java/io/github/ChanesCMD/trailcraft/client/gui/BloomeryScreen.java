@@ -14,7 +14,7 @@ import net.minecraft.world.inventory.Slot;
  */
 public class BloomeryScreen extends AbstractContainerScreen<BloomeryMenu> {
     private static final int FLAME = 0xFFE8701A, FLAME_CORE = 0xFFFFC23A;
-    private static final float POUR_MARK = JugItem.MELT_HEAT / (float) JugItem.MAX_HEAT;
+    private static final float POUR_MARK = 0f;
 
     public BloomeryScreen(BloomeryMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -52,8 +52,8 @@ public class BloomeryScreen extends AbstractContainerScreen<BloomeryMenu> {
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         super.renderLabels(g, mouseX, mouseY);
-        int percent = Math.round(menu.heat() * JugItem.MAX_HEAT);
-        g.drawString(font, Component.translatable("gui.trailcraft.heat", percent),
+        int celsius = Math.round(menu.heat() * JugItem.MAX_HEAT);
+        g.drawString(font, Component.translatable("gui.trailcraft.heat", celsius),
                 BloomeryMenu.HEAT_X, BloomeryMenu.HEAT_Y + BloomeryMenu.HEAT_H + 4, UiDraw.LABEL, false);
         if (menu.canPour()) {
             g.drawString(font, Component.translatable("gui.trailcraft.heat.pour"),

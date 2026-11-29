@@ -100,6 +100,10 @@ public class JugMenu extends AbstractContainerMenu {
         return JugItem.canPour(inventory.player.getMainHandItem());
     }
 
+    public int requiredTemperature() {
+        return JugItem.requiredTemperature(inventory.player.getMainHandItem());
+    }
+
     /** Содержимое кувшина, как его видит окно (для подсказки «что выплавится»). */
     public java.util.List<ItemStack> jugItems() {
         java.util.List<ItemStack> items = new java.util.ArrayList<>();

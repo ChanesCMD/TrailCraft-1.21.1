@@ -115,9 +115,9 @@ public class BloomeryBlockEntity extends BlockEntity implements MenuProvider {
                 JugItem.setHeat(jugStack, heat + (heating ? 1 : -1));
                 changed = true;
             }
-            // раскалился — металл в кувшине становится жидким
-            if (JugItem.heat(jugStack) >= JugItem.MELT_HEAT && JugItem.molten(jugStack) == null) {
-                Molten result = Smelting.melt(JugItem.contents(jugStack)).orElse(null);
+            // плавится только когда кувшин дошёл до температуры этого металла/сплава
+            if (JugItem.molten(jugStack) == null && level.getGameTime() % 10 == 0) {
+                Molten result = Smelting.melt(JugItem.contents(jugStack), JugItem.heat(jugStack)).orElse(null);
                 if (result != null) {
                     JugItem.clear(jugStack);
                     JugItem.setMolten(jugStack, result);

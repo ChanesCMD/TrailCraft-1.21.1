@@ -30,14 +30,17 @@ import java.util.Optional;
 public final class Smelting {
     /** Жидкого металла на один слиток (одну форму), mB. */
     public static final int UNIT = 100;
+    /** Верхняя граница нагрева кувшина, °C. */
+    public static final int MAX_TEMPERATURE = 1200;
 
     /** Чистые металлы (то, на что раскладывается всё в кувшине) и сплавы. Слиток — id предмета. */
     public enum Metal {
-        COPPER("minecraft:copper_ingot", 0xE88454), TIN("trailcraft:tin_ingot", 0xD2D6DA),
-        ZINC("create:zinc_ingot", 0xB0BEBE), BISMUTH("trailcraft:bismuth_ingot", 0xC8AABE),
-        LEAD("trailcraft:lead_ingot", 0x828AA0), GOLD("minecraft:gold_ingot", 0xF8CC4A),
-        TIN_BRONZE("trailcraft:tin_bronze_ingot", 0xD6A050), BISMUTH_BRONZE("trailcraft:bismuth_bronze_ingot", 0xBE9664),
-        BRASS("create:brass_ingot", 0xE2BE52);
+        COPPER("minecraft:copper_ingot", 0xE88454, 1085), TIN("trailcraft:tin_ingot", 0xD2D6DA, 232),
+        ZINC("create:zinc_ingot", 0xB0BEBE, 420), BISMUTH("trailcraft:bismuth_ingot", 0xC8AABE, 271),
+        LEAD("trailcraft:lead_ingot", 0x828AA0, 327), GOLD("minecraft:gold_ingot", 0xF8CC4A, 1064),
+        TIN_BRONZE("trailcraft:tin_bronze_ingot", 0xD6A050, 950),
+        BISMUTH_BRONZE("trailcraft:bismuth_bronze_ingot", 0xBE9664, 950),
+        BRASS("create:brass_ingot", 0xE2BE52, 900);
 
         public static final Codec<Metal> CODEC = Codec.STRING.xmap(id -> valueOf(id.toUpperCase(Locale.ROOT)), Metal::id);
         public static final StreamCodec<ByteBuf, Metal> STREAM_CODEC =
@@ -46,10 +49,17 @@ public final class Smelting {
         private final ResourceLocation ingot;
         /** Цвет застывшего металла в залитой форме (как METAL_COLORS в scripts/gen_casting.py). */
         public final int color;
+        /** Реальная температура плавления, °C. */
+        public final int meltingPoint;
 
-        Metal(String ingot, int color) {
+        Metal(String ingot, int color, int meltingPoint) {
             this.ingot = ResourceLocation.parse(ingot);
             this.color = color;
+            this.meltingPoint = meltingPoint;
+        }
+
+        public int meltingPoint() {
+            return meltingPoint;
         }
 
         public Item ingot() {
@@ -155,8 +165,16 @@ public final class Smelting {
         return contents.stream().anyMatch(stack -> !stack.isEmpty() && !melts(stack));
     }
 
-    /** Во что расплавится содержимое кувшина: пусто — нечего плавить, в кувшине мелочь или металлы не сплавляются. */
+    /** Во что расплавится содержимое кувшина при достаточно высокой температуре. */
     public static Optional<Molten> melt(List<ItemStack> contents) {
+        return melt(contents, MAX_TEMPERATURE);
+    }
+
+    /**
+     * Плавит содержимое, только если кувшин нагрет до температуры плавления итогового металла/сплава.
+     * Температуры — реальные (см. {@link Metal#meltingPoint()}).
+     */
+    public static Optional<Molten> melt(List<ItemStack> contents, int temperature) {
         if (hasForeign(contents)) {
             return Optional.empty();
         }
@@ -182,7 +200,15 @@ public final class Smelting {
         if (single == null) {
             single = alloy(amounts, total);
         }
-        return single == null ? Optional.empty() : Optional.of(new Molten(single, total * UNIT));
+        if (single == null || temperature < single.meltingPoint()) {
+            return Optional.empty();
+        }
+        return Optional.of(new Molten(single, total * UNIT));
+    }
+
+    /** До какой температуры нужно греть кувшин для этого содержимого; 0 — плавить нечего. */
+    public static int requiredTemperature(List<ItemStack> contents) {
+        return melt(contents, MAX_TEMPERATURE).map(m -> m.metal().meltingPoint()).orElse(0);
     }
 
     private static Metal alloy(Map<Metal, Double> amounts, int total) {
