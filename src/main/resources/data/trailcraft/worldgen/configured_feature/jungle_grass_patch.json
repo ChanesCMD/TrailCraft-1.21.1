@@ -1,7 +1,7 @@
 {
   "type": "minecraft:random_patch",
   "config": {
-    "tries": 140,
+    "tries": 160,
     "xz_spread": 8,
     "y_spread": 0,
     "feature": {
@@ -9,20 +9,7 @@
         "type": "trailcraft:jungle_grass",
         "config": {}
       },
-      "placement": [
-        {
-          "type": "minecraft:block_predicate_filter",
-          "predicate": {
-            "type": "minecraft:matching_blocks",
-            "blocks": [
-              "minecraft:air",
-              "trailcraft:grass_small",
-              "trailcraft:grass_medium",
-              "trailcraft:grass_tall"
-            ]
-          }
-        }
-      ]
+      "placement": []
     }
   }
 }

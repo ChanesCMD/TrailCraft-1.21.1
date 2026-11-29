@@ -23,11 +23,21 @@ public class JungleGrassFeature extends Feature<NoneFeatureConfiguration> {
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
-        BlockPos pos = context.origin();
-        BlockState below = level.getBlockState(pos.below());
-        if (!below.is(BlockTags.DIRT) && !below.is(ModBlocks.SILT.get())) {
+        BlockPos origin = context.origin();
+        // heightmap может указывать выше кроны/склона: ищем вниз именно почву, а не ставим в воздух.
+        BlockPos ground = origin.below();
+        int minY = level.getMinBuildHeight();
+        int searched = 0;
+        while (ground.getY() > minY && searched++ < 40
+                && !level.getBlockState(ground).is(BlockTags.DIRT)
+                && !level.getBlockState(ground).is(ModBlocks.SILT.get())) {
+            ground = ground.below();
+        }
+        if (!level.getBlockState(ground).is(BlockTags.DIRT)
+                && !level.getBlockState(ground).is(ModBlocks.SILT.get())) {
             return false;
         }
+        BlockPos pos = ground.above();
         BlockState at = level.getBlockState(pos);
         if (!at.isAir()
                 && !at.is(ModBlocks.GRASS_SMALL.get())
