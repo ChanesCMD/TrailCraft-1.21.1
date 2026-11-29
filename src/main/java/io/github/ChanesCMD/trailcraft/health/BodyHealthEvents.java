@@ -256,8 +256,8 @@ public final class BodyHealthEvents {
             unprotected.add(HEAD);
         }
         boolean chest = !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+        boolean torsoAllowed = !chest;
         if (!chest) {
-            unprotected.add(TORSO);
             unprotected.add(LEFT_ARM);
             unprotected.add(RIGHT_ARM);
         }
@@ -267,22 +267,40 @@ public final class BodyHealthEvents {
             unprotected.add(LEFT_LEG);
             unprotected.add(RIGHT_LEG);
         }
-        if (unprotected.isEmpty()) {
+
+        // Тело получает тепловой удар только когда уже хотя бы две конечности ниже половины HP.
+        int lowLimbs = 0;
+        for (BodyHealth.Part limb : new BodyHealth.Part[]{LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG}) {
+            if (data.hp[limb.ordinal()] < BodyHealth.MAX[limb.ordinal()] / 2f) {
+                lowLimbs++;
+            }
+        }
+
+        List<BodyHealth.Part> pool = new ArrayList<>();
+        for (BodyHealth.Part part : unprotected) {
+            if (part != TORSO && data.hp[part.ordinal()] > 0f) {
+                pool.add(part);
+            }
+        }
+        if (torsoAllowed && lowLimbs >= 2) {
+            pool.add(TORSO);
+        }
+        if (pool.isEmpty()) {
             return new DamageResult(0f, false);
         }
-        float remaining = amount;
+
+        // Тепло/холод бьёт сразу по 2–3 частям, каждая получает полный урон удара.
+        int count = Math.min(pool.size(), 2 + player.getRandom().nextInt(2));
         float body = 0f;
         boolean partDamaged = false;
-        while (remaining > 0.001f) {
-            BodyHealth.Part part = unprotected.get(player.getRandom().nextInt(unprotected.size()));
-            float step = Math.min(1f, remaining);
+        for (int i = 0; i < count; i++) {
+            BodyHealth.Part part = pool.remove(player.getRandom().nextInt(pool.size()));
             if (part == TORSO) {
-                body += step;
+                body += amount;
             } else {
-                damage(data, part, step);
+                damage(data, part, amount);
                 partDamaged = true;
             }
-            remaining -= step;
         }
         return new DamageResult(body, partDamaged);
     }
