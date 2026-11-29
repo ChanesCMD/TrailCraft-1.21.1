@@ -2,6 +2,7 @@ package io.github.ChanesCMD.trailcraft.smelting;
 
 import io.github.ChanesCMD.trailcraft.init.ModSmelting;
 import io.github.ChanesCMD.trailcraft.inventory.ContentsHandler;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -31,5 +32,15 @@ public class JugHandler extends ContentsHandler {
     @Override
     protected int getStackLimit(int slot, ItemStack stack) {
         return Math.min(JugItem.limit(stack), stack.getMaxStackSize());
+    }
+
+    @Override
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+        ItemStack result = super.insertItem(slot, stack, simulate);
+        if (!simulate && !player.level().isClientSide && result.getCount() < stack.getCount()
+                && JugItem.hasMixedContents(owner())) {
+            player.displayClientMessage(Component.translatable("gui.trailcraft.jug.mixed"), true);
+        }
+        return result;
     }
 }

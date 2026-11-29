@@ -34,6 +34,8 @@ public class JugItem extends Item {
     /** Нагрев: 0..MAX_HEAT °C; печь греет на 1 °C за HEAT_EVERY тиков, кувшин остывает на 1 °C за COOL_EVERY. */
     public static final int MAX_HEAT = Smelting.MAX_TEMPERATURE;
     public static final int HEAT_EVERY = 1, COOL_EVERY = 20;
+    /** Выше этой температуры всё неметаллическое в кувшине сгорает. */
+    public static final int BURN_TEMPERATURE = 150;
     public static final TagKey<Item> JUG_ITEMS = TagKey.create(Registries.ITEM,
             ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "jug_items"));
 
@@ -63,6 +65,44 @@ public class JugItem extends Item {
 
     public static void clear(ItemStack jug) {
         jug.remove(ModComponents.CONTENTS.get());
+    }
+
+    /** Есть ли в кувшине металл (то, что вообще плавится). */
+    public static boolean hasMetal(ItemStack jug) {
+        return contents(jug).stream().anyMatch(stack -> !stack.isEmpty() && Smelting.melts(stack));
+    }
+
+    /** Есть ли в кувшине что-то неметаллическое (палки, солома, еда, мусор). */
+    public static boolean hasNonMetal(ItemStack jug) {
+        return contents(jug).stream().anyMatch(stack -> !stack.isEmpty() && !Smelting.melts(stack));
+    }
+
+    public static boolean hasMixedContents(ItemStack jug) {
+        return hasMetal(jug) && hasNonMetal(jug);
+    }
+
+    /**
+     * Сжигает всё неметаллическое содержимое. Возвращает true, если что-то сгорело.
+     * Нужно вызывать на сервере, когда нагрев выше {@link #BURN_TEMPERATURE}.
+     */
+    public static boolean burnNonMetals(ItemStack jug) {
+        NonNullList<ItemStack> items = contents(jug);
+        boolean changed = false;
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack stack = items.get(i);
+            if (!stack.isEmpty() && !Smelting.melts(stack)) {
+                items.set(i, ItemStack.EMPTY);
+                changed = true;
+            }
+        }
+        if (changed) {
+            if (items.stream().allMatch(ItemStack::isEmpty)) {
+                clear(jug);
+            } else {
+                jug.set(ModComponents.CONTENTS.get(), ItemContainerContents.fromItems(items));
+            }
+        }
+        return changed;
     }
 
     /** Жидкий металл в кувшине или null. */
@@ -113,6 +153,9 @@ public class JugItem extends Item {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         int heat = heat(stack);
+        if (heat > BURN_TEMPERATURE && !level.isClientSide) {
+            burnNonMetals(stack);
+        }
         if (heat <= 0 || level.isClientSide || level.getGameTime() % COOL_EVERY != 0) {
             return;
         }

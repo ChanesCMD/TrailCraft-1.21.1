@@ -115,6 +115,10 @@ public class BloomeryBlockEntity extends BlockEntity implements MenuProvider {
                 JugItem.setHeat(jugStack, heat + (heating ? 1 : -1));
                 changed = true;
             }
+            // выше 150 °C всё неметаллическое сгорает
+            if (JugItem.heat(jugStack) > JugItem.BURN_TEMPERATURE && JugItem.burnNonMetals(jugStack)) {
+                changed = true;
+            }
             // плавится только когда кувшин дошёл до температуры этого металла/сплава
             if (JugItem.molten(jugStack) == null && level.getGameTime() % 10 == 0) {
                 Molten result = Smelting.melt(JugItem.contents(jugStack), JugItem.heat(jugStack)).orElse(null);
