@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trailcraft:block/grass_dense"
+    "layer0": "trailcraft:block/grass_dense_middle"
   }
 }
