@@ -166,6 +166,7 @@ public class ModCreativeTabs {
                         output.accept(ModBlocks.GRASS_MEDIUM);
                         output.accept(ModBlocks.GRASS_SMALL);
                         output.accept(ModBlocks.GRASS_TALL);
+                        output.accept(ModBlocks.GRASS_DENSE);
                         output.accept(ModItems.JUNGLE_GRASS);
 
                         // Дикие растения, джут

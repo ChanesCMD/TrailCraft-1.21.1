@@ -42,7 +42,7 @@ CAMPFIRE_METALS = [
 
 STRAW_TOOLS = [f"{NS}:{m}_knife" for m in ("flint", "bone", "amethyst", "copper", "bronze", "iron", "steel")] + \
               [f"{NS}:{m}_{t}" for t in ("sickle", "scythe") for m in ("copper", "bronze", "iron", "steel")]
-STRAW_GRASS = [f"{NS}:grass_small", f"{NS}:grass_medium", f"{NS}:grass_tall", "minecraft:short_grass",
+STRAW_GRASS = [f"{NS}:grass_small", f"{NS}:grass_medium", f"{NS}:grass_tall", f"{NS}:grass_dense", "minecraft:short_grass",
                "minecraft:tall_grass"]
 
 LANG = {

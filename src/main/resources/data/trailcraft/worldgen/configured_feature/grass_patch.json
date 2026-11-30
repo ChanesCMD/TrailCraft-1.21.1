@@ -28,6 +28,12 @@
                 "data": {
                   "Name": "trailcraft:grass_tall"
                 }
+              },
+              {
+                "weight": 1,
+                "data": {
+                  "Name": "trailcraft:grass_dense"
+                }
               }
             ]
           }

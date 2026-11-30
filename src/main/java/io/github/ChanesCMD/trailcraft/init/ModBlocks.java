@@ -440,6 +440,10 @@ public class ModBlocks {
     public static final DeferredBlock<Block> GRASS_TALL = BLOCKS.registerBlock("grass_tall",
             props -> new GrassPlantBlock(props, 14, true), plantProps());
 
+    /** Густая трава в три блока высотой: текстура 16×48, модель-крест 48 пикселей. */
+    public static final DeferredBlock<Block> GRASS_DENSE = BLOCKS.registerBlock("grass_dense",
+            props -> new GrassPlantBlock(props, 48, true), plantProps());
+
     // === ДИКИЕ РАСТЕНИЯ ===
     /** Ягодные кусты: ПКМ по кусту с ягодами — ягоды, сломанный куст даёт ветки. Морошка низкая. */
     public static final DeferredBlock<Block> CURRANT_BUSH = BLOCKS.registerBlock("currant_bush",

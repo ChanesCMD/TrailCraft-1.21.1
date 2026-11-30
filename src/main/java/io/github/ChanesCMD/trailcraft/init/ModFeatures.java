@@ -3,6 +3,7 @@ package io.github.ChanesCMD.trailcraft.init;
 import io.github.ChanesCMD.trailcraft.TrailCraft;
 import io.github.ChanesCMD.trailcraft.worldgen.BiomeSoilProvider;
 import io.github.ChanesCMD.trailcraft.worldgen.CocoaPodFeature;
+import io.github.ChanesCMD.trailcraft.worldgen.ColumbineFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.FallenBranchFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.JungleGrassFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.LoosePebbleFeature;
@@ -29,6 +30,9 @@ public final class ModFeatures {
     /** Джунглевая трава: только на почве, сразу двумя половинами. */
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> JUNGLE_GRASS =
             FEATURES.register("jungle_grass", JungleGrassFeature::new);
+    /** Водосбор: кучка на глиняном пятне. */
+    public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> COLUMBINE =
+            FEATURES.register("columbine", ColumbineFeature::new);
 
     /** Самородок на поверхности и большая жила его руды под ним. */
     public static final DeferredHolder<Feature<?>, Feature<NuggetDepositFeature.Config>> NUGGET_DEPOSIT =

@@ -106,7 +106,6 @@ PATCHES = {
     "nettle": (8, 2, 5),
     "plantain": (8, 2, 6),
     "wormwood": (6, 2, 8),
-    "columbine": (1, 0, 4),
     "cattail": (12, 3, 6),
 }
 
@@ -432,8 +431,19 @@ def worldgen():
             "features": [f"{NS}:{p}_patch" for p in PATCHES if p in plants],
             "step": "vegetal_decoration",
         })
-    # Водосбор — в любом биоме, но только на глине; редкость 1/4, поэтому он есть примерно
-    # на четверти глиняных пятен.
+    # Водосбор — своим фичером: 66% чанков с глиной получают кучку 3–6 цветков.
+    write(f"data/{NS}/worldgen/configured_feature/columbine_patch.json", {
+        "type": f"{NS}:columbine", "config": {},
+    })
+    write(f"data/{NS}/worldgen/placed_feature/columbine_patch.json", {
+        "feature": f"{NS}:columbine_patch",
+        "placement": [
+            {"type": "minecraft:in_square"},
+            {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE"},
+            {"type": "minecraft:biome"},
+        ],
+    })
+    # Водосбор — в любом биоме, но только на глине; 66% чанков с глиняным пятном.
     write(f"data/{NS}/neoforge/biome_modifier/columbine_all.json", {
         "type": "neoforge:add_features",
         "biomes": "#trailcraft:trailworldgen_biomes",
