@@ -1457,5 +1457,6 @@
   "item.trailcraft.small_leather": "Мелкая кожа",
   "gui.trailcraft.jug.mixed": "В кувшине металл и неметаллы — при нагреве выше 150 °C неметаллы сгорят",
   "gui.trailcraft.waypoint.portal": "Портал",
-  "block.trailcraft.grass_dense": "Густая высокая трава"
+  "block.trailcraft.grass_dense": "Густая высокая трава",
+  "block.trailcraft.grass_double": "Двухблочная трава"
 }

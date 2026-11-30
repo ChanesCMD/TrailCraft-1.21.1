@@ -96,6 +96,7 @@ public class ModItems {
     public static final DeferredItem<BlockItem> GRASS_MEDIUM = ITEMS.registerSimpleBlockItem("grass_medium", ModBlocks.GRASS_MEDIUM);
     public static final DeferredItem<BlockItem> GRASS_SMALL = ITEMS.registerSimpleBlockItem("grass_small", ModBlocks.GRASS_SMALL);
     public static final DeferredItem<BlockItem> GRASS_TALL = ITEMS.registerSimpleBlockItem("grass_tall", ModBlocks.GRASS_TALL);
+    public static final DeferredItem<BlockItem> GRASS_DOUBLE = ITEMS.registerSimpleBlockItem("grass_double", ModBlocks.GRASS_DOUBLE);
     public static final DeferredItem<BlockItem> GRASS_DENSE = ITEMS.registerSimpleBlockItem("grass_dense", ModBlocks.GRASS_DENSE);
 
     // === ДИКИЕ РАСТЕНИЯ (в выживании растут сами: с кустов падают ветки, с моркови и картофеля — морковь и картофель) ===
