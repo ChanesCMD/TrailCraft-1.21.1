@@ -2,7 +2,7 @@
   "type": "neoforge:add_features",
   "biomes": "#trailcraft:trailworldgen_biomes",
   "features": [
-    "trailcraft:grass_double_patch"
+    "trailcraft:jungle_grass_sparse_patch"
   ],
   "step": "vegetal_decoration"
 }

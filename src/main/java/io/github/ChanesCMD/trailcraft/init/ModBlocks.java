@@ -440,10 +440,6 @@ public class ModBlocks {
     public static final DeferredBlock<Block> GRASS_TALL = BLOCKS.registerBlock("grass_tall",
             props -> new GrassPlantBlock(props, 14, true), plantProps());
 
-    /** Двухблочная трава: текстура 16×32, модель-крест 32 пикселя. */
-    public static final DeferredBlock<Block> GRASS_DOUBLE = BLOCKS.registerBlock("grass_double",
-            props -> new GrassPlantBlock(props, 32, true), plantProps());
-
     /** Густая трава в три блока высотой: текстура 16×48, модель-крест 48 пикселей. */
     public static final DeferredBlock<Block> GRASS_DENSE = BLOCKS.registerBlock("grass_dense",
             props -> new GrassPlantBlock(props, 48, true), plantProps());

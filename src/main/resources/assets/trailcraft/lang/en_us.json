@@ -1457,6 +1457,5 @@
   "item.trailcraft.small_leather": "Small Leather",
   "gui.trailcraft.jug.mixed": "Metal and non-metal in the jug — above 150 °C the non-metals will burn",
   "gui.trailcraft.waypoint.portal": "Portal",
-  "block.trailcraft.grass_dense": "Dense Tall Grass",
-  "block.trailcraft.grass_double": "Double Tall Grass"
+  "block.trailcraft.grass_dense": "Dense Tall Grass"
 }
