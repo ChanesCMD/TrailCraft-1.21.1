@@ -25,6 +25,7 @@ public final class LandCommand {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("land")
+                .then(Commands.literal("gui").executes(LandCommand::openGui))
                 .then(Commands.literal("state")
                         .then(Commands.literal("create").then(Commands.argument("name", StringArgumentType.word())
                                 .executes(ctx -> stateCreate(ctx, StringArgumentType.getString(ctx, "name")))))
@@ -60,7 +61,14 @@ public final class LandCommand {
                                         .then(Commands.argument("player", EntityArgument.player())
                                                 .executes(ctx -> roomAdd(ctx,
                                                         StringArgumentType.getString(ctx, "name"),
-                                                        EntityArgument.getPlayer(ctx, "player"))))))));
+                                                        EntityArgument.getPlayer(ctx, "player")))))))
+                .then(Commands.literal("flag")
+                        .executes(LandCommand::flagList)
+                        .then(Commands.argument("flag", StringArgumentType.word())
+                                .then(Commands.argument("value", StringArgumentType.word())
+                                        .executes(ctx -> flagSet(ctx,
+                                                StringArgumentType.getString(ctx, "flag"),
+                                                Boolean.parseBoolean(StringArgumentType.getString(ctx, "value"))))))));
     }
 
     private static ServerPlayer player(CommandSourceStack source) {
@@ -77,8 +85,14 @@ public final class LandCommand {
         }
     }
 
-    private static int stateCreate(CommandContext<CommandSourceStack> ctx, String name) {
+    private static int openGui(CommandContext<CommandSourceStack> ctx) {
         ServerPlayer player = player(ctx.getSource());
+        if (player == null) return 0;
+        player.connection.send(new OpenLandPayload());
+        return 1;
+    }
+
+    private static int stateCreate(CommandContext<CommandSourceStack> ctx, String name) {        ServerPlayer player = player(ctx.getSource());
         if (player == null) return 0;
         LandData data = LandData.get(player.serverLevel());
         if (data.stateOf(player.getUUID()) != null) {
@@ -353,6 +367,48 @@ public final class LandCommand {
             if (maxX >= claim.minX && minX <= claim.maxX && maxZ >= claim.minZ && minZ <= claim.maxZ) return true;
         }
         return false;
+    }
+
+    private static int flagList(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = player(ctx.getSource());
+        if (player == null) return 0;
+        LandData data = LandData.get(player.serverLevel());
+        StringBuilder line = new StringBuilder();
+        for (LandFlag flag : LandFlag.values()) {
+            line.append(flag.id()).append('=').append(LandFlags.allowed(data, player.getBlockX(), player.getBlockY(),
+                    player.getBlockZ(), flag) ? "true" : "false").append(' ');
+        }
+        Component text = Component.literal(line.toString().trim());
+        ctx.getSource().sendSuccess(() -> text, false);
+        return 1;
+    }
+
+    private static int flagSet(CommandContext<CommandSourceStack> ctx, String name, boolean value) {
+        ServerPlayer player = player(ctx.getSource());
+        if (player == null) return 0;
+        LandFlag flag = LandFlag.byId(name);
+        if (flag == null) return 0;
+        LandData data = LandData.get(player.serverLevel());
+        int x = player.getBlockX(), y = player.getBlockY(), z = player.getBlockZ();
+        Claim claim = data.claimAt(x, z);
+        Room room = data.roomAt(x, y, z);
+        if (room != null && claim != null && claim.owner.equals(player.getUUID())) {
+            room.flags.put(flag.id(), value);
+        } else if (claim != null && claim.owner.equals(player.getUUID())) {
+            claim.flags.put(flag.id(), value);
+        } else {
+            City city = data.cityAtChunk(x >> 4, z >> 4);
+            if (city != null && city.mayor.equals(player.getUUID())) {
+                city.flags.put(flag.id(), value);
+            } else {
+                State state = data.stateAtCell(LandCell.of(x, z));
+                if (state == null || !state.sovereign.equals(player.getUUID())) return 0;
+                state.flags.put(flag.id(), value);
+            }
+        }
+        data.setDirty();
+        ctx.getSource().sendSuccess(() -> Component.translatable("commands.trailcraft.land.flag", flag.id(), value), false);
+        return 1;
     }
 
     private LandCommand() {}

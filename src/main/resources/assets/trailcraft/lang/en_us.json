@@ -1491,6 +1491,16 @@
   "message.trailcraft.land.claim.removed": "Your claim is gone: you left the state and did not return within a day",
   "message.trailcraft.land.claim.expires": "Your claim will disappear in less than an hour: return to the state",
   "commands.trailcraft.land.overworld_only": "Overworld only",
-  "tooltip.trailcraft.claim_wand.first": "ПКМ — первый угол",
-  "tooltip.trailcraft.claim_wand.second": "Shift+ПКМ — второй угол"
+  "tooltip.trailcraft.claim_wand.first": "Shift+RMB — first corner",
+  "tooltip.trailcraft.claim_wand.second": "RMB — second corner",
+  "commands.trailcraft.land.flag": "Flag %s = %s",
+  "gui.trailcraft.land.title": "Lands",
+  "gui.trailcraft.land.tab.state": "State",
+  "gui.trailcraft.land.tab.city": "City",
+  "gui.trailcraft.land.tab.claim": "Claim",
+  "gui.trailcraft.land.tab.room": "Room",
+  "gui.trailcraft.land.close": "Close",
+  "gui.trailcraft.land.line": "%s: %s",
+  "gui.trailcraft.land.empty": "No lands here",
+  "gui.trailcraft.land.hint": "Manage with /land. Flags: /land flag <flag> <true|false>"
 }

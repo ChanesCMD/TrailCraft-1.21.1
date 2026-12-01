@@ -1491,6 +1491,16 @@
   "message.trailcraft.land.claim.removed": "Твой приват исчез: ты вышел из государства и не вернулся за сутки",
   "message.trailcraft.land.claim.expires": "Приват исчезнет меньше чем через час: вернись в государство",
   "commands.trailcraft.land.overworld_only": "Только в наземном мире",
-  "tooltip.trailcraft.claim_wand.first": "ПКМ — первый угол",
-  "tooltip.trailcraft.claim_wand.second": "Shift+ПКМ — второй угол"
+  "tooltip.trailcraft.claim_wand.first": "Shift+ПКМ — первый угол",
+  "tooltip.trailcraft.claim_wand.second": "ПКМ — второй угол",
+  "commands.trailcraft.land.flag": "Флаг %s = %s",
+  "gui.trailcraft.land.title": "Земли",
+  "gui.trailcraft.land.tab.state": "Государство",
+  "gui.trailcraft.land.tab.city": "Город",
+  "gui.trailcraft.land.tab.claim": "Приват",
+  "gui.trailcraft.land.tab.room": "Комната",
+  "gui.trailcraft.land.close": "Закрыть",
+  "gui.trailcraft.land.line": "%s: %s",
+  "gui.trailcraft.land.empty": "Здесь нет твоих земель",
+  "gui.trailcraft.land.hint": "Управление — командами /land. Флаги: /land flag <флаг> <true|false>"
 }

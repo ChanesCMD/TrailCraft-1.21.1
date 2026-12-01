@@ -1,11 +1,14 @@
 package io.github.ChanesCMD.trailcraft.land;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 public final class Room {
     public UUID id;
+    public Map<String, Boolean> flags = new HashMap<>();
     public UUID claimId;
     public String name;
     public int minX, maxX, minY, maxY, minZ, maxZ;

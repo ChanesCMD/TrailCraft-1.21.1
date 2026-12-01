@@ -1,11 +1,14 @@
 package io.github.ChanesCMD.trailcraft.land;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 public final class City {
     public UUID id;
+    public Map<String, Boolean> flags = new HashMap<>();
     public UUID stateId;
     public String name;
     public UUID mayor;

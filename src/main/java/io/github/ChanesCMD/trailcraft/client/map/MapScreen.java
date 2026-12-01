@@ -99,6 +99,7 @@ public class MapScreen extends Screen {
         g.fill(0, BAR_H, width, height, 0xFF000000);
         MapTiles.draw(g, player.level().dimension().location(), 0, BAR_H, width, mapHeight(), centerX, centerZ, zoom);
         MapGrid.draw(g, 0, BAR_H, width, mapHeight(), centerX, centerZ, zoom, 0, MapGrid.seed(), false);
+        ClientLandOverlay.draw(g, 0, BAR_H, width, mapHeight(), centerX, centerZ, zoom, 0, 1f, true);
         var border = player.level().getWorldBorder();
         BlockPos spawn = player.level().getSharedSpawnPos();
         MapGrid.drawLandmarks(g, 0, BAR_H, width, mapHeight(), centerX, centerZ, zoom, 0,

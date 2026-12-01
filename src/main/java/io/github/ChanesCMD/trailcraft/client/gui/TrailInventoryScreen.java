@@ -116,6 +116,9 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
             creativeTabs.addButtons(leftPos, topPos, WIDTH, this::addRenderableWidget);
         }
         cornerButtons = CornerButtons.create(this, this::toggleVoice);
+        addRenderableWidget(Button.builder(Component.literal("⚑"), b ->
+                        net.minecraft.client.Minecraft.getInstance().setScreen(new LandScreen()))
+                .bounds(leftPos + 3, topPos - 22, 18, 18).build());
         voiceWindow = new VoiceChatWindow(font);
         for (int i = 0; i < cornerButtons.size(); i++) {
             if (cornerButtons.get(i).id().equals("voice")) {

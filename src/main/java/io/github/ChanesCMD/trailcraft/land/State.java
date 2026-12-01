@@ -1,11 +1,14 @@
 package io.github.ChanesCMD.trailcraft.land;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 public final class State {
     public UUID id;
+    public Map<String, Boolean> flags = new HashMap<>();
     public String name;
     public UUID sovereign;
     public String membership = "closed"; // closed / open / apply

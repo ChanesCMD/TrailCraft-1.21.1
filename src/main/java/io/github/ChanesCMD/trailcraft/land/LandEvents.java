@@ -3,11 +3,16 @@ package io.github.ChanesCMD.trailcraft.land;
 import io.github.ChanesCMD.trailcraft.TrailCraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
@@ -30,6 +35,38 @@ public final class LandEvents {
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {
         if (event.getEntity() instanceof ServerPlayer player
                 && !LandPermissions.canBuild(player, event.getPos())) {
+            event.setCanceled(true);
+            return;
+        }
+        if (event.getPlacedBlock().is(Blocks.FIRE) && event.getLevel() instanceof ServerLevel level
+                && level.dimension() == net.minecraft.world.level.Level.OVERWORLD
+                && !LandFlags.allowed(LandData.get(level), event.getPos().getX(), event.getPos().getY(),
+                event.getPos().getZ(), LandFlag.FIRE)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onExplosion(ExplosionEvent.Detonate event) {
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            return;
+        }
+        LandData data = LandData.get(level);
+        event.getAffectedBlocks().removeIf(pos -> !LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(),
+                LandFlag.EXPLOSIONS));
+    }
+
+    @SubscribeEvent
+    public static void onPvp(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer victim)
+                || !(event.getSource().getEntity() instanceof Player attacker)
+                || attacker == victim
+                || victim.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            return;
+        }
+        LandData data = LandData.get(victim.serverLevel());
+        if (!LandFlags.allowed(data, victim.getBlockX(), victim.getBlockY(), victim.getBlockZ(), LandFlag.PVP)) {
             event.setCanceled(true);
         }
     }

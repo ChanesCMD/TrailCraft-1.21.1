@@ -38,12 +38,12 @@ public class ClaimWandItem extends Item {
         Selection selection = SELECTIONS.computeIfAbsent(player.getUUID(), id -> new Selection());
         BlockPos pos = context.getClickedPos();
         if (player.isShiftKeyDown()) {
-            selection.second = pos;
-            player.displayClientMessage(Component.translatable("message.trailcraft.land.second",
-                    pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.YELLOW), false);
-        } else {
             selection.first = pos;
             player.displayClientMessage(Component.translatable("message.trailcraft.land.first",
+                    pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.YELLOW), false);
+        } else {
+            selection.second = pos;
+            player.displayClientMessage(Component.translatable("message.trailcraft.land.second",
                     pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.YELLOW), false);
         }
         if (selection.first != null && selection.second != null) {

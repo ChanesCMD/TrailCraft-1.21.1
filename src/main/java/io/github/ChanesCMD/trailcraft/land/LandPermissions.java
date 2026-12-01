@@ -19,17 +19,30 @@ public final class LandPermissions {
         if (claim != null) {
             Room room = data.roomAt(pos.getX(), pos.getY(), pos.getZ());
             if (room != null) {
-                return claim.owner.equals(player.getUUID()) || room.allowed.contains(player.getUUID());
+                if (claim.owner.equals(player.getUUID()) || room.allowed.contains(player.getUUID())) {
+                    return true;
+                }
+                return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.BUILD);
             }
-            return claim.owner.equals(player.getUUID()) || claim.allowed.contains(player.getUUID());
+            if (claim.owner.equals(player.getUUID()) || claim.allowed.contains(player.getUUID())) {
+                return true;
+            }
+            return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.BUILD);
         }
         City city = data.cityAtChunk(pos.getX() >> 4, pos.getZ() >> 4);
         if (city != null) {
-            return city.mayor.equals(player.getUUID()) || city.deputies.contains(player.getUUID())
-                    || city.builders.contains(player.getUUID());
+            if (city.mayor.equals(player.getUUID()) || city.deputies.contains(player.getUUID())
+                    || city.builders.contains(player.getUUID())) {
+                return true;
+            }
+            return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.BUILD);
         }
         State state = data.stateAtCell(LandCell.of(pos.getX(), pos.getZ()));
-        return state == null || state.members.contains(player.getUUID());
+        if (state == null) {
+            return true;
+        }
+        return state.members.contains(player.getUUID())
+                || LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.BUILD);
     }
 
     public static boolean canUse(Player player, BlockPos pos) {
@@ -44,11 +57,17 @@ public final class LandPermissions {
         if (claim != null) {
             Room room = data.roomAt(pos.getX(), pos.getY(), pos.getZ());
             if (room != null) {
-                return claim.owner.equals(player.getUUID()) || room.allowed.contains(player.getUUID());
+                if (claim.owner.equals(player.getUUID()) || room.allowed.contains(player.getUUID())) {
+                    return true;
+                }
+                return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.USE);
             }
-            return claim.owner.equals(player.getUUID()) || claim.allowed.contains(player.getUUID());
+            if (claim.owner.equals(player.getUUID()) || claim.allowed.contains(player.getUUID())) {
+                return true;
+            }
+            return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.USE);
         }
-        return true;
+        return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.USE);
     }
 
     public static boolean canClaim(ServerPlayer player, LandData data, int minX, int maxX, int minZ, int maxZ) {
