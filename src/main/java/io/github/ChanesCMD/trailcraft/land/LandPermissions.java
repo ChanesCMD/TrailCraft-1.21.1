@@ -76,6 +76,18 @@ public final class LandPermissions {
             }
             return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), flag);
         }
+        City city = data.cityAtChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        if (city != null) {
+            if (city.mayor.equals(player.getUUID()) || city.deputies.contains(player.getUUID())
+                    || city.builders.contains(player.getUUID()) || city.residents.contains(player.getUUID())) {
+                return true;
+            }
+            return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), flag);
+        }
+        State landState = data.stateAtCell(LandCell.of(pos.getX(), pos.getZ()));
+        if (landState != null && landState.members.contains(player.getUUID())) {
+            return true;
+        }
         return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), flag);
     }
 
