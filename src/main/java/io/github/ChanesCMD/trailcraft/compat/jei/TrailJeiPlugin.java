@@ -109,15 +109,12 @@ public class TrailJeiPlugin implements IModPlugin {
     }
 
     /**
-     * Прячем только рецепты ненужных ванильных станков — доменной печи, коптильни и наковальни.
-     * Сами категории мода (горн, ручная работа, пасека) и все рецепты модовых предметов остаются.
+     * Не скрываем ничего: JEI показывает все рецепты, которые есть в мире,
+     * включая ванильные плавку, копчение и наковальню.
      */
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
-        IRecipeManager recipes = runtime.getRecipeManager();
-        hideAll(recipes, RecipeTypes.BLASTING);
-        hideAll(recipes, RecipeTypes.SMOKING);
-        hideAll(recipes, RecipeTypes.ANVIL);
+        // Намеренно пусто.
     }
 
     private static <T> void hideAll(IRecipeManager recipes, mezz.jei.api.recipe.RecipeType<T> type) {
