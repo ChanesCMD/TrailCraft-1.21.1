@@ -20,8 +20,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 /** Куб комнаты, вертикальные линии привата и существующие границы — только с жезлом в руке. */
 @EventBusSubscriber(modid = TrailCraft.MODID, value = Dist.CLIENT)
 public final class WandOverlay {
-    /** Ширина линий привата: треть от обычной. */
-    private static final double PRIVATE_LINE_WIDTH = 0.33;
+    /** Ширина линий привата и комнаты в экранных пикселях. */
+    private static final double PRIVATE_LINE_WIDTH = 2.0;
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
@@ -39,7 +39,7 @@ public final class WandOverlay {
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
 
-        // Существующие приваты — тёмно-синие вертикальные линии по центрам угловых блоков.
+        // Существующие приваты — тёмно-синие линии по внешним углам угловых блоков.
         for (LandMapPayload.Area area : ClientLandMap.areas()) {
             if (area.kind() != 2) {
                 continue;
@@ -47,8 +47,8 @@ public final class WandOverlay {
             if (Math.abs(area.minX() - player.getX()) > 256 || Math.abs(area.minZ() - player.getZ()) > 256) {
                 continue;
             }
-            privateLines(buffers, pose, area.minX() + 0.5, area.minZ() + 0.5,
-                    area.maxX() + 0.5, area.maxZ() + 0.5,
+            privateLines(buffers, pose, area.minX(), area.minZ(),
+                    area.maxX() + 1, area.maxZ() + 1,
                     mc.level.getMinBuildHeight(), mc.level.getMaxBuildHeight(),
                     0.10f, 0.25f, 0.65f, 0.55f);
         }
@@ -73,11 +73,11 @@ public final class WandOverlay {
             int minZ = Math.min(first.getZ(), second.getZ());
             int maxZ = Math.max(first.getZ(), second.getZ());
 
-            // Приват: центры угловых блоков, тёмный цвет, втрое тоньше, до краёв мира.
+            // Приват: внешние углы угловых блоков, тёмный цвет, 2 пикселя, до краёв мира.
             float[] claimColor = ClientWandState.claimValid
                     ? new float[]{0.0f, 0.55f, 0.0f, 0.9f}
                     : new float[]{0.55f, 0.0f, 0.0f, 0.9f};
-            privateLines(buffers, pose, minX + 0.5, minZ + 0.5, maxX + 0.5, maxZ + 0.5,
+            privateLines(buffers, pose, minX, minZ, maxX + 1, maxZ + 1,
                     mc.level.getMinBuildHeight(), mc.level.getMaxBuildHeight(),
                     claimColor[0], claimColor[1], claimColor[2], claimColor[3]);
 
