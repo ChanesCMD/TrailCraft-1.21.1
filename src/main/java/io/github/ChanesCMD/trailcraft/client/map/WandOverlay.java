@@ -10,12 +10,21 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /** Куб комнаты, вертикальные линии привата и существующие границы — только с жезлом в руке. */
 @EventBusSubscriber(modid = TrailCraft.MODID, value = Dist.CLIENT)
@@ -38,6 +47,8 @@ public final class WandOverlay {
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
+
+        drawTerritoryDashes(buffers, pose, event, player);
 
         // Существующие приваты — тёмно-синие линии по внешним углам угловых блоков.
         for (LandMapPayload.Area area : ClientLandMap.areas()) {
@@ -120,6 +131,83 @@ public final class WandOverlay {
     private static boolean holdingWand(Player player) {
         return player.getMainHandItem().is(ModItems.CLAIM_WAND.get())
                 || player.getOffhandItem().is(ModItems.CLAIM_WAND.get());
+    }
+
+    /** Внешние контуры городов (фиолетовый, 3 px, 6 px штрих) и государств (оранжевый, 4 px, 8 px штрих) по земле. */
+    private static void drawTerritoryDashes(MultiBufferSource.BufferSource buffers, PoseStack pose,
+                                            RenderLevelStageEvent event, Player player) {
+        Level level = player.level();
+        Map<String, List<LandMapPayload.Area>> groups = new HashMap<>();
+        for (LandMapPayload.Area area : ClientLandMap.areas()) {
+            if (area.kind() == 0 || area.kind() == 1) {
+                groups.computeIfAbsent(area.kind() + ":" + area.group(), k -> new java.util.ArrayList<>()).add(area);
+            }
+        }
+        Vec3 cam = event.getCamera().getPosition();
+        for (List<LandMapPayload.Area> group : groups.values()) {
+            Set<Long> cells = new HashSet<>();
+            for (LandMapPayload.Area area : group) {
+                cells.add(key(area.minX(), area.minZ()));
+            }
+            for (LandMapPayload.Area area : group) {
+                int size = area.maxX() - area.minX() + 1;
+                double cx = (area.minX() + area.maxX() + 1) / 2.0;
+                double cz = (area.minZ() + area.maxZ() + 1) / 2.0;
+                if (Math.abs(cx - player.getX()) > 256 || Math.abs(cz - player.getZ()) > 256) {
+                    continue;
+                }
+                boolean city = area.kind() == 1;
+                RenderType type = RenderType.debugLineStrip(city ? 3.0 : 4.0);
+                float r = city ? 0.65f : 1.0f;
+                float g = city ? 0.25f : 0.55f;
+                float b = city ? 1.0f : 0.05f;
+                int dashPixels = city ? 6 : 8;
+                int x1 = area.minX(), z1 = area.minZ();
+                int x2 = area.maxX() + 1, z2 = area.maxZ() + 1;
+                if (!cells.contains(key(area.minX(), area.minZ() - size))) {
+                    groundDashes(buffers, type, pose, level, cam, x1, z1, x2, z1, dashPixels, r, g, b);
+                }
+                if (!cells.contains(key(area.minX(), area.minZ() + size))) {
+                    groundDashes(buffers, type, pose, level, cam, x1, z2, x2, z2, dashPixels, r, g, b);
+                }
+                if (!cells.contains(key(area.minX() - size, area.minZ()))) {
+                    groundDashes(buffers, type, pose, level, cam, x1, z1, x1, z2, dashPixels, r, g, b);
+                }
+                if (!cells.contains(key(area.minX() + size, area.minZ()))) {
+                    groundDashes(buffers, type, pose, level, cam, x2, z1, x2, z2, dashPixels, r, g, b);
+                }
+            }
+        }
+    }
+
+    private static void groundDashes(MultiBufferSource.BufferSource buffers, RenderType type, PoseStack pose,
+                                     Level level, Vec3 cam, double x1, double z1, double x2, double z2,
+                                     int dashPixels, float r, float g, float b) {
+        double length = Math.hypot(x2 - x1, z2 - z1);
+        if (length < 0.01) {
+            return;
+        }
+        double midX = (x1 + x2) / 2.0, midZ = (z1 + z2) / 2.0;
+        double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(midX), Mth.floor(midZ)) + 0.04;
+        double dist = Math.max(1.0, cam.distanceTo(new Vec3(midX, y, midZ)));
+        double fov = Math.toRadians(Minecraft.getInstance().options.fov().get());
+        double pxPerBlock = Minecraft.getInstance().getWindow().getHeight() / (2.0 * dist * Math.tan(fov / 2.0));
+        double dash = Mth.clamp(dashPixels / Math.max(0.05, pxPerBlock), 0.15, 3.0);
+        double step = dash * 2.0;
+        for (double t = 0; t < length; t += step) {
+            double e = Math.min(length, t + dash);
+            double ax = x1 + (x2 - x1) * (t / length);
+            double az = z1 + (z2 - z1) * (t / length);
+            double bx = x1 + (x2 - x1) * (e / length);
+            double bz = z1 + (z2 - z1) * (e / length);
+            double ay = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(ax), Mth.floor(az)) + 0.04;
+            double by = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(bx), Mth.floor(bz)) + 0.04;
+            line(buffers, type, pose, ax, ay, az, bx, by, bz, r, g, b, 0.9f);
+        }
+    }
+
+    private static long key(int x, int z) {
+        return ((long) x << 32) ^ (z & 0xFFFFFFFFL);
     }
 
     private WandOverlay() {}
