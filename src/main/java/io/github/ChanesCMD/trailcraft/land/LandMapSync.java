@@ -60,7 +60,10 @@ public final class LandMapSync {
         }
         for (Claim claim : data.claims) {
             ServerPlayer owner = server.getPlayerList().getPlayer(claim.owner);
-            String label = owner == null ? claim.owner.toString().substring(0, 8) : owner.getGameProfile().getName();
+            String label = owner != null ? owner.getGameProfile().getName()
+                    : server.getProfileCache().get(claim.owner)
+                    .map(profile -> profile.getName())
+                    .orElse(claim.owner.toString().substring(0, 8));
             areas.add(new LandMapPayload.Area(2, claim.minX, claim.minZ, claim.maxX, claim.maxZ,
                     label, 0xFFFFAA00));
         }

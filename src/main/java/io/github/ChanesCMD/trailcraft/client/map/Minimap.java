@@ -37,7 +37,7 @@ public final class Minimap {
         MapGrid.draw(g, x + 1, y + 1, map, map, pos.x, pos.z, ClientConfig.minimapZoom().scale, rotation,
                 MapGrid.seed(), true);
         ClientLandOverlay.draw(g, x + 1, y + 1, map, map, pos.x, pos.z,
-                ClientConfig.minimapZoom().scale, rotation, alpha, false);
+                ClientConfig.minimapZoom().scale, rotation, alpha, !rotate);
         int cx = x + 1 + map / 2, cy = y + 1 + map / 2;
         if (rotate) {
             playerMarker(g, cx, cy, 180);

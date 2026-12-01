@@ -46,6 +46,10 @@ public final class LandPermissions {
     }
 
     public static boolean canUse(Player player, BlockPos pos) {
+        return canUse(player, pos, player.level().getBlockState(pos));
+    }
+
+    public static boolean canUse(Player player, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
         if (!(player.level() instanceof ServerLevel level) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
             return true;
         }
@@ -54,20 +58,25 @@ public final class LandPermissions {
         }
         LandData data = LandData.get((ServerLevel) player.level());
         Claim claim = data.claimAt(pos.getX(), pos.getZ());
+        LandFlag flag = state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock
+                || state.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock
+                || state.getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock
+                ? LandFlag.DOORS
+                : state.hasBlockEntity() ? LandFlag.CONTAINERS : LandFlag.USE;
         if (claim != null) {
             Room room = data.roomAt(pos.getX(), pos.getY(), pos.getZ());
             if (room != null) {
                 if (claim.owner.equals(player.getUUID()) || room.allowed.contains(player.getUUID())) {
                     return true;
                 }
-                return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.USE);
+                return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), flag);
             }
             if (claim.owner.equals(player.getUUID()) || claim.allowed.contains(player.getUUID())) {
                 return true;
             }
-            return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.USE);
+            return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), flag);
         }
-        return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.USE);
+        return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), flag);
     }
 
     public static boolean canClaim(ServerPlayer player, LandData data, int minX, int maxX, int minZ, int maxZ) {

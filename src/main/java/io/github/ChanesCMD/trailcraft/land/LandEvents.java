@@ -9,7 +9,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
+import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
@@ -68,6 +72,42 @@ public final class LandEvents {
         LandData data = LandData.get(victim.serverLevel());
         if (!LandFlags.allowed(data, victim.getBlockX(), victim.getBlockY(), victim.getBlockZ(), LandFlag.PVP)) {
             event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onMobGriefing(EntityMobGriefingEvent event) {
+        if (event.getEntity().level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            return;
+        }
+        LandData data = LandData.get((ServerLevel) event.getEntity().level());
+        if (!LandFlags.allowed(data, event.getEntity().getBlockX(), event.getEntity().getBlockY(),
+                event.getEntity().getBlockZ(), LandFlag.MOB_GRIEFING)) {
+            event.setCanGrief(false);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onItemToss(ItemTossEvent event) {
+        Player player = event.getPlayer();
+        if (player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            return;
+        }
+        LandData data = LandData.get((ServerLevel) player.level());
+        if (!LandFlags.allowed(data, player.getBlockX(), player.getBlockY(), player.getBlockZ(), LandFlag.ITEM_DROP)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onItemPickup(ItemEntityPickupEvent.Pre event) {
+        if (event.getPlayer().level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            return;
+        }
+        LandData data = LandData.get((ServerLevel) event.getPlayer().level());
+        if (!LandFlags.allowed(data, event.getItemEntity().getBlockX(), event.getItemEntity().getBlockY(),
+                event.getItemEntity().getBlockZ(), LandFlag.ITEM_PICKUP)) {
+            event.setCanPickup(TriState.FALSE);
         }
     }
 
