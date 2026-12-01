@@ -1,8 +1,13 @@
 package io.github.ChanesCMD.trailcraft.land;
 
 /**
- * Флаги с жёсткой вложенностью: комната разрешает только если разрешил приват, приват — если город,
- * город — если государство. Нижний уровень может только запретить, но не разрешить поверх запрета.
+ * Флаги делятся на две группы:
+ * <ul>
+ *   <li><b>Переопределяемые</b> — build, use, doors, containers, pvp, entry, item-pickup, item-drop:
+ *       нижний уровень может включить флаг даже если верхний его запретил.</li>
+ *   <li><b>Строгие</b> — explosions, fire, fire-spread, mob-griefing:
+ *       если запрещено в государстве, ниже включить нельзя; разрешение должно быть на всех уровнях.</li>
+ * </ul>
  *
  * Значения по умолчанию:
  * <pre>
@@ -23,20 +28,45 @@ package io.github.ChanesCMD.trailcraft.land;
  */
 public final class LandFlags {
     public static boolean allowed(LandData data, int x, int y, int z, LandFlag flag) {
-        boolean value = true;
         State state = data.stateAtCell(LandCell.of(x, z));
+        City city = data.cityAtChunk(x >> 4, z >> 4);
+        Claim claim = data.claimAt(x, z);
+        Room room = data.roomAt(x, y, z);
+
+        if (flag.overridable()) {
+            // Нижний слой перекрывает верхний; явный true в привате/комнате включает флаг.
+            boolean value = true;
+            boolean found = false;
+            if (state != null) {
+                value = state.flags.getOrDefault(flag.id(), stateDefault(flag));
+                found = true;
+            }
+            if (city != null) {
+                value = city.flags.getOrDefault(flag.id(), cityDefault(flag));
+                found = true;
+            }
+            if (claim != null) {
+                value = claim.flags.getOrDefault(flag.id(), claimDefault(flag));
+                found = true;
+            }
+            if (room != null) {
+                value = room.flags.getOrDefault(flag.id(), roomDefault(flag));
+                found = true;
+            }
+            return !found || value;
+        }
+
+        // Строгие флаги: запрет на любом уровне нельзя обойти ниже.
+        boolean value = true;
         if (state != null) {
             value &= state.flags.getOrDefault(flag.id(), stateDefault(flag));
         }
-        City city = data.cityAtChunk(x >> 4, z >> 4);
         if (city != null) {
             value &= city.flags.getOrDefault(flag.id(), cityDefault(flag));
         }
-        Claim claim = data.claimAt(x, z);
         if (claim != null) {
             value &= claim.flags.getOrDefault(flag.id(), claimDefault(flag));
         }
-        Room room = data.roomAt(x, y, z);
         if (room != null) {
             value &= room.flags.getOrDefault(flag.id(), roomDefault(flag));
         }
