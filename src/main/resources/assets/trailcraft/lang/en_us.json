@@ -1459,5 +1459,8 @@
   "gui.trailcraft.waypoint.portal": "Portal",
   "block.trailcraft.high_dense_grass": "Tall Dense Grass",
   "itemGroup.trailcraft_molds": "TrailCraft: Molds and Blanks",
-  "itemGroup.trailcraft_equipment": "TrailCraft: Equipment"
+  "itemGroup.trailcraft_equipment": "TrailCraft: Equipment",
+  "fluid_type.trailcraft.oil": "Oil",
+  "block.trailcraft.oil": "Oil",
+  "item.trailcraft.oil_bucket": "Oil Bucket"
 }

@@ -33,6 +33,7 @@ DOCS = os.path.join(HERE, "..", "docs", "textures")
 FLUIDS = {
     "creosote": ([(22, 14, 8), (42, 28, 16), (62, 42, 24), (86, 60, 34)], "Креозот", "Creosote"),
     "tannin": ([(74, 40, 16), (108, 64, 28), (140, 90, 42), (170, 118, 60)], "Танин", "Tannin"),
+    "oil": ([(12, 10, 8), (24, 20, 15), (40, 33, 25), (62, 50, 38)], "Нефть", "Oil"),
 }
 CHARCOAL_DUST = [(24, 22, 22), (40, 37, 36), (56, 52, 50), (72, 67, 64), (90, 84, 80), (110, 103, 98)]
 SAWDUST = [(118, 84, 48), (150, 110, 64), (178, 136, 84), (200, 160, 104), (220, 184, 128), (236, 206, 154)]
@@ -171,7 +172,7 @@ def lang():
             name = (ru, en)[k]
             data[f"fluid_type.{NS}.{fluid}"] = name
             data[f"block.{NS}.{fluid}"] = name
-            data[f"item.{NS}.{fluid}_bucket"] = (f"Ведро {ru.lower()}а", f"{en} Bucket")[k]
+            data[f"item.{NS}.{fluid}_bucket"] = ("Ведро нефти" if fluid == "oil" else f"Ведро {ru.lower()}а", f"{en} Bucket")[k]
         write(rel, data)
 
 

@@ -1459,5 +1459,8 @@
   "gui.trailcraft.waypoint.portal": "Портал",
   "block.trailcraft.high_dense_grass": "Высокая густая трава",
   "itemGroup.trailcraft_molds": "TrailCraft: Формы и заготовки",
-  "itemGroup.trailcraft_equipment": "TrailCraft: Обмундирование"
+  "itemGroup.trailcraft_equipment": "TrailCraft: Обмундирование",
+  "fluid_type.trailcraft.oil": "Нефть",
+  "block.trailcraft.oil": "Нефть",
+  "item.trailcraft.oil_bucket": "Ведро нефти"
 }

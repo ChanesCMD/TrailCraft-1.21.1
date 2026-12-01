@@ -1,6 +1,7 @@
 package io.github.ChanesCMD.trailcraft.init;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
+import io.github.ChanesCMD.trailcraft.block.OilLiquidBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
@@ -34,6 +35,7 @@ public final class ModFluids {
 
     public static final Liquid CREOSOTE = new Liquid("creosote", 0xFF2A1C10, 1100, 1500);
     public static final Liquid TANNIN = new Liquid("tannin", 0xFF7A4A22, 1000, 1000);
+    public static final Liquid OIL = new Liquid("oil", 0xFF18120C, 1200, 3000, true);
 
     private ModFluids() {}
 
@@ -51,18 +53,38 @@ public final class ModFluids {
         private BaseFlowingFluid.Properties properties;
 
         Liquid(String id, int color, int density, int viscosity) {
+            this(id, color, density, viscosity, false);
+        }
+
+        Liquid(String id, int color, int density, int viscosity, boolean oil) {
             this.id = id;
             this.color = color;
-            type = FLUID_TYPES.register(id, () -> new FluidType(FluidType.Properties.create()
-                    .descriptionId("fluid_type." + TrailCraft.MODID + "." + id).density(density).viscosity(viscosity)
-                    .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
-                    .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)));
+            type = FLUID_TYPES.register(id, () -> {
+                FluidType.Properties props = FluidType.Properties.create()
+                        .descriptionId("fluid_type." + TrailCraft.MODID + "." + id).density(density).viscosity(viscosity)
+                        .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                        .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
+                if (oil) {
+                    // густая нефть: медленное движение, не тонет/не создаёт источники
+                    props.motionScale(0.0035).canSwim(false).canDrown(false)
+                            .canConvertToSource(false).supportsBoating(false).canExtinguish(false);
+                }
+                return new FluidType(props);
+            });
             source = FLUIDS.register(id, () -> new BaseFlowingFluid.Source(properties));
             flowing = FLUIDS.register("flowing_" + id, () -> new BaseFlowingFluid.Flowing(properties));
-            block = ModBlocks.BLOCKS.register(id, () -> new LiquidBlock(source.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)));
+            block = ModBlocks.BLOCKS.register(id, () -> oil
+                    ? new OilLiquidBlock(source.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER))
+                    : new LiquidBlock(source.get(), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)));
             bucket = ModItems.ITEMS.register(id + "_bucket",
                     () -> new BucketItem(source.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
-            properties = new BaseFlowingFluid.Properties(type, source, flowing).block(block).bucket(bucket);
+            BaseFlowingFluid.Properties fluidProperties = new BaseFlowingFluid.Properties(type, source, flowing)
+                    .block(block).bucket(bucket);
+            if (oil) {
+                // скорость и дальность растекания как у лавы в обычном мире
+                fluidProperties.slopeFindDistance(2).levelDecreasePerBlock(2).tickRate(30);
+            }
+            properties = fluidProperties;
             ALL.add(this);
         }
     }
