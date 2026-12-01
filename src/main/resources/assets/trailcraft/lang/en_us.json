@@ -1507,5 +1507,11 @@
   "gui.trailcraft.land.create": "Create",
   "gui.trailcraft.land.create.city": "Create city",
   "gui.trailcraft.land.create.state": "Create state",
-  "gui.trailcraft.land.name": "Name"
+  "gui.trailcraft.land.name": "Name",
+  "commands.trailcraft.land.city.name_taken": "This state already has a city with that name",
+  "commands.trailcraft.land.state.enclave_rules": "An enclave must be one separate cell",
+  "commands.trailcraft.land.state.enclave_touch": "An enclave cannot touch another enclave or the state",
+  "commands.trailcraft.land.state.enclave_far": "The enclave is farther than 4 sectors from the state",
+  "commands.trailcraft.land.state.enclave_limit": "The state already has 5 enclaves",
+  "commands.trailcraft.land.state.enclave_created": "Enclave created"
 }

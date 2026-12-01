@@ -63,13 +63,13 @@ public final class LandMapSync {
             for (LandCell cell : state.cells) {
                 areas.add(new LandMapPayload.Area(0, cell.x * LandCell.SIZE, cell.z * LandCell.SIZE,
                         (cell.x + 1) * LandCell.SIZE - 1, (cell.z + 1) * LandCell.SIZE - 1,
-                        state.name, 0xFFFFD700));
+                        state.name, 0xFFFFD700, state.id.toString()));
             }
         }
         for (City city : data.cities) {
             for (ChunkKey chunk : city.chunks) {
                 areas.add(new LandMapPayload.Area(1, chunk.x * 16, chunk.z * 16,
-                        chunk.x * 16 + 15, chunk.z * 16 + 15, city.name, 0xFF00AAFF));
+                        chunk.x * 16 + 15, chunk.z * 16 + 15, city.name, 0xFF00AAFF, city.id.toString()));
             }
         }
         for (Claim claim : data.claims) {
@@ -79,7 +79,7 @@ public final class LandMapSync {
                     .map(profile -> profile.getName())
                     .orElse(claim.owner.toString().substring(0, 8));
             areas.add(new LandMapPayload.Area(2, claim.minX, claim.minZ, claim.maxX, claim.maxZ,
-                    label, 0xFFFFAA00));
+                    label, 0xFFFFAA00, claim.id.toString()));
         }
         return new LandMapPayload(areas);
     }

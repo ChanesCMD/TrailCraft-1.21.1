@@ -12,7 +12,9 @@ import java.util.List;
 
 /** Границы государств, городов и приватов для карты. kind: 0 — государство, 1 — город, 2 — приват. */
 public record LandMapPayload(List<Area> areas) implements CustomPacketPayload {
-    public record Area(int kind, int minX, int minZ, int maxX, int maxZ, String label, int color) {}
+    /** group — UUID объекта, чтобы одинаковые имена в разных местах не сливались. */
+    public record Area(int kind, int minX, int minZ, int maxX, int maxZ, String label, int color,
+                       String group) {}
 
     public static final Type<LandMapPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "land_map"));
@@ -27,11 +29,10 @@ public record LandMapPayload(List<Area> areas) implements CustomPacketPayload {
                 int minZ = buf.readInt();
                 int maxX = buf.readInt();
                 int maxZ = buf.readInt();
-                int labelLength = buf.readInt();
-                byte[] labelBytes = new byte[labelLength];
-                buf.readBytes(labelBytes);
-                areas.add(new Area(kind, minX, minZ, maxX, maxZ,
-                        new String(labelBytes, StandardCharsets.UTF_8), buf.readInt()));
+                String label = read(buf);
+                int color = buf.readInt();
+                String group = read(buf);
+                areas.add(new Area(kind, minX, minZ, maxX, maxZ, label, color, group));
             }
             return new LandMapPayload(areas);
         }
@@ -45,11 +46,22 @@ public record LandMapPayload(List<Area> areas) implements CustomPacketPayload {
                 buf.writeInt(area.minZ);
                 buf.writeInt(area.maxX);
                 buf.writeInt(area.maxZ);
-                byte[] labelBytes = area.label.getBytes(StandardCharsets.UTF_8);
-                buf.writeInt(labelBytes.length);
-                buf.writeBytes(labelBytes);
+                write(buf, area.label);
                 buf.writeInt(area.color);
+                write(buf, area.group);
             }
+        }
+
+        private static String read(ByteBuf buf) {
+            byte[] bytes = new byte[buf.readInt()];
+            buf.readBytes(bytes);
+            return new String(bytes, StandardCharsets.UTF_8);
+        }
+
+        private static void write(ByteBuf buf, String value) {
+            byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
+            buf.writeInt(bytes.length);
+            buf.writeBytes(bytes);
         }
     };
 

@@ -1507,5 +1507,11 @@
   "gui.trailcraft.land.create": "Создать",
   "gui.trailcraft.land.create.city": "Создать город",
   "gui.trailcraft.land.create.state": "Создать государство",
-  "gui.trailcraft.land.name": "Название"
+  "gui.trailcraft.land.name": "Название",
+  "commands.trailcraft.land.city.name_taken": "В этом государстве уже есть город с таким именем",
+  "commands.trailcraft.land.state.enclave_rules": "Анклав должен быть одной отдельной клеткой",
+  "commands.trailcraft.land.state.enclave_touch": "Анклав не может касаться другого анклава или государства",
+  "commands.trailcraft.land.state.enclave_far": "Анклав дальше 4 секторов от государства",
+  "commands.trailcraft.land.state.enclave_limit": "У государства уже 5 анклавов",
+  "commands.trailcraft.land.state.enclave_created": "Анклав создан"
 }

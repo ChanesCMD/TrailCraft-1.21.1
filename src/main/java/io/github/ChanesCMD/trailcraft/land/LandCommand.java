@@ -17,9 +17,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
-/** /land — базовые команды государств, городов, приватов и комнат. */
+/** /land вЂ” Р±Р°Р·РѕРІС‹Рµ РєРѕРјР°РЅРґС‹ РіРѕСЃСѓРґР°СЂСЃС‚РІ, РіРѕСЂРѕРґРѕРІ, РїСЂРёРІР°С‚РѕРІ Рё РєРѕРјРЅР°С‚. */
 @EventBusSubscriber(modid = TrailCraft.MODID)
 public final class LandCommand {
     @SubscribeEvent
@@ -37,6 +38,13 @@ public final class LandCommand {
                         .then(Commands.literal("leave").executes(LandCommand::stateLeave))
                         .then(Commands.literal("claim").executes(LandCommand::stateClaim))
                         .then(Commands.literal("unclaim").executes(LandCommand::stateUnclaim))
+                        .then(Commands.literal("enclave").executes(LandCommand::stateEnclave))
+                        .then(Commands.literal("appoint")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("role", StringArgumentType.word())
+                                                .executes(ctx -> stateAppoint(ctx,
+                                                        EntityArgument.getPlayer(ctx, "player"),
+                                                        StringArgumentType.getString(ctx, "role"))))))
                         .then(Commands.literal("model").then(Commands.argument("mode", StringArgumentType.word())
                                 .executes(ctx -> stateModel(ctx, StringArgumentType.getString(ctx, "mode"))))))
                 .then(Commands.literal("city")
@@ -125,6 +133,7 @@ public final class LandCommand {
             return 0;
         }
         state.cells.add(cell);
+        state.capital = cell;
         data.states.add(state);
         data.setDirty();
         ctx.getSource().sendSuccess(() -> Component.translatable("commands.trailcraft.land.state.created", name), false);
@@ -191,8 +200,73 @@ public final class LandCommand {
             return 0;
         }
         state.cells.add(cell);
+        if (!state.validShape()) {
+            state.cells.remove(cell);
+            ctx.getSource().sendFailure(Component.translatable("commands.trailcraft.land.state.enclave_rules"));
+            return 0;
+        }
         data.setDirty();
         ctx.getSource().sendSuccess(() -> Component.translatable("commands.trailcraft.land.state.claimed"), false);
+        return 1;
+    }
+
+    private static int stateEnclave(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = player(ctx.getSource());
+        if (player == null) return 0;
+        LandData data = LandData.get(player.serverLevel());
+        State state = data.stateOf(player.getUUID());
+        if (state == null || (!state.sovereign.equals(player.getUUID())
+                && !state.deputies.contains(player.getUUID()))) return 0;
+        LandCell cell = LandCell.of(player.getBlockX(), player.getBlockZ());
+        if (data.stateAtCell(cell) != null) return 0;
+        Set<LandCell> main = state.mainComponent();
+        if (main.isEmpty()) return 0;
+        for (LandCell existing : state.cells) {
+            int dx = Math.abs(existing.x - cell.x), dz = Math.abs(existing.z - cell.z);
+            if (Math.max(dx, dz) <= 1) {
+                ctx.getSource().sendFailure(Component.translatable("commands.trailcraft.land.state.enclave_touch"));
+                return 0;
+            }
+        }
+        int distance = main.stream().mapToInt(c -> Math.max(Math.abs(c.x - cell.x), Math.abs(c.z - cell.z)))
+                .min().orElse(99);
+        if (distance > 4) {
+            ctx.getSource().sendFailure(Component.translatable("commands.trailcraft.land.state.enclave_far"));
+            return 0;
+        }
+        int enclaves = 0;
+        for (Set<LandCell> component : state.components()) {
+            if (!component.equals(main)) enclaves++;
+        }
+        if (enclaves >= 5) {
+            ctx.getSource().sendFailure(Component.translatable("commands.trailcraft.land.state.enclave_limit"));
+            return 0;
+        }
+        state.cells.add(cell);
+        if (!state.validShape()) {
+            state.cells.remove(cell);
+            return 0;
+        }
+        data.setDirty();
+        ctx.getSource().sendSuccess(() -> Component.translatable("commands.trailcraft.land.state.enclave_created"), false);
+        return 1;
+    }
+
+    private static int stateAppoint(CommandContext<CommandSourceStack> ctx, ServerPlayer target, String role) {
+        ServerPlayer player = player(ctx.getSource());
+        if (player == null) return 0;
+        LandData data = LandData.get(player.serverLevel());
+        State state = data.stateOf(player.getUUID());
+        if (state == null || !state.sovereign.equals(player.getUUID())) return 0;
+        if ("deputy".equals(role)) {
+            state.deputies.add(target.getUUID());
+            state.members.add(target.getUUID());
+        } else if ("member".equals(role)) {
+            state.members.add(target.getUUID());
+        } else {
+            return 0;
+        }
+        data.setDirty();
         return 1;
     }
 
@@ -201,10 +275,15 @@ public final class LandCommand {
         if (player == null) return 0;
         LandData data = LandData.get(player.serverLevel());
         State state = data.stateOf(player.getUUID());
-        if (state == null || !state.sovereign.equals(player.getUUID())) return 0;
+        if (state == null || (!state.sovereign.equals(player.getUUID())
+                && !state.deputies.contains(player.getUUID()))) return 0;
         LandCell cell = LandCell.of(player.getBlockX(), player.getBlockZ());
-        if (state.cells.size() <= 1) return 0;
+        if (state.cells.size() <= 1 || cell.equals(state.capital)) return 0;
         state.cells.remove(cell);
+        if (!state.validShape()) {
+            state.cells.add(cell);
+            return 0;
+        }
         data.setDirty();
         return 1;
     }
@@ -233,6 +312,12 @@ public final class LandCommand {
         BlockPos center = player.blockPosition();
         State cellState = data.stateAtCell(LandCell.of(center.getX(), center.getZ()));
         if (cellState == null || !cellState.id.equals(state.id)) return 0;
+        for (City existing : data.cities) {
+            if (existing.stateId.equals(state.id) && existing.name.equalsIgnoreCase(name)) {
+                ctx.getSource().sendFailure(Component.translatable("commands.trailcraft.land.city.name_taken"));
+                return 0;
+            }
+        }
         City city = new City(UUID.randomUUID(), state.id, name, player.getUUID(), System.currentTimeMillis());
         city.chunks.add(chunk);
         if (!LandPermissions.canFoundTerritory(data, player, chunk.x * 16, chunk.x * 16 + 15,
@@ -483,3 +568,4 @@ public final class LandCommand {
 
     private LandCommand() {}
 }
+

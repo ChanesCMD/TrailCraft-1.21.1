@@ -31,7 +31,7 @@ public final class ClientLandOverlay {
         Map<String, List<LandMapPayload.Area>> groups = new LinkedHashMap<>();
         for (LandMapPayload.Area area : ClientLandMap.areas()) {
             if (area.kind() == 0 || area.kind() == 1) {
-                groups.computeIfAbsent(area.kind() + ":" + area.label(), k -> new ArrayList<>()).add(area);
+                groups.computeIfAbsent(area.kind() + ":" + area.group(), k -> new ArrayList<>()).add(area);
             }
         }
         List<Label> stateCityLabels = new ArrayList<>();
