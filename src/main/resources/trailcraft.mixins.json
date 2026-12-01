@@ -15,6 +15,7 @@
     "LeavesBlockMixin",
     "LocateCommandMixin",
     "ResourceOrTagArgumentMixin",
+    "RuinedPortalStructureMixin",
     "ServerLevelMixin",
     "SmartBlockEntityMixin",
     "SnowLayerBlockMixin",
