@@ -5,6 +5,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.UUID;
+
 /** Проверки прав для приватов, городов и государств. */
 public final class LandPermissions {
     public static boolean canBuild(Player player, BlockPos pos) {        if (!(player.level() instanceof ServerLevel level) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
@@ -155,20 +157,67 @@ public final class LandPermissions {
     }
 
     public static boolean canClaim(ServerPlayer player, LandData data, int minX, int maxX, int minZ, int maxZ) {
-        City city = data.cityAtChunk(minX >> 4, minZ >> 4);
-        if (city != null) {
-            City other = data.cityAtChunk(maxX >> 4, maxZ >> 4);
-            if (other == null || !other.id.equals(city.id)) {
+        java.util.Set<UUID> cityIds = new java.util.HashSet<>();
+        int c0 = minX >> 4, c1 = maxX >> 4, d0 = minZ >> 4, d1 = maxZ >> 4;
+        for (int cx = c0; cx <= c1; cx++) {
+            for (int cz = d0; cz <= d1; cz++) {
+                City city = data.cityAtChunk(cx, cz);
+                if (city != null) {
+                    cityIds.add(city.id);
+                }
+            }
+        }
+        if (!cityIds.isEmpty()) {
+            if (cityIds.size() > 1) {
                 return false;
+            }
+            UUID cityId = cityIds.iterator().next();
+            City city = data.cityOf(cityId);
+            if (city == null) {
+                return false;
+            }
+            for (int cx = c0; cx <= c1; cx++) {
+                for (int cz = d0; cz <= d1; cz++) {
+                    City at = data.cityAtChunk(cx, cz);
+                    if (at == null || !at.id.equals(cityId)) {
+                        return false;
+                    }
+                }
             }
             return city.mayor.equals(player.getUUID()) || city.deputies.contains(player.getUUID());
         }
-        State state = data.stateAtCell(LandCell.of(minX, minZ));
-        if (state == null) {
+
+        java.util.Set<UUID> stateIds = new java.util.HashSet<>();
+        int e0 = Math.floorDiv(minX, LandCell.SIZE), e1 = Math.floorDiv(maxX, LandCell.SIZE);
+        int f0 = Math.floorDiv(minZ, LandCell.SIZE), f1 = Math.floorDiv(maxZ, LandCell.SIZE);
+        for (int cx = e0; cx <= e1; cx++) {
+            for (int cz = f0; cz <= f1; cz++) {
+                State state = data.stateAtCell(new LandCell(cx, cz));
+                if (state != null) {
+                    stateIds.add(state.id);
+                }
+            }
+        }
+        if (stateIds.isEmpty()) {
             return true;
         }
-        State other = data.stateAtCell(LandCell.of(maxX, maxZ));
-        return other != null && other.id.equals(state.id) && state.members.contains(player.getUUID());
+        if (stateIds.size() > 1) {
+            return false;
+        }
+        UUID stateId = stateIds.iterator().next();
+        State state = data.stateById(stateId);
+        if (state == null) {
+            return false;
+        }
+        for (int cx = e0; cx <= e1; cx++) {
+            for (int cz = f0; cz <= f1; cz++) {
+                State at = data.stateAtCell(new LandCell(cx, cz));
+                if (at == null || !at.id.equals(stateId)) {
+                    return false;
+                }
+            }
+        }
+        return state.members.contains(player.getUUID());
     }
 
     private LandPermissions() {}

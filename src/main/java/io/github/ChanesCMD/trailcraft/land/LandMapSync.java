@@ -22,6 +22,9 @@ public final class LandMapSync {
         event.registrar("1").playToClient(LandMapPayload.TYPE, LandMapPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() ->
                         io.github.ChanesCMD.trailcraft.client.map.ClientLandMap.set(payload)));
+        event.registrar("1").playToClient(WandStatePayload.TYPE, WandStatePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() ->
+                        io.github.ChanesCMD.trailcraft.client.map.ClientWandState.set(payload)));
         event.registrar("1").playToClient(OpenLandPayload.TYPE, OpenLandPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() ->
                         net.minecraft.client.Minecraft.getInstance().setScreen(

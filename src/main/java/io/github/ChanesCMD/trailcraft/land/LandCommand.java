@@ -329,8 +329,8 @@ public final class LandCommand {
         LandData data = LandData.get(player.serverLevel());
         Claim claim = data.claimAt(selection.center().getX(), selection.center().getZ());
         if (claim == null || !claim.owner.equals(player.getUUID())) return 0;
-        if (selection.minX() < claim.minX || selection.maxX() > claim.maxX
-                || selection.minZ() < claim.minZ || selection.maxZ() > claim.maxZ) return 0;
+        if (selection.minX() <= claim.minX || selection.maxX() >= claim.maxX
+                || selection.minZ() <= claim.minZ || selection.maxZ() >= claim.maxZ) return 0;
         if (data.roomsOf(claim.id).size() >= 8) return 0;
         for (Room existing : data.roomsOf(claim.id)) {
             if (selection.maxX() >= existing.minX && selection.minX() <= existing.maxX

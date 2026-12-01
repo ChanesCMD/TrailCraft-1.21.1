@@ -1,6 +1,8 @@
 package io.github.ChanesCMD.trailcraft.land;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
+import io.github.ChanesCMD.trailcraft.init.ModItems;
+import io.github.ChanesCMD.trailcraft.item.ClaimWandItem;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -112,9 +114,34 @@ public final class LandEvents {
 
     @SubscribeEvent
     public static void onInteract(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getEntity() instanceof ServerPlayer player
-                && !LandPermissions.canUse(player, event.getPos())) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        boolean wand = player.getMainHandItem().is(ModItems.CLAIM_WAND.get())
+                || player.getOffhandItem().is(ModItems.CLAIM_WAND.get());
+        if (wand) {
+            if (player.isShiftKeyDown()) {
+                player.connection.send(new OpenLandPayload());
+            } else {
+                ClaimWandItem.setCorner(player, event.getPos(), false);
+            }
             event.setCanceled(true);
+            return;
+        }
+        if (!LandPermissions.canUse(player, event.getPos())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLeftClick(PlayerInteractEvent.LeftClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (player.getMainHandItem().is(ModItems.CLAIM_WAND.get())
+                || player.getOffhandItem().is(ModItems.CLAIM_WAND.get())) {
+            event.setCanceled(true);
+            ClaimWandItem.setCorner(player, event.getPos(), true);
         }
     }
 

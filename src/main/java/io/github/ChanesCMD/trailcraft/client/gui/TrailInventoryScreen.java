@@ -116,9 +116,6 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
             creativeTabs.addButtons(leftPos, topPos, WIDTH, this::addRenderableWidget);
         }
         cornerButtons = CornerButtons.create(this, this::toggleVoice);
-        addRenderableWidget(Button.builder(Component.literal("⚑"), b ->
-                        net.minecraft.client.Minecraft.getInstance().setScreen(new LandScreen()))
-                .bounds(leftPos + 3, topPos - 22, 18, 18).build());
         voiceWindow = new VoiceChatWindow(font);
         for (int i = 0; i < cornerButtons.size(); i++) {
             if (cornerButtons.get(i).id().equals("voice")) {
@@ -322,6 +319,7 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
         menu.warmthVisible = menu.popup == Popup.NONE && (isOver(mouseX, mouseY, ARMOR_X, EQUIP_Y, 18, 72)
                 || menu.warmthVisible && isOver(mouseX, mouseY, WARMTH_BG_X, WARMTH_BG_Y, WARMTH_BG_W, WARMTH_BG_H));
         super.render(g, mouseX, mouseY, partialTick);
+        renderLandButton(g, mouseX, mouseY);
         if (menu.popup == Popup.NONE) {
             TrashSlot.renderTooltip(g, font, leftPos, topPos, mouseX, mouseY, menu);
         }
@@ -354,6 +352,18 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
             }
         }
         return -1;
+    }
+
+    private int landButtonY() {
+        return Math.max(3, topPos - 22);
+    }
+
+    private void renderLandButton(GuiGraphics g, int mouseX, int mouseY) {
+        int x = leftPos + 3, y = landButtonY();
+        boolean hover = isOver(mouseX, mouseY, x, y, 18, 18);
+        UiDraw.frame(g, x, y, 18, 18, 0xFF000000, hover ? 0xFFFFFFFF : 0xFF9E9E9E,
+                hover ? 0xFFB0B0D8 : 0xFFA8A8A8);
+        g.drawString(font, "⚑", x + 5, y + 5, 0xFFFFFFFF, false);
     }
 
     @Override
@@ -702,6 +712,10 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && isOver(mouseX, mouseY, leftPos + 3, landButtonY(), 18, 18)) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new LandScreen());
+            return true;
+        }
         int corner = CornerButtons.hovered(cornerButtons, mouseX, mouseY);
         if (corner >= 0) {
             cornerButtons.get(corner).action().run();
