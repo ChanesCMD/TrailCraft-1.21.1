@@ -1,10 +1,10 @@
 {
-  "type": "minecraft:lake",
+  "type": "trailcraft:oil_lake",
   "config": {
     "barrier": {
       "type": "minecraft:simple_state_provider",
       "state": {
-        "Name": "minecraft:stone"
+        "Name": "trailcraft:shale"
       }
     },
     "fluid": {

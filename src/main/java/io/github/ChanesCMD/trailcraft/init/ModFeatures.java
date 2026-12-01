@@ -10,12 +10,14 @@ import io.github.ChanesCMD.trailcraft.worldgen.JungleGrassDistributionFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.JungleGrassFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.LoosePebbleFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.NuggetDepositFeature;
+import io.github.ChanesCMD.trailcraft.worldgen.OilLakeFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.PondFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.TallSeaweedFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.TrailTreeConfig;
 import io.github.ChanesCMD.trailcraft.worldgen.TrailTreeFeature;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.LakeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -36,6 +38,8 @@ public final class ModFeatures {
             FEATURES.register("high_dense_grass", HighDenseGrassFeature::new);
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> JUNGLE_GRASS_DISTRIBUTION =
             FEATURES.register("jungle_grass_distribution", JungleGrassDistributionFeature::new);
+    public static final DeferredHolder<Feature<?>, Feature<LakeFeature.Configuration>> OIL_LAKE =
+            FEATURES.register("oil_lake", () -> new OilLakeFeature(LakeFeature.Configuration.CODEC));
     /** Водосбор: кучка на глиняном пятне. */
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> COLUMBINE =
             FEATURES.register("columbine", ColumbineFeature::new);
