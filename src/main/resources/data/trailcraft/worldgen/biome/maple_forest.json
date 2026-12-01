@@ -18,7 +18,9 @@
   },
   "features": [
     [],
-    [],
+    [
+      "trailcraft:lake_lava_underground"
+    ],
     [],
     [],
     [],
