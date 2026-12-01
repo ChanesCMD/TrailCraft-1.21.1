@@ -16,12 +16,12 @@ package io.github.ChanesCMD.trailcraft.land;
  * use           true    true   false   false
  * doors         true    true   false   false
  * containers    false   false  false   false
- * pvp           false   false  false   false
+ * pvp           true    false  false   false
  * explosions    false   false  false   false
  * fire          false   false  false   false
  * fire-spread   false   false  false   false
  * mob-griefing  false   false  false   false
- * entry         true    true   true    false
+ * entry         true    true   true    true
  * item-pickup   true    true   false   false
  * item-drop     true    true   false   false
  * </pre>
@@ -75,7 +75,7 @@ public final class LandFlags {
 
     public static boolean stateDefault(LandFlag flag) {
         return switch (flag) {
-            case USE, DOORS, ENTRY, ITEM_PICKUP, ITEM_DROP -> true;
+            case USE, DOORS, PVP, ENTRY, ITEM_PICKUP, ITEM_DROP -> true;
             default -> false;
         };
     }
@@ -92,7 +92,7 @@ public final class LandFlags {
     }
 
     public static boolean roomDefault(LandFlag flag) {
-        return false;
+        return flag == LandFlag.ENTRY;
     }
 
     private LandFlags() {}
