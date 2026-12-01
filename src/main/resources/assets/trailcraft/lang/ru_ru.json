@@ -1503,5 +1503,9 @@
   "gui.trailcraft.land.line": "%s: %s",
   "gui.trailcraft.land.empty": "Здесь нет твоих земель",
   "gui.trailcraft.land.hint": "Управление — командами /land. Флаги: /land flag <флаг> <true|false>",
-  "commands.trailcraft.land.territory.claim_block": "Нельзя основать здесь: чужой приват или приват на границе сетки"
+  "commands.trailcraft.land.territory.claim_block": "Нельзя основать здесь: чужой приват или приват на границе сетки",
+  "gui.trailcraft.land.create": "Создать",
+  "gui.trailcraft.land.create.city": "Создать город",
+  "gui.trailcraft.land.create.state": "Создать государство",
+  "gui.trailcraft.land.name": "Название"
 }
