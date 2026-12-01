@@ -6,6 +6,7 @@ import io.github.ChanesCMD.trailcraft.worldgen.CocoaPodFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.ColumbineFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.FallenBranchFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.HighDenseGrassFeature;
+import io.github.ChanesCMD.trailcraft.worldgen.JungleGrassDistributionFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.JungleGrassFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.LoosePebbleFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.NuggetDepositFeature;
@@ -33,6 +34,8 @@ public final class ModFeatures {
             FEATURES.register("dense_grass", JungleGrassFeature::new);
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> HIGH_DENSE_GRASS =
             FEATURES.register("high_dense_grass", HighDenseGrassFeature::new);
+    public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> JUNGLE_GRASS_DISTRIBUTION =
+            FEATURES.register("jungle_grass_distribution", JungleGrassDistributionFeature::new);
     /** Водосбор: кучка на глиняном пятне. */
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> COLUMBINE =
             FEATURES.register("columbine", ColumbineFeature::new);

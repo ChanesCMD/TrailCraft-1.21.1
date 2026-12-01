@@ -4,8 +4,7 @@
     "trailcraft:ebony_forest"
   ],
   "features": [
-    "trailcraft:wild_jute_patch",
-    "trailcraft:dense_grass_patch"
+    "trailcraft:wild_jute_patch"
   ],
   "step": "vegetal_decoration"
 }
