@@ -761,7 +761,7 @@
   "item.trailcraft.stone_hammer": "Каменный молоток",
   "block.trailcraft.wild_carrot": "Дикая морковь",
   "block.trailcraft.wild_potato": "Дикий картофель",
-  "block.trailcraft.dense_grass": "Джунглевая трава",
+  "block.trailcraft.dense_grass": "Густая трава",
   "block.trailcraft.wild_jute": "Дикий джут",
   "block.trailcraft.jute_crop": "Посевы джута",
   "item.trailcraft.jute": "Джут",
@@ -1457,7 +1457,7 @@
   "item.trailcraft.small_leather": "Мелкая кожа",
   "gui.trailcraft.jug.mixed": "В кувшине металл и неметаллы — при нагреве выше 150 °C неметаллы сгорят",
   "gui.trailcraft.waypoint.portal": "Портал",
-  "block.trailcraft.high_dense_grass": "Густая высокая трава",
+  "block.trailcraft.high_dense_grass": "Высокая густая трава",
   "itemGroup.trailcraft_molds": "TrailCraft: Формы и заготовки",
   "itemGroup.trailcraft_equipment": "TrailCraft: Обмундирование"
 }

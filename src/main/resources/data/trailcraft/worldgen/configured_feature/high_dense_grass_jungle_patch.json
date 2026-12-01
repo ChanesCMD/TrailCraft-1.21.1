@@ -6,18 +6,8 @@
     "y_spread": 0,
     "feature": {
       "feature": {
-        "type": "minecraft:simple_block",
-        "config": {
-          "to_place": {
-            "type": "minecraft:simple_state_provider",
-            "state": {
-              "Name": "trailcraft:high_dense_grass",
-              "Properties": {
-                "part": "0"
-              }
-            }
-          }
-        }
+        "type": "trailcraft:high_dense_grass",
+        "config": {}
       },
       "placement": [
         {

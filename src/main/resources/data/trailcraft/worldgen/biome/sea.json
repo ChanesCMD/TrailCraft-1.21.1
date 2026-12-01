@@ -17,17 +17,17 @@
   },
   "features": [
     [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
     [
-      "trailcraft:lake_lava_underground"
+      "trailcraft:loose_pebbles"
     ],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    [],
-    ["trailcraft:loose_pebbles"],
     []
   ],
   "spawners": {

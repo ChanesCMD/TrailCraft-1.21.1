@@ -761,7 +761,7 @@
   "item.trailcraft.stone_hammer": "Stone Hammer",
   "block.trailcraft.wild_carrot": "Wild Carrot",
   "block.trailcraft.wild_potato": "Wild Potato",
-  "block.trailcraft.dense_grass": "Jungle Grass",
+  "block.trailcraft.dense_grass": "Dense Grass",
   "block.trailcraft.wild_jute": "Wild Jute",
   "block.trailcraft.jute_crop": "Jute Crop",
   "item.trailcraft.jute": "Jute",
@@ -1457,7 +1457,7 @@
   "item.trailcraft.small_leather": "Small Leather",
   "gui.trailcraft.jug.mixed": "Metal and non-metal in the jug — above 150 °C the non-metals will burn",
   "gui.trailcraft.waypoint.portal": "Portal",
-  "block.trailcraft.high_dense_grass": "Dense Tall Grass",
+  "block.trailcraft.high_dense_grass": "Tall Dense Grass",
   "itemGroup.trailcraft_molds": "TrailCraft: Molds and Blanks",
   "itemGroup.trailcraft_equipment": "TrailCraft: Equipment"
 }

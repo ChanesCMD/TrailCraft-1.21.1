@@ -1,20 +1,4 @@
 {
-  "type": "minecraft:lake",
-  "config": {
-    "fluid": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "minecraft:water",
-        "Properties": {
-          "level": "0"
-        }
-      }
-    },
-    "barrier": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "minecraft:air"
-      }
-    }
-  }
+  "type": "trailcraft:pond",
+  "config": {}
 }
