@@ -71,12 +71,14 @@ public final class ClientLandOverlay {
         g.disableScissor();
 
         if (labels) {
+            g.enableScissor(x, y, x + w, y + h);
             for (Label label : stateCityLabels) {
                 drawLabel(g, label, x, y, w, h, zoom, 0xFFAA00);
             }
             for (Label label : claimLabels) {
                 drawLabel(g, label, x, y, w, h, zoom, 0xFFFFAA00);
             }
+            g.disableScissor();
         }
     }
 
@@ -181,7 +183,7 @@ public final class ClientLandOverlay {
     }
 
     private static void drawLabel(GuiGraphics g, Label label, int x, int y, int w, int h, float zoom, int color) {
-        if (label.x < x - 40 || label.x > x + w + 40 || label.y < y - 20 || label.y > y + h + 20) {
+        if (label.x < x || label.x > x + w || label.y < y || label.y > y + h) {
             return;
         }
         float maxScale = label.kind == 0 ? 4.0f : 2.0f;
