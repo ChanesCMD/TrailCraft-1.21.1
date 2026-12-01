@@ -18,6 +18,7 @@ import io.github.ChanesCMD.trailcraft.item.BackpackItem;
 import io.github.ChanesCMD.trailcraft.item.PocketItem;
 import io.github.ChanesCMD.trailcraft.item.WarmClothingItem;
 import io.github.ChanesCMD.trailcraft.item.CoinItem;
+import io.github.ChanesCMD.trailcraft.item.ClaimWandItem;
 import io.github.ChanesCMD.trailcraft.item.FlaskItem;
 import io.github.ChanesCMD.trailcraft.item.WalletItem;
 import io.github.ChanesCMD.trailcraft.item.BranchStickItem;
@@ -205,6 +206,9 @@ public class ModItems {
     public static final DeferredItem<BranchStickItem> STICK_BRANCH = ITEMS.registerItem("stick_branch",
             props -> new BranchStickItem(ModBlocks.FALLEN_BRANCH.get(), props));
     public static final DeferredItem<Item> STICK_PROCESSED = ITEMS.registerSimpleItem("stick_processed");
+    /** Жезл выделения приватов и комнат (золотая палка-инструмент). */
+    public static final DeferredItem<ClaimWandItem> CLAIM_WAND = ITEMS.registerItem("claim_wand",
+            props -> new ClaimWandItem(props.stacksTo(1)));
     /** Обработанная палка, пропитанная креозотом (наливатель Create, scripts/gen_fluids.py) — для лука. */
     public static final DeferredItem<Item> STICK_IMPREGNATED = ITEMS.registerSimpleItem("stick_impregnated");
     /** Древесный уголь из жёрнова — для креозота. */

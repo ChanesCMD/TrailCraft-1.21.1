@@ -268,6 +268,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.TURF_CUTTER);
                         output.accept(ModItems.FIRESTARTER);
                         output.accept(ModItems.FLINT_SHEARS);
+                        output.accept(ModItems.CLAIM_WAND);
                         for (var item : ModTools.ITEMS) {
                             output.accept(item);
                         }
