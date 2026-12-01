@@ -14,7 +14,7 @@ import java.util.List;
 public record LandMapPayload(List<Area> areas) implements CustomPacketPayload {
     /** group — UUID объекта, чтобы одинаковые имена в разных местах не сливались. */
     public record Area(int kind, int minX, int minZ, int maxX, int maxZ, String label, int color,
-                       String group) {}
+                       String group, boolean enclave) {}
 
     public static final Type<LandMapPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "land_map"));
@@ -32,7 +32,8 @@ public record LandMapPayload(List<Area> areas) implements CustomPacketPayload {
                 String label = read(buf);
                 int color = buf.readInt();
                 String group = read(buf);
-                areas.add(new Area(kind, minX, minZ, maxX, maxZ, label, color, group));
+                boolean enclave = buf.readBoolean();
+                areas.add(new Area(kind, minX, minZ, maxX, maxZ, label, color, group, enclave));
             }
             return new LandMapPayload(areas);
         }
@@ -49,6 +50,7 @@ public record LandMapPayload(List<Area> areas) implements CustomPacketPayload {
                 write(buf, area.label);
                 buf.writeInt(area.color);
                 write(buf, area.group);
+                buf.writeBoolean(area.enclave);
             }
         }
 

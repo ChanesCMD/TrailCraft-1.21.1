@@ -168,7 +168,8 @@ public final class ClientLandOverlay {
         }
         Label label = labelForArea(component.get(0), centerX, centerZ, sx, sy, w, h, zoom);
         return new Label(label.text, (int) Math.round(sx + w / 2.0 + (lx - centerX) * zoom),
-                (int) Math.round(sy + h / 2.0 + (lz - centerZ) * zoom));
+                (int) Math.round(sy + h / 2.0 + (lz - centerZ) * zoom),
+                component.get(0).enclave(), component.get(0).kind());
     }
 
     private static Label labelForArea(LandMapPayload.Area area, double centerX, double centerZ,
@@ -176,19 +177,27 @@ public final class ClientLandOverlay {
         double lx = (area.minX() + area.maxX() + 1) / 2.0;
         double lz = (area.minZ() + area.maxZ() + 1) / 2.0;
         return new Label(area.label(), (int) Math.round(sx + w / 2.0 + (lx - centerX) * zoom),
-                (int) Math.round(sy + h / 2.0 + (lz - centerZ) * zoom));
+                (int) Math.round(sy + h / 2.0 + (lz - centerZ) * zoom), area.enclave(), area.kind());
     }
 
     private static void drawLabel(GuiGraphics g, Label label, int x, int y, int w, int h, float zoom, int color) {
         if (label.x < x - 40 || label.x > x + w + 40 || label.y < y - 20 || label.y > y + h + 20) {
             return;
         }
-        float scale = Mth.clamp(zoom, 0.5f, 2.0f);
+        float maxScale = label.kind == 0 ? 4.0f : 2.0f;
+        float scale = Mth.clamp(zoom, 0.5f, maxScale);
         Font font = Minecraft.getInstance().font;
         g.pose().pushPose();
         g.pose().translate(label.x, label.y, 0);
         g.pose().scale(scale, scale, 1);
         g.drawString(font, label.text, -font.width(label.text) / 2, -4, color, true);
+        if (label.enclave) {
+            g.pose().pushPose();
+            g.pose().translate(0, 9, 0);
+            g.pose().scale(0.55f, 0.55f, 1);
+            g.drawString(font, "Анклав", -font.width("Анклав") / 2, 0, 0xFFB0B0B0, false);
+            g.pose().popPose();
+        }
         g.pose().popPose();
     }
 
@@ -207,7 +216,7 @@ public final class ClientLandOverlay {
         return ((long) x << 32) ^ (z & 0xFFFFFFFFL);
     }
 
-    private record Label(String text, int x, int y) {}
+    private record Label(String text, int x, int y, boolean enclave, int kind) {}
 
     private ClientLandOverlay() {}
 }
