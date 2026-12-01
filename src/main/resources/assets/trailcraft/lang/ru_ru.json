@@ -1502,5 +1502,6 @@
   "gui.trailcraft.land.close": "Закрыть",
   "gui.trailcraft.land.line": "%s: %s",
   "gui.trailcraft.land.empty": "Здесь нет твоих земель",
-  "gui.trailcraft.land.hint": "Управление — командами /land. Флаги: /land flag <флаг> <true|false>"
+  "gui.trailcraft.land.hint": "Управление — командами /land. Флаги: /land flag <флаг> <true|false>",
+  "commands.trailcraft.land.territory.claim_block": "Нельзя основать здесь: чужой приват или приват на границе сетки"
 }

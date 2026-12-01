@@ -156,6 +156,23 @@ public final class LandPermissions {
         return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), flag);
     }
 
+    public static boolean canFoundTerritory(LandData data, Player player,
+                                            int minX, int maxX, int minZ, int maxZ) {
+        for (Claim claim : data.claims) {
+            if (claim.maxX < minX || claim.minX > maxX || claim.maxZ < minZ || claim.minZ > maxZ) {
+                continue;
+            }
+            if (!claim.owner.equals(player.getUUID())) {
+                return false;
+            }
+            // Свой приват можно включить, только если он целиком внутри ячейки и не касается её границы.
+            if (claim.minX <= minX || claim.maxX >= maxX || claim.minZ <= minZ || claim.maxZ >= maxZ) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static boolean canClaim(ServerPlayer player, LandData data, int minX, int maxX, int minZ, int maxZ) {
         java.util.Set<UUID> cityIds = new java.util.HashSet<>();
         int c0 = minX >> 4, c1 = maxX >> 4, d0 = minZ >> 4, d1 = maxZ >> 4;

@@ -3,46 +3,46 @@ package io.github.ChanesCMD.trailcraft.client.map;
 import com.mojang.math.Axis;
 import io.github.ChanesCMD.trailcraft.land.LandMapPayload;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 
-/** Рисует границы и подписи государств/городов/приватов поверх карты. */
+/** Границы и подписи государств/городов/приватов поверх карты. */
 public final class ClientLandOverlay {
     public static void draw(GuiGraphics g, int x, int y, int w, int h, double centerX, double centerZ,
                             float zoom, float rotation, float alpha, boolean labels) {
         if (ClientLandMap.areas().isEmpty()) {
             return;
         }
+        int cx = (int) Math.floor(centerX);
+        int cz = (int) Math.floor(centerZ);
+        int thickness = Math.max(1, Math.round(1f / zoom));
+        g.enableScissor(x, y, x + w, y + h);
         g.pose().pushPose();
         g.pose().translate(x + w / 2f, y + h / 2f, 0);
         if (rotation != 0) {
             g.pose().mulPose(Axis.ZP.rotationDegrees(rotation));
         }
-        g.enableScissor(x, y, x + w, y + h);
+        g.pose().scale(zoom, zoom, 1);
+        g.pose().translate(-(centerX - cx), -(centerZ - cz), 0);
+
         for (LandMapPayload.Area area : ClientLandMap.areas()) {
             if (area.kind() == 2) {
                 continue;
             }
-            int x1 = sx(area.minX(), centerX, zoom);
-            int x2 = sx(area.maxX() + 1, centerX, zoom);
-            int y1 = sy(area.minZ(), centerZ, zoom);
-            int y2 = sy(area.maxZ() + 1, centerZ, zoom);
-            int color = area.color();
-            rect(g, x1, y1, x2, y2, withAlpha(color, alpha), 1);
+            rect(g, area.minX() - cx, area.minZ() - cz, area.maxX() + 1 - cx, area.maxZ() + 1 - cz,
+                    withAlpha(area.color(), alpha), thickness);
         }
         for (LandMapPayload.Area area : ClientLandMap.areas()) {
             if (area.kind() != 2) {
                 continue;
             }
-            int x1 = sx(area.minX(), centerX, zoom);
-            int x2 = sx(area.maxX() + 1, centerX, zoom);
-            int y1 = sy(area.minZ(), centerZ, zoom);
-            int y2 = sy(area.maxZ() + 1, centerZ, zoom);
-            g.fill(x1, y1, x2, y2, withAlpha(0x55FFAA00, alpha));
-            rect(g, x1, y1, x2, y2, withAlpha(0xFFFFAA00, alpha), 1);
+            g.fill(area.minX() - cx, area.minZ() - cz, area.maxX() + 1 - cx, area.maxZ() + 1 - cz,
+                    withAlpha(0x55FFAA00, alpha));
+            rect(g, area.minX() - cx, area.minZ() - cz, area.maxX() + 1 - cx, area.maxZ() + 1 - cz,
+                    withAlpha(0xFFFFAA00, alpha), thickness);
         }
-        g.disableScissor();
         g.pose().popPose();
+        g.disableScissor();
 
         if (!labels) {
             return;
@@ -65,19 +65,11 @@ public final class ClientLandOverlay {
         }
     }
 
-    private static int sx(double worldX, double centerX, float zoom) {
-        return (int) Math.round((worldX - centerX) * zoom);
-    }
-
-    private static int sy(double worldZ, double centerZ, float zoom) {
-        return (int) Math.round((worldZ - centerZ) * zoom);
-    }
-
-    private static void rect(GuiGraphics g, int x1, int y1, int x2, int y2, int color, int thickness) {
-        g.fill(x1, y1, x2, y1 + thickness, color);
-        g.fill(x1, y2 - thickness, x2, y2, color);
-        g.fill(x1, y1, x1 + thickness, y2, color);
-        g.fill(x2 - thickness, y1, x2, y2, color);
+    private static void rect(GuiGraphics g, int x1, int z1, int x2, int z2, int color, int thickness) {
+        g.fill(x1, z1, x2, z1 + thickness, color);
+        g.fill(x1, z2 - thickness, x2, z2, color);
+        g.fill(x1, z1, x1 + thickness, z2, color);
+        g.fill(x2 - thickness, z1, x2, z2, color);
     }
 
     private static int withAlpha(int color, float alpha) {

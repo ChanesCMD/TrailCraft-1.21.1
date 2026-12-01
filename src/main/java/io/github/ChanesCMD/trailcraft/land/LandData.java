@@ -27,6 +27,19 @@ public final class LandData extends SavedData {
                 new SavedData.Factory<>(LandData::new, LandData::load), ID);
     }
 
+    public static String toJson(LandData data) {
+        return GSON.toJson(data);
+    }
+
+    public static LandData fromJson(String json) {
+        try {
+            LandData data = GSON.fromJson(json, LandData.class);
+            return data == null ? new LandData() : data;
+        } catch (Exception e) {
+            return new LandData();
+        }
+    }
+
     private static LandData load(CompoundTag tag, HolderLookup.Provider registries) {
         String json = tag.getString("json");
         if (json.isEmpty()) {
@@ -140,6 +153,15 @@ public final class LandData extends SavedData {
         for (Claim claim : claims) {
             if (claim.id.equals(id)) {
                 return claim;
+            }
+        }
+        return null;
+    }
+
+    public Room roomById(UUID id) {
+        for (Room room : rooms) {
+            if (room.id.equals(id)) {
+                return room;
             }
         }
         return null;

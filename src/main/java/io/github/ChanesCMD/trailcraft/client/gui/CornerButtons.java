@@ -12,10 +12,11 @@ import java.util.List;
 
 /**
  * Кнопки в левом верхнем углу экрана инвентаря (ТЗ, раздел 6): 14×14 на (4,4) с шагом 16, иконки 10×10.
- * Карта — если в рюкзаке атлас. Приваты и гайдбук пока заглушки «Скоро».
+ * Карта — если в рюкзаке атлас. Приваты открывают окно земель; гайдбук пока заглушка «Скоро».
  */
 public final class CornerButtons {
     public static final int X = 4, Y = 4, SIZE = 14, STEP = 16;
+    private static final int CLAIMS = 2;
 
     /** Иконки 10×10: '#' — тёмный пиксель. */
     private static final String[] MAP = {
@@ -38,9 +39,20 @@ public final class CornerButtons {
         List<Entry> list = new ArrayList<>();
         list.add(new Entry("map", MAP, CornerButtons::openMap));
         list.add(new Entry("voice", MIC, voice));
-        list.add(new Entry("claims", FLAG, CornerButtons::soon));
+        list.add(new Entry("claims", FLAG, CornerButtons::openLand));
         list.add(new Entry("guide", GUIDE, CornerButtons::soon));
         return list;
+    }
+
+    public static boolean isClaims(int index) {
+        return index == CLAIMS;
+    }
+
+    private static void openLand() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            mc.player.connection.sendCommand("land gui claim");
+        }
     }
 
     private static void openMap() {

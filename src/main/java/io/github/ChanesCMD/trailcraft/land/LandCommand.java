@@ -25,7 +25,10 @@ public final class LandCommand {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("land")
-                .then(Commands.literal("gui").executes(LandCommand::openGui))
+                .then(Commands.literal("gui")
+                        .executes(ctx -> openGui(ctx, ""))
+                        .then(Commands.argument("tab", StringArgumentType.word())
+                                .executes(ctx -> openGui(ctx, StringArgumentType.getString(ctx, "tab")))))
                 .then(Commands.literal("state")
                         .then(Commands.literal("create").then(Commands.argument("name", StringArgumentType.word())
                                 .executes(ctx -> stateCreate(ctx, StringArgumentType.getString(ctx, "name")))))
@@ -68,7 +71,17 @@ public final class LandCommand {
                                 .then(Commands.argument("value", StringArgumentType.word())
                                         .executes(ctx -> flagSet(ctx,
                                                 StringArgumentType.getString(ctx, "flag"),
-                                                Boolean.parseBoolean(StringArgumentType.getString(ctx, "value"))))))));
+                                                Boolean.parseBoolean(StringArgumentType.getString(ctx, "value")))))))
+                .then(Commands.literal("setflag")
+                        .then(Commands.argument("type", StringArgumentType.word())
+                                .then(Commands.argument("id", StringArgumentType.word())
+                                        .then(Commands.argument("flag", StringArgumentType.word())
+                                                .then(Commands.argument("value", StringArgumentType.word())
+                                                        .executes(ctx -> setFlagTarget(ctx,
+                                                                StringArgumentType.getString(ctx, "type"),
+                                                                StringArgumentType.getString(ctx, "id"),
+                                                                StringArgumentType.getString(ctx, "flag"),
+                                                                Boolean.parseBoolean(StringArgumentType.getString(ctx, "value"))))))))));
     }
 
     private static ServerPlayer player(CommandSourceStack source) {
@@ -85,10 +98,10 @@ public final class LandCommand {
         }
     }
 
-    private static int openGui(CommandContext<CommandSourceStack> ctx) {
+    private static int openGui(CommandContext<CommandSourceStack> ctx, String tab) {
         ServerPlayer player = player(ctx.getSource());
         if (player == null) return 0;
-        player.connection.send(new OpenLandPayload());
+        OpenLandPayload.send(player, tab, "");
         return 1;
     }
 
@@ -104,7 +117,14 @@ public final class LandCommand {
             return 0;
         }
         State state = new State(UUID.randomUUID(), name, player.getUUID(), System.currentTimeMillis());
-        state.cells.add(LandCell.of(player.getBlockX(), player.getBlockZ()));
+        LandCell cell = LandCell.of(player.getBlockX(), player.getBlockZ());
+        int minX = cell.x * LandCell.SIZE, minZ = cell.z * LandCell.SIZE;
+        if (!LandPermissions.canFoundTerritory(data, player, minX, minX + LandCell.SIZE - 1,
+                minZ, minZ + LandCell.SIZE - 1)) {
+            ctx.getSource().sendFailure(Component.translatable("commands.trailcraft.land.territory.claim_block"));
+            return 0;
+        }
+        state.cells.add(cell);
         data.states.add(state);
         data.setDirty();
         ctx.getSource().sendSuccess(() -> Component.translatable("commands.trailcraft.land.state.created", name), false);
@@ -215,6 +235,11 @@ public final class LandCommand {
         if (cellState == null || !cellState.id.equals(state.id)) return 0;
         City city = new City(UUID.randomUUID(), state.id, name, player.getUUID(), System.currentTimeMillis());
         city.chunks.add(chunk);
+        if (!LandPermissions.canFoundTerritory(data, player, chunk.x * 16, chunk.x * 16 + 15,
+                chunk.z * 16, chunk.z * 16 + 15)) {
+            ctx.getSource().sendFailure(Component.translatable("commands.trailcraft.land.territory.claim_block"));
+            return 0;
+        }
         data.cities.add(city);
         data.setDirty();
         ctx.getSource().sendSuccess(() -> Component.translatable("commands.trailcraft.land.city.created", name), false);
@@ -369,8 +394,53 @@ public final class LandCommand {
         return false;
     }
 
-    private static int flagList(CommandContext<CommandSourceStack> ctx) {
+    private static int setFlagTarget(CommandContext<CommandSourceStack> ctx, String type, String rawId,
+                                     String rawFlag, boolean value) {
         ServerPlayer player = player(ctx.getSource());
+        if (player == null) return 0;
+        LandFlag flag = LandFlag.byId(rawFlag);
+        if (flag == null) return 0;
+        UUID id;
+        try {
+            id = UUID.fromString(rawId);
+        } catch (IllegalArgumentException e) {
+            return 0;
+        }
+        LandData data = LandData.get(player.serverLevel());
+        boolean ok = false;
+        if ("claim".equals(type)) {
+            Claim claim = data.claimById(id);
+            if (claim != null && claim.owner.equals(player.getUUID())) {
+                claim.flags.put(flag.id(), value);
+                ok = true;
+            }
+        } else if ("room".equals(type)) {
+            Room room = data.roomById(id);
+            Claim claim = room == null ? null : data.claimById(room.claimId);
+            if (room != null && claim != null && claim.owner.equals(player.getUUID())) {
+                room.flags.put(flag.id(), value);
+                ok = true;
+            }
+        } else if ("city".equals(type)) {
+            City city = data.cityOf(id);
+            if (city != null && city.mayor.equals(player.getUUID())) {
+                city.flags.put(flag.id(), value);
+                ok = true;
+            }
+        } else if ("state".equals(type)) {
+            State state = data.stateById(id);
+            if (state != null && state.sovereign.equals(player.getUUID())) {
+                state.flags.put(flag.id(), value);
+                ok = true;
+            }
+        }
+        if (ok) {
+            data.setDirty();
+        }
+        return ok ? 1 : 0;
+    }
+
+    private static int flagList(CommandContext<CommandSourceStack> ctx) {        ServerPlayer player = player(ctx.getSource());
         if (player == null) return 0;
         LandData data = LandData.get(player.serverLevel());
         StringBuilder line = new StringBuilder();

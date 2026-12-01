@@ -78,6 +78,7 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
     private static final int Z_OVERLAY = 400;
 
     private final Inventory playerInventory;
+    private float landAnim;
     private Button calendarButton;
     /** Вкладки креатива над панелью (только в креативе). */
     private CreativeTabs creativeTabs;
@@ -319,7 +320,6 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
         menu.warmthVisible = menu.popup == Popup.NONE && (isOver(mouseX, mouseY, ARMOR_X, EQUIP_Y, 18, 72)
                 || menu.warmthVisible && isOver(mouseX, mouseY, WARMTH_BG_X, WARMTH_BG_Y, WARMTH_BG_W, WARMTH_BG_H));
         super.render(g, mouseX, mouseY, partialTick);
-        renderLandButton(g, mouseX, mouseY);
         if (menu.popup == Popup.NONE) {
             TrashSlot.renderTooltip(g, font, leftPos, topPos, mouseX, mouseY, menu);
         }
@@ -331,6 +331,7 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
             voiceWindow.render(g, mouseX, mouseY);
         }
         CornerButtons.render(g, font, cornerButtons, mouseX, mouseY, voiceOpen ? voiceButton() : -1);
+        renderLandSubmenu(g, mouseX, mouseY);
         g.pose().popPose();
         if (!voiceOpen) {
             // Подсказка рисуется на z≈400; поднимаем её над предметами в окнах (у них количество на z≈430)
@@ -354,16 +355,32 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
         return -1;
     }
 
-    private int landButtonY() {
-        return Math.max(3, topPos - 22);
+    private int landSubmenuY() {
+        return 20 + Math.round((1f - landAnim) * 8);
     }
 
-    private void renderLandButton(GuiGraphics g, int mouseX, int mouseY) {
-        int x = leftPos + 3, y = landButtonY();
-        boolean hover = isOver(mouseX, mouseY, x, y, 18, 18);
-        UiDraw.frame(g, x, y, 18, 18, 0xFF000000, hover ? 0xFFFFFFFF : 0xFF9E9E9E,
-                hover ? 0xFFB0B0D8 : 0xFFA8A8A8);
-        g.drawString(font, "⚑", x + 5, y + 5, 0xFFFFFFFF, false);
+    private void renderLandSubmenu(GuiGraphics g, int mouseX, int mouseY) {
+        boolean claimsHover = CornerButtons.isClaims(CornerButtons.hovered(cornerButtons, mouseX, mouseY));
+        int baseY = landSubmenuY();
+        boolean subHover = mouseX >= 36 && mouseX <= 108
+                && ((mouseY >= baseY && mouseY <= baseY + 13)
+                || (mouseY >= baseY + 16 && mouseY <= baseY + 29));
+        landAnim += ((claimsHover || subHover ? 1f : 0f) - landAnim) * 0.25f;
+        if (landAnim < 0.02f) {
+            return;
+        }
+        baseY = landSubmenuY();
+        g.fill(35, baseY - 1, 109, baseY + 30, 0xCC101010);
+        UiDraw.frame(g, 36, baseY, 72, 13, 0xFF000000, 0xFF777777, 0xFF444444);
+        g.drawString(font, "Государства", 39, baseY + 3, 0xFFFFFFFF, false);
+        UiDraw.frame(g, 36, baseY + 16, 72, 13, 0xFF000000, 0xFF777777, 0xFF444444);
+        g.drawString(font, "Города", 39, baseY + 19, 0xFFFFFFFF, false);
+    }
+
+    private static void command(String value) {
+        if (net.minecraft.client.Minecraft.getInstance().player != null) {
+            net.minecraft.client.Minecraft.getInstance().player.connection.sendCommand(value);
+        }
     }
 
     @Override
@@ -712,9 +729,16 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && isOver(mouseX, mouseY, leftPos + 3, landButtonY(), 18, 18)) {
-            net.minecraft.client.Minecraft.getInstance().setScreen(new LandScreen());
-            return true;
+        int landY = landSubmenuY();
+        if (button == 0 && landAnim > 0.05 && mouseX >= 36 && mouseX <= 108) {
+            if (mouseY >= landY && mouseY <= landY + 13) {
+                command("land gui state");
+                return true;
+            }
+            if (mouseY >= landY + 16 && mouseY <= landY + 29) {
+                command("land gui city");
+                return true;
+            }
         }
         int corner = CornerButtons.hovered(cornerButtons, mouseX, mouseY);
         if (corner >= 0) {

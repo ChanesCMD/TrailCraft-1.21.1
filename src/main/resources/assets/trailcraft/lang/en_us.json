@@ -1502,5 +1502,6 @@
   "gui.trailcraft.land.close": "Close",
   "gui.trailcraft.land.line": "%s: %s",
   "gui.trailcraft.land.empty": "No lands here",
-  "gui.trailcraft.land.hint": "Manage with /land. Flags: /land flag <flag> <true|false>"
+  "gui.trailcraft.land.hint": "Manage with /land. Flags: /land flag <flag> <true|false>",
+  "commands.trailcraft.land.territory.claim_block": "Cannot found here: another player's claim or a claim on the grid border"
 }

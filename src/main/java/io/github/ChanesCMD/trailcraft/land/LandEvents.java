@@ -121,7 +121,8 @@ public final class LandEvents {
                 || player.getOffhandItem().is(ModItems.CLAIM_WAND.get());
         if (wand) {
             if (player.isShiftKeyDown()) {
-                player.connection.send(new OpenLandPayload());
+                Claim claim = LandData.get(player.serverLevel()).claimAt(player.getBlockX(), player.getBlockZ());
+                OpenLandPayload.send(player, "claim", claim == null ? "" : claim.id.toString());
             } else {
                 ClaimWandItem.setCorner(player, event.getPos(), false);
             }

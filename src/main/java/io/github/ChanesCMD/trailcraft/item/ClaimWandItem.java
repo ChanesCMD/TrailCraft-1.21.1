@@ -46,7 +46,8 @@ public class ClaimWandItem extends Item {
             return InteractionResult.PASS;
         }
         if (player.isShiftKeyDown()) {
-            serverPlayer.connection.send(new OpenLandPayload());
+            Claim claim = LandData.get(serverPlayer.serverLevel()).claimAt(serverPlayer.getBlockX(), serverPlayer.getBlockZ());
+            OpenLandPayload.send(serverPlayer, "claim", claim == null ? "" : claim.id.toString());
             return InteractionResult.CONSUME;
         }
         setCorner(serverPlayer, context.getClickedPos(), false);

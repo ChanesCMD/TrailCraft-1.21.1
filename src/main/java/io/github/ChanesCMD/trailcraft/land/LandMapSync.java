@@ -26,9 +26,20 @@ public final class LandMapSync {
                 (payload, context) -> context.enqueueWork(() ->
                         io.github.ChanesCMD.trailcraft.client.map.ClientWandState.set(payload)));
         event.registrar("1").playToClient(OpenLandPayload.TYPE, OpenLandPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() ->
+                (payload, context) -> context.enqueueWork(() -> {
+                    io.github.ChanesCMD.trailcraft.client.gui.ClientLandData.set(payload.json());
+                    io.github.ChanesCMD.trailcraft.land.Claim claim = payload.claimId().isEmpty()
+                            ? null
+                            : io.github.ChanesCMD.trailcraft.client.gui.ClientLandData.data.claimById(
+                                    java.util.UUID.fromString(payload.claimId()));
+                    if (claim != null) {
                         net.minecraft.client.Minecraft.getInstance().setScreen(
-                                new io.github.ChanesCMD.trailcraft.client.gui.LandScreen())));
+                                new io.github.ChanesCMD.trailcraft.client.gui.ClaimSettingsScreen(claim));
+                    } else {
+                        net.minecraft.client.Minecraft.getInstance().setScreen(
+                                new io.github.ChanesCMD.trailcraft.client.gui.LandScreen(payload.tab(), payload.claimId()));
+                    }
+                }));
     }
 
     @SubscribeEvent
