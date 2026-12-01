@@ -41,15 +41,22 @@ public class MoldItem extends Item {
         }
         if (!level.isClientSide) {
             ItemStack result = mold.result(metal);
+            // 10% — форма уцелела и остаётся пустой; иначе форма ломается.
+            boolean keepMold = player.getRandom().nextFloat() < 0.1f;
             if (stack.getCount() > 1) {
-                // формы стакаются: пустеет ровно одна, остальные остаются залитыми
-                ItemStack empty = stack.copyWithCount(1);
-                empty.remove(ModComponents.CAST.get());
                 stack.shrink(1);
                 give(player, result);
-                give(player, empty);
+                if (keepMold) {
+                    ItemStack empty = stack.copyWithCount(1);
+                    empty.remove(ModComponents.CAST.get());
+                    give(player, empty);
+                }
             } else {
-                stack.remove(ModComponents.CAST.get());
+                if (keepMold) {
+                    stack.remove(ModComponents.CAST.get());
+                } else {
+                    stack.shrink(1);
+                }
                 give(player, result);
             }
             level.playSound(null, player.blockPosition(), SoundEvents.DECORATED_POT_BREAK, SoundSource.PLAYERS, 0.6f, 1.4f);

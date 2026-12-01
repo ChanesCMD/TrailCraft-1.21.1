@@ -1,5 +1,5 @@
 {
-  "feature": "trailcraft:jungle_grass_sparse_patch",
+  "feature": "trailcraft:dense_grass_sparse_patch",
   "placement": [
     {
       "type": "minecraft:rarity_filter",

@@ -96,7 +96,7 @@ public class ModItems {
     public static final DeferredItem<BlockItem> GRASS_MEDIUM = ITEMS.registerSimpleBlockItem("grass_medium", ModBlocks.GRASS_MEDIUM);
     public static final DeferredItem<BlockItem> GRASS_SMALL = ITEMS.registerSimpleBlockItem("grass_small", ModBlocks.GRASS_SMALL);
     public static final DeferredItem<BlockItem> GRASS_TALL = ITEMS.registerSimpleBlockItem("grass_tall", ModBlocks.GRASS_TALL);
-    public static final DeferredItem<BlockItem> GRASS_DENSE = ITEMS.registerSimpleBlockItem("grass_dense", ModBlocks.GRASS_DENSE);
+    public static final DeferredItem<BlockItem> HIGH_DENSE_GRASS = ITEMS.registerSimpleBlockItem("high_dense_grass", ModBlocks.HIGH_DENSE_GRASS);
 
     // === ДИКИЕ РАСТЕНИЯ (в выживании растут сами: с кустов падают ветки, с моркови и картофеля — морковь и картофель) ===
     public static final DeferredItem<BlockItem> CURRANT_BUSH = ITEMS.registerSimpleBlockItem("currant_bush", ModBlocks.CURRANT_BUSH);
@@ -107,8 +107,8 @@ public class ModItems {
     public static final DeferredItem<BlockItem> WILD_POTATO = ITEMS.registerSimpleBlockItem("wild_potato", ModBlocks.WILD_POTATO);
     public static final DeferredItem<DoubleHighBlockItem> WILD_JUTE = ITEMS.registerItem("wild_jute",
             props -> new DoubleHighBlockItem(ModBlocks.WILD_JUTE.get(), props));
-    public static final DeferredItem<DoubleHighBlockItem> JUNGLE_GRASS = ITEMS.registerItem("jungle_grass",
-            props -> new DoubleHighBlockItem(ModBlocks.JUNGLE_GRASS.get(), props));
+    public static final DeferredItem<DoubleHighBlockItem> DENSE_GRASS = ITEMS.registerItem("dense_grass",
+            props -> new DoubleHighBlockItem(ModBlocks.DENSE_GRASS.get(), props));
 
     // === НОВЫЕ ДИКИЕ РАСТЕНИЯ ===
     public static final DeferredItem<BlockItem> MILLET = ITEMS.registerSimpleBlockItem("millet", ModBlocks.MILLET);

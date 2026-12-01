@@ -78,7 +78,7 @@ public class ColumbineFeature extends Feature<NoneFeatureConfiguration> {
                     && !at.is(ModBlocks.GRASS_SMALL.get())
                     && !at.is(ModBlocks.GRASS_MEDIUM.get())
                     && !at.is(ModBlocks.GRASS_TALL.get())
-                    && !at.is(ModBlocks.GRASS_DENSE.get())) {
+                    && !at.is(ModBlocks.HIGH_DENSE_GRASS.get())) {
                 continue;
             }
             if (!level.isEmptyBlock(lower.above())) {

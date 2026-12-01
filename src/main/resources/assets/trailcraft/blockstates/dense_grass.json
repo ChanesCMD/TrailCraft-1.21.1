@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "trailcraft:block/dense_grass_bottom"
+    },
+    "half=upper": {
+      "model": "trailcraft:block/dense_grass_top"
+    }
+  }
+}

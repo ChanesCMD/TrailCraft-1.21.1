@@ -11,7 +11,10 @@
           "to_place": {
             "type": "minecraft:simple_state_provider",
             "state": {
-              "Name": "trailcraft:grass_dense"
+              "Name": "trailcraft:high_dense_grass",
+              "Properties": {
+                "part": "0"
+              }
             }
           }
         }

@@ -761,7 +761,7 @@
   "item.trailcraft.stone_hammer": "Stone Hammer",
   "block.trailcraft.wild_carrot": "Wild Carrot",
   "block.trailcraft.wild_potato": "Wild Potato",
-  "block.trailcraft.jungle_grass": "Jungle Grass",
+  "block.trailcraft.dense_grass": "Jungle Grass",
   "block.trailcraft.wild_jute": "Wild Jute",
   "block.trailcraft.jute_crop": "Jute Crop",
   "item.trailcraft.jute": "Jute",
@@ -1060,7 +1060,7 @@
   "tooltip.trailcraft.jug.heat": "Heat: %s °C",
   "tooltip.trailcraft.jug.cold": "Cooled — reheat in the bloomery to %s °C",
   "tooltip.trailcraft.mold.cast": "Cast: %s",
-  "tooltip.trailcraft.mold.take": "Right-click to take the casting out",
+  "tooltip.trailcraft.mold.take": "Right-click to take the casting out; the mold survives with a 10% chance",
   "tooltip.trailcraft.mold.empty": "Put into the mold slot of a jug with molten metal",
   "block.trailcraft.wooden_support": "Wooden Support",
   "block.trailcraft.wooden_support_beam": "Wooden Support Beam",
@@ -1457,5 +1457,7 @@
   "item.trailcraft.small_leather": "Small Leather",
   "gui.trailcraft.jug.mixed": "Metal and non-metal in the jug — above 150 °C the non-metals will burn",
   "gui.trailcraft.waypoint.portal": "Portal",
-  "block.trailcraft.grass_dense": "Dense Tall Grass"
+  "block.trailcraft.high_dense_grass": "Dense Tall Grass",
+  "itemGroup.trailcraft_molds": "TrailCraft: Molds and Blanks",
+  "itemGroup.trailcraft_equipment": "TrailCraft: Equipment"
 }

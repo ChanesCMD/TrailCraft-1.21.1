@@ -4,7 +4,8 @@
     "trailcraft:grass_small",
     "trailcraft:grass_medium",
     "trailcraft:grass_tall",
-    "trailcraft:grass_dense",
+    "trailcraft:dense_grass",
+    "trailcraft:high_dense_grass",
     "minecraft:short_grass",
     "minecraft:tall_grass"
   ]

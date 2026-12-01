@@ -92,7 +92,6 @@ public class ModCreativeTabs {
                         output.accept(ModBlocks.SANDSTONE_PEBBLE);
                         output.accept(ModBlocks.SHALE_PEBBLE);
                         output.accept(ModItems.FLINT);
-        output.accept(ModItems.FLINT_SHEARS);
                         output.accept(ModItems.CHOPPING_STUMP);
                         output.accept(ModItems.RAW_HIDE);
                         output.accept(ModItems.SCRAPED_HIDE);
@@ -129,29 +128,9 @@ public class ModCreativeTabs {
                         output.accept(ModItems.STRAW_BED);
                         output.accept(ModItems.WOODEN_SUPPORT);
                         output.accept(ModItems.IRON_SUPPORT);
-                        output.accept(ModItems.DUFFEL_BACKPACK);
-                        output.accept(ModItems.LEATHER_BACKPACK);
-                        output.accept(ModItems.TACTICAL_BACKPACK);
-                        output.accept(ModItems.FUR_HAT);
-                        output.accept(ModItems.SHEEPSKIN_COAT);
-                        output.accept(ModItems.QUILTED_TROUSERS);
-                        output.accept(ModItems.FELT_BOOTS);
-                        output.accept(ModItems.SMALL_POCKET);
-                        output.accept(ModItems.MEDIUM_POCKET);
-                        output.accept(ModItems.LARGE_POCKET);
-                        output.accept(ModItems.BELT);
-                        output.accept(ModItems.FLASK);
-        output.accept(ModItems.WATERSKIN);
-                        output.accept(ModItems.WALLET);
-                        output.accept(ModItems.BRASS_ALTIMETER);
-                        output.accept(ModItems.SEXTANT);
-                        output.accept(ModItems.CHRONOMETER);
                         output.accept(ModItems.MINI_PRECISION_MECHANISM);
-                        output.accept(ModItems.GPS);
                         output.accept(ModItems.THERMOMETER);
                         ModItems.COINS.forEach(output::accept);
-                        output.accept(ModItems.CALENDAR);
-                        output.accept(ModItems.ATLAS);
 
                         // Песок (4)
                         output.accept(ModBlocks.SAND_WHITE);
@@ -166,8 +145,8 @@ public class ModCreativeTabs {
                         output.accept(ModBlocks.GRASS_MEDIUM);
                         output.accept(ModBlocks.GRASS_SMALL);
                         output.accept(ModBlocks.GRASS_TALL);
-                        output.accept(ModBlocks.GRASS_DENSE);
-                        output.accept(ModItems.JUNGLE_GRASS);
+                        output.accept(ModBlocks.HIGH_DENSE_GRASS);
+                        output.accept(ModItems.DENSE_GRASS);
 
                         // Дикие растения, джут
                         output.accept(ModItems.CURRANT_BUSH);
@@ -202,7 +181,6 @@ public class ModCreativeTabs {
                         output.accept(ModItems.ASH);
                         output.accept(ModItems.BARK);
                         output.accept(ModItems.SAWDUST);
-                        output.accept(ModItems.PAPER_BLANK);
                         output.accept(ModItems.CHARCOAL_DUST);
                         ModFluids.ALL.forEach(liquid -> output.accept(liquid.bucket));
                         output.accept(ModItems.RESIN);
@@ -218,7 +196,6 @@ public class ModCreativeTabs {
                         ModSmelting.STONE_BRICKS.values().forEach(output::accept);
                         ModSmelting.REINFORCED_BRICK_ITEMS.values().forEach(output::accept);
                         output.accept(ModItems.STONE_ANVIL);
-                        output.accept(ModItems.CLOTH_BLANK);
                         output.accept(ModItems.CLOTH);
                         output.accept(ModItems.JUTE_BANDAGE);
                         output.accept(ModItems.PLANTAIN_LEAF);
@@ -228,13 +205,6 @@ public class ModCreativeTabs {
                         output.accept(ModSmelting.SMALL_BLOOMERY_ITEM);
                         output.accept(ModSmelting.LARGE_BLOOMERY_ITEM);
                         output.accept(ModSmelting.BLOOM);
-                        output.accept(ModSmelting.CLAY_MOLD);
-                        output.accept(ModSmelting.UNFIRED_JUG);
-                        output.accept(ModSmelting.JUG);
-                        // Формы для литья (сырые и обожжённые) и головки инструментов из них
-                        ModSmelting.UNFIRED_MOLDS.values().forEach(output::accept);
-                        ModSmelting.MOLDS.values().forEach(output::accept);
-                        ModSmelting.HEADS.values().forEach(output::accept);
 
                         // Мусор
                         output.accept(ModItems.METAL_SCRAP);
@@ -297,9 +267,56 @@ public class ModCreativeTabs {
                         output.accept(ModItems.GEOLOGICAL_HAMMER);
                         output.accept(ModItems.TURF_CUTTER);
                         output.accept(ModItems.FIRESTARTER);
+                        output.accept(ModItems.FLINT_SHEARS);
                         for (var item : ModTools.ITEMS) {
                             output.accept(item);
                         }
+                    }).build());
+
+    /** Формы для литья и заготовки. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MOLDS_TAB =
+            CREATIVE_MODE_TABS.register("trailcraft_molds_tab", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.trailcraft_molds"))
+                    .withTabsBefore(TOOLS_TAB.getId())
+                    .icon(() -> ModSmelting.MOLDS.get(io.github.ChanesCMD.trailcraft.smelting.Mold.INGOT).get().getDefaultInstance())
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModSmelting.CLAY_MOLD);
+                        ModSmelting.UNFIRED_MOLDS.values().forEach(output::accept);
+                        ModSmelting.MOLDS.values().forEach(output::accept);
+                        ModSmelting.HEADS.values().forEach(output::accept);
+                        output.accept(ModSmelting.UNFIRED_JUG);
+                        output.accept(ModSmelting.JUG);
+                        output.accept(ModItems.CLOTH_BLANK);
+                        output.accept(ModItems.PAPER_BLANK);
+                    }).build());
+
+    /** Обмундирование и вещи с отдельными слотами. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EQUIPMENT_TAB =
+            CREATIVE_MODE_TABS.register("trailcraft_equipment_tab", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.trailcraft_equipment"))
+                    .withTabsBefore(MOLDS_TAB.getId())
+                    .icon(() -> ModItems.DUFFEL_BACKPACK.get().getDefaultInstance())
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.DUFFEL_BACKPACK);
+                        output.accept(ModItems.LEATHER_BACKPACK);
+                        output.accept(ModItems.TACTICAL_BACKPACK);
+                        output.accept(ModItems.FUR_HAT);
+                        output.accept(ModItems.SHEEPSKIN_COAT);
+                        output.accept(ModItems.QUILTED_TROUSERS);
+                        output.accept(ModItems.FELT_BOOTS);
+                        output.accept(ModItems.SMALL_POCKET);
+                        output.accept(ModItems.MEDIUM_POCKET);
+                        output.accept(ModItems.LARGE_POCKET);
+                        output.accept(ModItems.BELT);
+                        output.accept(ModItems.FLASK);
+                        output.accept(ModItems.WATERSKIN);
+                        output.accept(ModItems.WALLET);
+                        output.accept(ModItems.BRASS_ALTIMETER);
+                        output.accept(ModItems.SEXTANT);
+                        output.accept(ModItems.CHRONOMETER);
+                        output.accept(ModItems.GPS);
+                        output.accept(ModItems.CALENDAR);
+                        output.accept(ModItems.ATLAS);
                     }).build());
 
     /** Растительная еда: плоды, ягоды, овощи, хлеб. */

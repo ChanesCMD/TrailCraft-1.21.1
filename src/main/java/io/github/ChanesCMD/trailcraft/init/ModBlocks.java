@@ -440,9 +440,9 @@ public class ModBlocks {
     public static final DeferredBlock<Block> GRASS_TALL = BLOCKS.registerBlock("grass_tall",
             props -> new GrassPlantBlock(props, 14, true), plantProps());
 
-    /** Густая трава в три блока высотой: текстура 16×48, модель-крест 48 пикселей. */
-    public static final DeferredBlock<Block> GRASS_DENSE = BLOCKS.registerBlock("grass_dense",
-            props -> new GrassPlantBlock(props, 48, true), plantProps());
+    /** Густая трава в три блока высотой: три блока с текстурами top/middle/bottom. */
+    public static final DeferredBlock<Block> HIGH_DENSE_GRASS = BLOCKS.registerBlock("high_dense_grass",
+            io.github.ChanesCMD.trailcraft.block.HighDenseGrassBlock::new, plantProps());
 
     // === ДИКИЕ РАСТЕНИЯ ===
     /** Ягодные кусты: ПКМ по кусту с ягодами — ягоды, сломанный куст даёт ветки. Морошка низкая. */
@@ -486,7 +486,7 @@ public class ModBlocks {
     /** Дикий джут: в два блока высотой, с нижней половины падают джут и семена джута. */
     public static final DeferredBlock<Block> WILD_JUTE = BLOCKS.registerBlock("wild_jute", io.github.ChanesCMD.trailcraft.block.WildJuteBlock::new, wildPlantProps());
     /** Джунглевая трава: два блока, густая, замедляет движение на 15 %. */
-    public static final DeferredBlock<Block> JUNGLE_GRASS = BLOCKS.registerBlock("jungle_grass",
+    public static final DeferredBlock<Block> DENSE_GRASS = BLOCKS.registerBlock("dense_grass",
             io.github.ChanesCMD.trailcraft.block.JungleGrassBlock::new, wildPlantProps().speedFactor(0.85f));
     /** Посаженный джут (из семян, на грядке). Своего предмета нет: ставится и выпадает как семена (jute_seeds). */
     public static final DeferredBlock<Block> JUTE_CROP = BLOCKS.registerBlock("jute_crop", JuteCropBlock::new,

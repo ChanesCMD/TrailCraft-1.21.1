@@ -2,6 +2,6 @@
   "parent": "minecraft:block/tinted_cross",
   "render_type": "minecraft:cutout",
   "textures": {
-    "cross": "trailcraft:block/jungle_grass_top"
+    "cross": "trailcraft:block/dense_grass_bottom"
   }
 }

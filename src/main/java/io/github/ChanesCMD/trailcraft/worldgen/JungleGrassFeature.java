@@ -48,9 +48,9 @@ public class JungleGrassFeature extends Feature<NoneFeatureConfiguration> {
         if (!level.isEmptyBlock(pos.above())) {
             return false;
         }
-        BlockState lower = ModBlocks.JUNGLE_GRASS.get().defaultBlockState()
+        BlockState lower = ModBlocks.DENSE_GRASS.get().defaultBlockState()
                 .setValue(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER);
-        BlockState upper = ModBlocks.JUNGLE_GRASS.get().defaultBlockState()
+        BlockState upper = ModBlocks.DENSE_GRASS.get().defaultBlockState()
                 .setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER);
         level.setBlock(pos, lower, 3);
         level.setBlock(pos.above(), upper, 3);

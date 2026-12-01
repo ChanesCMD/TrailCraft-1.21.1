@@ -6,7 +6,7 @@
     "y_spread": 0,
     "feature": {
       "feature": {
-        "type": "trailcraft:jungle_grass",
+        "type": "trailcraft:dense_grass",
         "config": {}
       },
       "placement": [

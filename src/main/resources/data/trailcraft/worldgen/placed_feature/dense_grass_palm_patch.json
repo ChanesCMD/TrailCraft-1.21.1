@@ -1,12 +1,12 @@
 {
-  "feature": "trailcraft:dense_grass_jungle_patch",
+  "feature": "trailcraft:dense_grass_palm_patch",
   "placement": [
     {
       "type": "minecraft:in_square"
     },
     {
       "type": "minecraft:heightmap",
-      "heightmap": "WORLD_SURFACE"
+      "heightmap": "WORLD_SURFACE_WG"
     },
     {
       "type": "minecraft:biome"

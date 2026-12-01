@@ -1,0 +1,16 @@
+{
+  "multipart": [
+    {
+      "when": {"part": "0"},
+      "apply": {"model": "trailcraft:block/high_dense_grass_bottom"}
+    },
+    {
+      "when": {"part": "1"},
+      "apply": {"model": "trailcraft:block/high_dense_grass_middle"}
+    },
+    {
+      "when": {"part": "2"},
+      "apply": {"model": "trailcraft:block/high_dense_grass_top"}
+    }
+  ]
+}

@@ -7,7 +7,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "trailcraft:jungle_grass"
+          "name": "trailcraft:dense_grass"
         }
       ],
       "conditions": [
@@ -17,5 +17,5 @@
       ]
     }
   ],
-  "random_sequence": "trailcraft:blocks/jungle_grass"
+  "random_sequence": "trailcraft:blocks/dense_grass"
 }

@@ -28,8 +28,8 @@ public final class ModFeatures {
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> FALLEN_BRANCH =
             FEATURES.register("fallen_branch", FallenBranchFeature::new);
     /** Джунглевая трава: только на почве, сразу двумя половинами. */
-    public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> JUNGLE_GRASS =
-            FEATURES.register("jungle_grass", JungleGrassFeature::new);
+    public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> DENSE_GRASS =
+            FEATURES.register("dense_grass", JungleGrassFeature::new);
     /** Водосбор: кучка на глиняном пятне. */
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> COLUMBINE =
             FEATURES.register("columbine", ColumbineFeature::new);
