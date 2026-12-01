@@ -1,6 +1,26 @@
 package io.github.ChanesCMD.trailcraft.land;
 
-/** Флаги с жёсткой вложенностью: комната разрешает только если разрешил приват, приват — если город, город — если государство. */
+/**
+ * Флаги с жёсткой вложенностью: комната разрешает только если разрешил приват, приват — если город,
+ * город — если государство. Нижний уровень может только запретить, но не разрешить поверх запрета.
+ *
+ * Значения по умолчанию:
+ * <pre>
+ * флаг          гос-во  город  приват  комната
+ * build         false   false  false   false
+ * use           true    true   false   false
+ * doors         true    true   false   false
+ * containers    false   false  false   false
+ * pvp           false   false  false   false
+ * explosions    false   false  false   false
+ * fire          false   false  false   false
+ * fire-spread   false   false  false   false
+ * mob-griefing  false   false  false   false
+ * entry         true    true   true    false
+ * item-pickup   true    true   false   false
+ * item-drop     true    true   false   false
+ * </pre>
+ */
 public final class LandFlags {
     public static boolean allowed(LandData data, int x, int y, int z, LandFlag flag) {
         boolean value = true;
@@ -18,30 +38,31 @@ public final class LandFlags {
         }
         Room room = data.roomAt(x, y, z);
         if (room != null) {
-            value &= room.flags.getOrDefault(flag.id(), false);
+            value &= room.flags.getOrDefault(flag.id(), roomDefault(flag));
         }
         return value;
     }
 
     public static boolean stateDefault(LandFlag flag) {
         return switch (flag) {
-            case USE, DOORS, CONTAINERS, ENTRY, ITEM_PICKUP, ITEM_DROP -> true;
+            case USE, DOORS, ENTRY, ITEM_PICKUP, ITEM_DROP -> true;
             default -> false;
         };
     }
 
     public static boolean cityDefault(LandFlag flag) {
         return switch (flag) {
-            case USE, DOORS, CONTAINERS, ENTRY, ITEM_PICKUP, ITEM_DROP -> true;
+            case USE, DOORS, ENTRY, ITEM_PICKUP, ITEM_DROP -> true;
             default -> false;
         };
     }
 
     public static boolean claimDefault(LandFlag flag) {
-        return switch (flag) {
-            case ENTRY, ITEM_PICKUP, ITEM_DROP -> true;
-            default -> false;
-        };
+        return flag == LandFlag.ENTRY;
+    }
+
+    public static boolean roomDefault(LandFlag flag) {
+        return false;
     }
 
     private LandFlags() {}

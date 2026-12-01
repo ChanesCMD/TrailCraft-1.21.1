@@ -7,8 +7,7 @@ import net.minecraft.world.entity.player.Player;
 
 /** Проверки прав для приватов, городов и государств. */
 public final class LandPermissions {
-    public static boolean canBuild(Player player, BlockPos pos) {
-        if (!(player.level() instanceof ServerLevel level) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+    public static boolean canBuild(Player player, BlockPos pos) {        if (!(player.level() instanceof ServerLevel level) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
             return true;
         }
         if (player.isCreative() && player.hasPermissions(2)) {
@@ -86,6 +85,70 @@ public final class LandPermissions {
         }
         State landState = data.stateAtCell(LandCell.of(pos.getX(), pos.getZ()));
         if (landState != null && landState.members.contains(player.getUUID())) {
+            return true;
+        }
+        return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), flag);
+    }
+
+    public static boolean canEnter(Player player, BlockPos pos) {
+        if (!(player.level() instanceof ServerLevel level) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            return true;
+        }
+        if (player.isCreative() && player.hasPermissions(2)) {
+            return true;
+        }
+        LandData data = LandData.get((ServerLevel) player.level());
+        Claim claim = data.claimAt(pos.getX(), pos.getZ());
+        if (claim != null) {
+            Room room = data.roomAt(pos.getX(), pos.getY(), pos.getZ());
+            if (room != null && (claim.owner.equals(player.getUUID()) || room.allowed.contains(player.getUUID()))) {
+                return true;
+            }
+            if (claim.owner.equals(player.getUUID()) || claim.allowed.contains(player.getUUID())) {
+                return true;
+            }
+            return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.ENTRY);
+        }
+        City city = data.cityAtChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        if (city != null) {
+            if (city.mayor.equals(player.getUUID()) || city.deputies.contains(player.getUUID())
+                    || city.builders.contains(player.getUUID()) || city.residents.contains(player.getUUID())) {
+                return true;
+            }
+            return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.ENTRY);
+        }
+        State state = data.stateAtCell(LandCell.of(pos.getX(), pos.getZ()));
+        if (state != null && state.members.contains(player.getUUID())) {
+            return true;
+        }
+        return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), LandFlag.ENTRY);
+    }
+
+    public static boolean canLoot(Player player, BlockPos pos, LandFlag flag) {        if (!(player.level() instanceof ServerLevel level) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            return true;
+        }
+        if (player.isCreative() && player.hasPermissions(2)) {
+            return true;
+        }
+        LandData data = LandData.get((ServerLevel) player.level());
+        Claim claim = data.claimAt(pos.getX(), pos.getZ());
+        if (claim != null) {
+            Room room = data.roomAt(pos.getX(), pos.getY(), pos.getZ());
+            if (room != null && (claim.owner.equals(player.getUUID()) || room.allowed.contains(player.getUUID()))) {
+                return true;
+            }
+            if (claim.owner.equals(player.getUUID()) || claim.allowed.contains(player.getUUID())) {
+                return true;
+            }
+            return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), flag);
+        }
+        City city = data.cityAtChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        if (city != null && (city.mayor.equals(player.getUUID()) || city.deputies.contains(player.getUUID())
+                || city.builders.contains(player.getUUID()) || city.residents.contains(player.getUUID()))) {
+            return true;
+        }
+        State state = data.stateAtCell(LandCell.of(pos.getX(), pos.getZ()));
+        if (state != null && state.members.contains(player.getUUID())) {
             return true;
         }
         return LandFlags.allowed(data, pos.getX(), pos.getY(), pos.getZ(), flag);

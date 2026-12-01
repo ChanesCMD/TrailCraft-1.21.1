@@ -15,6 +15,7 @@ import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -94,7 +95,7 @@ public final class LandEvents {
             return;
         }
         LandData data = LandData.get((ServerLevel) player.level());
-        if (!LandFlags.allowed(data, player.getBlockX(), player.getBlockY(), player.getBlockZ(), LandFlag.ITEM_DROP)) {
+        if (!LandPermissions.canLoot(player, player.blockPosition(), LandFlag.ITEM_DROP)) {
             event.setCanceled(true);
         }
     }
@@ -104,9 +105,7 @@ public final class LandEvents {
         if (event.getPlayer().level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
             return;
         }
-        LandData data = LandData.get((ServerLevel) event.getPlayer().level());
-        if (!LandFlags.allowed(data, event.getItemEntity().getBlockX(), event.getItemEntity().getBlockY(),
-                event.getItemEntity().getBlockZ(), LandFlag.ITEM_PICKUP)) {
+        if (!LandPermissions.canLoot(event.getPlayer(), event.getItemEntity().blockPosition(), LandFlag.ITEM_PICKUP)) {
             event.setCanPickup(TriState.FALSE);
         }
     }
@@ -120,9 +119,20 @@ public final class LandEvents {
     }
 
     @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD
+                || player.tickCount % 5 != 0) {
+            return;
+        }
+        if (!LandPermissions.canEnter(player, player.blockPosition())) {
+            player.teleportTo(player.xo, player.yo, player.zo);
+        }
+    }
+
+    @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        MinecraftServer server = event.getServer();
-        if (server.getTickCount() % 1200 != 0) {
+        MinecraftServer server = event.getServer();        if (server.getTickCount() % 1200 != 0) {
             return;
         }
         LandData data = LandData.get(server.overworld());
