@@ -30,6 +30,9 @@ import java.util.Set;
 public final class WandOverlay {
     private static final int PRIVATE_PIXELS = 2;
     private static final int ROOM_PIXELS = 1;
+    /** Длина штриха в блоках: 6/8 блока у города, 8/8 у государства. Хвост не едет за камерой. */
+    private static final double CITY_DASH = 0.75;
+    private static final double STATE_DASH = 1.0;
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
@@ -106,7 +109,8 @@ public final class WandOverlay {
 
     /** Внешние контуры городов (фиолетовый, 3 px, 6 px штрих) и государств (оранжевый, 4 px, 8 px штрих) по земле. */
     private static void drawTerritoryDashes(VertexConsumer thick, PoseStack pose, Vec3 cam, Player player) {
-        double lineY = player.getY() + 0.12;
+        // Пояс на один блок выше ног, высота привязана к сетке блоков.
+        double lineY = Mth.floor(player.getY()) + 1.0 + 0.02;
         Map<String, List<LandMapPayload.Area>> groups = new HashMap<>();
         for (LandMapPayload.Area area : ClientLandMap.areas()) {
             if (area.kind() == 0 || area.kind() == 1) {
@@ -127,23 +131,23 @@ public final class WandOverlay {
                 }
                 boolean city = area.kind() == 1;
                 int pixels = city ? 3 : 4;
-                int dashPixels = city ? 6 : 8;
+                double dash = city ? CITY_DASH : STATE_DASH;
                 float r = city ? 0.65f : 1.0f;
                 float g = city ? 0.25f : 0.55f;
                 float b = city ? 1.0f : 0.05f;
                 int x1 = area.minX(), z1 = area.minZ();
                 int x2 = area.maxX() + 1, z2 = area.maxZ() + 1;
                 if (!cells.contains(key(area.minX(), area.minZ() - size))) {
-                    groundDashes(thick, pose, cam, lineY, x1, z1, x2, z1, pixels, dashPixels, r, g, b);
+                    groundDashes(thick, pose, cam, lineY, x1, z1, x2, z1, pixels, dash, r, g, b);
                 }
                 if (!cells.contains(key(area.minX(), area.minZ() + size))) {
-                    groundDashes(thick, pose, cam, lineY, x1, z2, x2, z2, pixels, dashPixels, r, g, b);
+                    groundDashes(thick, pose, cam, lineY, x1, z2, x2, z2, pixels, dash, r, g, b);
                 }
                 if (!cells.contains(key(area.minX() - size, area.minZ()))) {
-                    groundDashes(thick, pose, cam, lineY, x1, z1, x1, z2, pixels, dashPixels, r, g, b);
+                    groundDashes(thick, pose, cam, lineY, x1, z1, x1, z2, pixels, dash, r, g, b);
                 }
                 if (!cells.contains(key(area.minX() + size, area.minZ()))) {
-                    groundDashes(thick, pose, cam, lineY, x2, z1, x2, z2, pixels, dashPixels, r, g, b);
+                    groundDashes(thick, pose, cam, lineY, x2, z1, x2, z2, pixels, dash, r, g, b);
                 }
             }
         }
@@ -151,14 +155,13 @@ public final class WandOverlay {
 
     private static void groundDashes(VertexConsumer thick, PoseStack pose, Vec3 cam, double lineY,
                                      double x1, double z1, double x2, double z2,
-                                     int pixels, int dashPixels, float r, float g, float b) {
+                                     int pixels, double dash, float r, float g, float b) {
         double length = Math.hypot(x2 - x1, z2 - z1);
         if (length < 0.01) {
             return;
         }
         double midX = (x1 + x2) / 2.0, midZ = (z1 + z2) / 2.0;
         double pxPerBlock = pixelsPerBlock(cam, midX, lineY, midZ);
-        double dash = Mth.clamp(dashPixels / Math.max(0.05, pxPerBlock), 0.15, 3.0);
         double halfWidth = Math.max(0.02, pixels / pxPerBlock / 2.0);
         double halfHeight = Math.max(0.12, halfWidth);
         double step = dash * 2.0;
