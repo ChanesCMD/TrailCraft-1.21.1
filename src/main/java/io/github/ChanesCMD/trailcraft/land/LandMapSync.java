@@ -53,6 +53,12 @@ public final class LandMapSync {
     public static void onTick(ServerTickEvent.Post event) {
         if (event.getServer().getTickCount() % 100 == 0) {
             PacketDistributor.sendToAllPlayers(build(event.getServer()));
+            for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+                if (player.getMainHandItem().is(io.github.ChanesCMD.trailcraft.init.ModItems.CLAIM_WAND.get())
+                        || player.getOffhandItem().is(io.github.ChanesCMD.trailcraft.init.ModItems.CLAIM_WAND.get())) {
+                    io.github.ChanesCMD.trailcraft.item.ClaimWandItem.sendState(player);
+                }
+            }
         }
     }
 

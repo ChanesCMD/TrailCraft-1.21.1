@@ -74,23 +74,19 @@ public final class WandOverlay {
             float[] roomColor = ClientWandState.roomValid
                     ? new float[]{0.1f, 1.0f, 0.1f, 0.9f}
                     : new float[]{1.0f, 0.1f, 0.1f, 0.9f};
-            VertexConsumer lines = buffers.getBuffer(RenderType.lines());
-            LevelRenderer.renderLineBox(pose, lines, minX, roomMinY, minZ, maxX + 1, roomMaxY, maxZ + 1,
+            roomBox(thick, pose, cam, minX, roomMinY, minZ, maxX + 1, roomMaxY, maxZ + 1,
                     roomColor[0], roomColor[1], roomColor[2], roomColor[3]);
-            buffers.endBatch(RenderType.lines());
         }
 
         // Существующие комнаты — 1 пиксель.
-        VertexConsumer roomLines = buffers.getBuffer(RenderType.lines());
         for (var room : ClientWandState.rooms) {
             if (Math.abs(room.minX() - player.getX()) > 256 || Math.abs(room.minZ() - player.getZ()) > 256) {
                 continue;
             }
-            LevelRenderer.renderLineBox(pose, roomLines, room.minX(), room.minY(), room.minZ(),
+            roomBox(thick, pose, cam, room.minX(), room.minY(), room.minZ(),
                     room.maxX() + 1, room.maxY() + 1, room.maxZ() + 1,
                     0.25f, 0.55f, 1.0f, 0.55f);
         }
-        buffers.endBatch(RenderType.lines());
         buffers.endBatch(RenderType.debugFilledBox());
 
         pose.popPose();
@@ -163,10 +159,11 @@ public final class WandOverlay {
             return;
         }
         double midX = (x1 + x2) / 2.0, midZ = (z1 + z2) / 2.0;
-        double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(midX), Mth.floor(midZ)) + 0.04;
+        double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(midX), Mth.floor(midZ)) + 0.2;
         double pxPerBlock = pixelsPerBlock(cam, midX, y, midZ);
         double dash = Mth.clamp(dashPixels / Math.max(0.05, pxPerBlock), 0.15, 3.0);
-        double halfWidth = Math.max(0.01, pixels / pxPerBlock / 2.0);
+        double halfWidth = Math.max(0.02, pixels / pxPerBlock / 2.0);
+        double halfHeight = Math.max(0.12, halfWidth);
         double step = dash * 2.0;
         for (double t = 0; t < length; t += step) {
             double e = Math.min(length, t + dash);
@@ -174,18 +171,49 @@ public final class WandOverlay {
             double az = z1 + (z2 - z1) * (t / length);
             double bx = x1 + (x2 - x1) * (e / length);
             double bz = z1 + (z2 - z1) * (e / length);
-            double ay = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(ax), Mth.floor(az)) + 0.04;
-            double by = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(bx), Mth.floor(bz)) + 0.04;
+            double ay = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(ax), Mth.floor(az)) + 0.2;
+            double by = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(bx), Mth.floor(bz)) + 0.2;
             if (Math.abs(bx - ax) > Math.abs(bz - az)) {
                 LevelRenderer.addChainedFilledBoxVertices(pose, thick,
-                        Math.min(ax, bx), Math.min(ay, by) - halfWidth, az - halfWidth,
-                        Math.max(ax, bx), Math.max(ay, by) + halfWidth, az + halfWidth, r, g, b, 0.9f);
+                        Math.min(ax, bx), Math.min(ay, by) - halfHeight, az - halfWidth,
+                        Math.max(ax, bx), Math.max(ay, by) + halfHeight, az + halfWidth, r, g, b, 0.95f);
             } else {
                 LevelRenderer.addChainedFilledBoxVertices(pose, thick,
-                        ax - halfWidth, Math.min(ay, by) - halfWidth, Math.min(az, bz),
-                        ax + halfWidth, Math.max(ay, by) + halfWidth, Math.max(az, bz), r, g, b, 0.9f);
+                        ax - halfWidth, Math.min(ay, by) - halfHeight, Math.min(az, bz),
+                        ax + halfWidth, Math.max(ay, by) + halfHeight, Math.max(az, bz), r, g, b, 0.95f);
             }
         }
+    }
+
+    private static void roomBox(VertexConsumer thick, PoseStack pose, Vec3 cam,
+                                double x1, double y1, double z1, double x2, double y2, double z2,
+                                float r, float g, float b, float a) {
+        double half = Math.max(0.006, ROOM_PIXELS / pixelsPerBlock(cam,
+                (x1 + x2) / 2.0, (y1 + y2) / 2.0, (z1 + z2) / 2.0) / 2.0);
+        // 4 ребра по X
+        edgeBox(thick, pose, x1, y1, z1, x2, y1, z1, half, r, g, b, a);
+        edgeBox(thick, pose, x1, y1, z2, x2, y1, z2, half, r, g, b, a);
+        edgeBox(thick, pose, x1, y2, z1, x2, y2, z1, half, r, g, b, a);
+        edgeBox(thick, pose, x1, y2, z2, x2, y2, z2, half, r, g, b, a);
+        // 4 ребра по Z
+        edgeBox(thick, pose, x1, y1, z1, x1, y1, z2, half, r, g, b, a);
+        edgeBox(thick, pose, x2, y1, z1, x2, y1, z2, half, r, g, b, a);
+        edgeBox(thick, pose, x1, y2, z1, x1, y2, z2, half, r, g, b, a);
+        edgeBox(thick, pose, x2, y2, z1, x2, y2, z2, half, r, g, b, a);
+        // 4 ребра по Y
+        edgeBox(thick, pose, x1, y1, z1, x1, y2, z1, half, r, g, b, a);
+        edgeBox(thick, pose, x2, y1, z1, x2, y2, z1, half, r, g, b, a);
+        edgeBox(thick, pose, x1, y1, z2, x1, y2, z2, half, r, g, b, a);
+        edgeBox(thick, pose, x2, y1, z2, x2, y2, z2, half, r, g, b, a);
+    }
+
+    private static void edgeBox(VertexConsumer thick, PoseStack pose,
+                                double x1, double y1, double z1, double x2, double y2, double z2,
+                                double half, float r, float g, float b, float a) {
+        LevelRenderer.addChainedFilledBoxVertices(pose, thick,
+                Math.min(x1, x2) - half, Math.min(y1, y2) - half, Math.min(z1, z2) - half,
+                Math.max(x1, x2) + half, Math.max(y1, y2) + half, Math.max(z1, z2) + half,
+                r, g, b, a);
     }
 
     private static void verticals(VertexConsumer thick, PoseStack pose, Vec3 cam,
