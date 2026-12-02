@@ -159,11 +159,11 @@ public final class WandOverlay {
             return;
         }
         double midX = (x1 + x2) / 2.0, midZ = (z1 + z2) / 2.0;
-        double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(midX), Mth.floor(midZ)) + 0.2;
+        double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(midX), Mth.floor(midZ)) + 0.35;
         double pxPerBlock = pixelsPerBlock(cam, midX, y, midZ);
         double dash = Mth.clamp(dashPixels / Math.max(0.05, pxPerBlock), 0.15, 3.0);
         double halfWidth = Math.max(0.02, pixels / pxPerBlock / 2.0);
-        double halfHeight = Math.max(0.12, halfWidth);
+        double halfHeight = Math.max(0.22, halfWidth);
         double step = dash * 2.0;
         for (double t = 0; t < length; t += step) {
             double e = Math.min(length, t + dash);
@@ -171,8 +171,8 @@ public final class WandOverlay {
             double az = z1 + (z2 - z1) * (t / length);
             double bx = x1 + (x2 - x1) * (e / length);
             double bz = z1 + (z2 - z1) * (e / length);
-            double ay = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(ax), Mth.floor(az)) + 0.2;
-            double by = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(bx), Mth.floor(bz)) + 0.2;
+            double ay = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(ax), Mth.floor(az)) + 0.35;
+            double by = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(bx), Mth.floor(bz)) + 0.35;
             if (Math.abs(bx - ax) > Math.abs(bz - az)) {
                 LevelRenderer.addChainedFilledBoxVertices(pose, thick,
                         Math.min(ax, bx), Math.min(ay, by) - halfHeight, az - halfWidth,
@@ -220,8 +220,10 @@ public final class WandOverlay {
                                   double x1, double z1, double x2, double z2,
                                   double minY, double maxY, int pixels,
                                   float r, float g, float b, float a) {
-        double midY = (minY + maxY) / 2.0;
-        double halfWidth = Math.max(0.008, pixels / pixelsPerBlock(cam, x1, midY, z1) / 2.0);
+        // Для толщины берём ближайшую к камере точку линии, а не её середину:
+        // иначе у ног линия кажется в разы толще.
+        double nearY = Mth.clamp(cam.y, minY, maxY);
+        double halfWidth = Math.max(0.008, pixels / pixelsPerBlock(cam, x1, nearY, z1) / 2.0);
         for (double[] corner : new double[][]{{x1, z1}, {x1, z2}, {x2, z1}, {x2, z2}}) {
             LevelRenderer.addChainedFilledBoxVertices(pose, thick,
                     corner[0] - halfWidth, minY, corner[1] - halfWidth,
