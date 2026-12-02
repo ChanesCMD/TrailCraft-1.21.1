@@ -159,7 +159,11 @@ public final class WandOverlay {
             return;
         }
         double midX = (x1 + x2) / 2.0, midZ = (z1 + z2) / 2.0;
-        double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(midX), Mth.floor(midZ)) + 0.35;
+        Integer midY = surfaceY(level, Mth.floor(midX), Mth.floor(midZ));
+        if (midY == null) {
+            return;
+        }
+        double y = midY + 0.35;
         double pxPerBlock = pixelsPerBlock(cam, midX, y, midZ);
         double dash = Mth.clamp(dashPixels / Math.max(0.05, pxPerBlock), 0.15, 3.0);
         double halfWidth = Math.max(0.02, pixels / pxPerBlock / 2.0);
@@ -171,18 +175,35 @@ public final class WandOverlay {
             double az = z1 + (z2 - z1) * (t / length);
             double bx = x1 + (x2 - x1) * (e / length);
             double bz = z1 + (z2 - z1) * (e / length);
-            double ay = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(ax), Mth.floor(az)) + 0.35;
-            double by = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(bx), Mth.floor(bz)) + 0.35;
+            Integer ay = surfaceY(level, Mth.floor(ax), Mth.floor(az));
+            Integer by = surfaceY(level, Mth.floor(bx), Mth.floor(bz));
+            if (ay == null || by == null) {
+                continue;
+            }
+            double ayD = ay + 0.35;
+            double byD = by + 0.35;
             if (Math.abs(bx - ax) > Math.abs(bz - az)) {
                 LevelRenderer.addChainedFilledBoxVertices(pose, thick,
-                        Math.min(ax, bx), Math.min(ay, by) - halfHeight, az - halfWidth,
-                        Math.max(ax, bx), Math.max(ay, by) + halfHeight, az + halfWidth, r, g, b, 0.95f);
+                        Math.min(ax, bx), Math.min(ayD, byD) - halfHeight, az - halfWidth,
+                        Math.max(ax, bx), Math.max(ayD, byD) + halfHeight, az + halfWidth, r, g, b, 0.95f);
             } else {
                 LevelRenderer.addChainedFilledBoxVertices(pose, thick,
-                        ax - halfWidth, Math.min(ay, by) - halfHeight, Math.min(az, bz),
-                        ax + halfWidth, Math.max(ay, by) + halfHeight, Math.max(az, bz), r, g, b, 0.95f);
+                        ax - halfWidth, Math.min(ayD, byD) - halfHeight, Math.min(az, bz),
+                        ax + halfWidth, Math.max(ayD, byD) + halfHeight, Math.max(az, bz), r, g, b, 0.95f);
             }
         }
+    }
+
+    /** Высота поверхности; null для незагруженного чанка или невалидной heightmap (иначе линия падала на бедрок). */
+    private static Integer surfaceY(Level level, int x, int z) {
+        if (!level.hasChunk(x >> 4, z >> 4)) {
+            return null;
+        }
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (y <= level.getMinBuildHeight() + 1) {
+            return null;
+        }
+        return y;
     }
 
     private static void roomBox(VertexConsumer thick, PoseStack pose, Vec3 cam,
