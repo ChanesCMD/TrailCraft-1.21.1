@@ -12,8 +12,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -108,7 +106,7 @@ public final class WandOverlay {
 
     /** Внешние контуры городов (фиолетовый, 3 px, 6 px штрих) и государств (оранжевый, 4 px, 8 px штрих) по земле. */
     private static void drawTerritoryDashes(VertexConsumer thick, PoseStack pose, Vec3 cam, Player player) {
-        Level level = player.level();
+        double lineY = player.getY() + 0.12;
         Map<String, List<LandMapPayload.Area>> groups = new HashMap<>();
         for (LandMapPayload.Area area : ClientLandMap.areas()) {
             if (area.kind() == 0 || area.kind() == 1) {
@@ -136,22 +134,22 @@ public final class WandOverlay {
                 int x1 = area.minX(), z1 = area.minZ();
                 int x2 = area.maxX() + 1, z2 = area.maxZ() + 1;
                 if (!cells.contains(key(area.minX(), area.minZ() - size))) {
-                    groundDashes(thick, pose, level, cam, x1, z1, x2, z1, pixels, dashPixels, r, g, b);
+                    groundDashes(thick, pose, cam, lineY, x1, z1, x2, z1, pixels, dashPixels, r, g, b);
                 }
                 if (!cells.contains(key(area.minX(), area.minZ() + size))) {
-                    groundDashes(thick, pose, level, cam, x1, z2, x2, z2, pixels, dashPixels, r, g, b);
+                    groundDashes(thick, pose, cam, lineY, x1, z2, x2, z2, pixels, dashPixels, r, g, b);
                 }
                 if (!cells.contains(key(area.minX() - size, area.minZ()))) {
-                    groundDashes(thick, pose, level, cam, x1, z1, x1, z2, pixels, dashPixels, r, g, b);
+                    groundDashes(thick, pose, cam, lineY, x1, z1, x1, z2, pixels, dashPixels, r, g, b);
                 }
                 if (!cells.contains(key(area.minX() + size, area.minZ()))) {
-                    groundDashes(thick, pose, level, cam, x2, z1, x2, z2, pixels, dashPixels, r, g, b);
+                    groundDashes(thick, pose, cam, lineY, x2, z1, x2, z2, pixels, dashPixels, r, g, b);
                 }
             }
         }
     }
 
-    private static void groundDashes(VertexConsumer thick, PoseStack pose, Level level, Vec3 cam,
+    private static void groundDashes(VertexConsumer thick, PoseStack pose, Vec3 cam, double lineY,
                                      double x1, double z1, double x2, double z2,
                                      int pixels, int dashPixels, float r, float g, float b) {
         double length = Math.hypot(x2 - x1, z2 - z1);
@@ -159,15 +157,10 @@ public final class WandOverlay {
             return;
         }
         double midX = (x1 + x2) / 2.0, midZ = (z1 + z2) / 2.0;
-        Integer midY = surfaceY(level, Mth.floor(midX), Mth.floor(midZ));
-        if (midY == null) {
-            return;
-        }
-        double y = midY + 0.35;
-        double pxPerBlock = pixelsPerBlock(cam, midX, y, midZ);
+        double pxPerBlock = pixelsPerBlock(cam, midX, lineY, midZ);
         double dash = Mth.clamp(dashPixels / Math.max(0.05, pxPerBlock), 0.15, 3.0);
         double halfWidth = Math.max(0.02, pixels / pxPerBlock / 2.0);
-        double halfHeight = Math.max(0.22, halfWidth);
+        double halfHeight = Math.max(0.12, halfWidth);
         double step = dash * 2.0;
         for (double t = 0; t < length; t += step) {
             double e = Math.min(length, t + dash);
@@ -175,35 +168,16 @@ public final class WandOverlay {
             double az = z1 + (z2 - z1) * (t / length);
             double bx = x1 + (x2 - x1) * (e / length);
             double bz = z1 + (z2 - z1) * (e / length);
-            Integer ay = surfaceY(level, Mth.floor(ax), Mth.floor(az));
-            Integer by = surfaceY(level, Mth.floor(bx), Mth.floor(bz));
-            if (ay == null || by == null) {
-                continue;
-            }
-            double ayD = ay + 0.35;
-            double byD = by + 0.35;
             if (Math.abs(bx - ax) > Math.abs(bz - az)) {
                 LevelRenderer.addChainedFilledBoxVertices(pose, thick,
-                        Math.min(ax, bx), Math.min(ayD, byD) - halfHeight, az - halfWidth,
-                        Math.max(ax, bx), Math.max(ayD, byD) + halfHeight, az + halfWidth, r, g, b, 0.95f);
+                        Math.min(ax, bx), lineY - halfHeight, az - halfWidth,
+                        Math.max(ax, bx), lineY + halfHeight, az + halfWidth, r, g, b, 0.95f);
             } else {
                 LevelRenderer.addChainedFilledBoxVertices(pose, thick,
-                        ax - halfWidth, Math.min(ayD, byD) - halfHeight, Math.min(az, bz),
-                        ax + halfWidth, Math.max(ayD, byD) + halfHeight, Math.max(az, bz), r, g, b, 0.95f);
+                        ax - halfWidth, lineY - halfHeight, Math.min(az, bz),
+                        ax + halfWidth, lineY + halfHeight, Math.max(az, bz), r, g, b, 0.95f);
             }
         }
-    }
-
-    /** Высота поверхности; null для незагруженного чанка или невалидной heightmap (иначе линия падала на бедрок). */
-    private static Integer surfaceY(Level level, int x, int z) {
-        if (!level.hasChunk(x >> 4, z >> 4)) {
-            return null;
-        }
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        if (y <= level.getMinBuildHeight() + 1) {
-            return null;
-        }
-        return y;
     }
 
     private static void roomBox(VertexConsumer thick, PoseStack pose, Vec3 cam,
