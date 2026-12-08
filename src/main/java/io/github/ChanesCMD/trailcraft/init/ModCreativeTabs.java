@@ -126,6 +126,7 @@ public class ModCreativeTabs {
                         ModChests.ITEMS.values().forEach(output::accept);
                         output.accept(ModItems.STRAW_BLOCK);
                         output.accept(ModItems.STRAW_BED);
+                        output.accept(ModItems.CHARCOAL_LAYER);
                         output.accept(ModItems.WOODEN_SUPPORT);
                         output.accept(ModItems.IRON_SUPPORT);
                         output.accept(ModItems.MINI_PRECISION_MECHANISM);

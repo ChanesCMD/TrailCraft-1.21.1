@@ -303,6 +303,12 @@ public class ModBlocks {
     public static final DeferredBlock<Block> STRAW_BLOCK = BLOCKS.registerBlock("straw_block", HayBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.5f).sound(SoundType.GRASS).ignitedByLava());
 
+    /** Слой древесного угля: 1–16 слоёв по 1 пикселю; 16 слоёв = 32 угля. */
+    public static final DeferredBlock<io.github.ChanesCMD.trailcraft.block.CharcoalLayerBlock> CHARCOAL_LAYER =
+            BLOCKS.registerBlock("charcoal_layer", io.github.ChanesCMD.trailcraft.block.CharcoalLayerBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.2f).sound(SoundType.GRAVEL)
+                            .noOcclusion().noLootTable());
+
     /** Блок каменного угля (9 угля): топливо угольной горелки. */
     public static final DeferredBlock<Block> BITUMINOUS_COAL_BLOCK = BLOCKS.registerSimpleBlock("bituminous_coal_block",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(5.0f, 6.0f).requiresCorrectToolForDrops().sound(SoundType.STONE));

@@ -1,6 +1,7 @@
 package io.github.ChanesCMD.trailcraft.block.entity;
 
 import io.github.ChanesCMD.trailcraft.init.ModBlockEntities;
+import io.github.ChanesCMD.trailcraft.init.ModBlocks;
 import io.github.ChanesCMD.trailcraft.init.ModOres;
 import io.github.ChanesCMD.trailcraft.init.ModTags;
 import net.minecraft.world.level.block.Block;
@@ -240,13 +241,10 @@ public class LogPileBlockEntity extends BlockEntity {
             logs += stack.getCount();
         }
         items.clear();
-        int remaining = logs;
-        while (remaining > 0) {
-            int count = Math.min(64, remaining);
-            Block.popResource(level, pos, new ItemStack(ModOres.CHARCOAL.get(), count));
-            remaining -= count;
-        }
-        level.removeBlock(pos, false);
+        // Полная поленница (64 толстых бревна) даёт 16 слоёв = 32 угля.
+        int layers = Math.min(16, Math.max(1, logs / 4));
+        level.setBlockAndUpdate(pos, ModBlocks.CHARCOAL_LAYER.get().defaultBlockState()
+                .setValue(io.github.ChanesCMD.trailcraft.block.CharcoalLayerBlock.LAYERS, layers));
     }
 
     public void dropAll(Level level, BlockPos pos) {

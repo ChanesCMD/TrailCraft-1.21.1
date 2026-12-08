@@ -300,6 +300,7 @@ public class ModItems {
     public static final DeferredItem<Item> HEMATITE_POWDER = ITEMS.registerSimpleItem("hematite_powder");
     public static final DeferredItem<BlockItem> WATER_BARREL = ITEMS.registerSimpleBlockItem("water_barrel", ModBlocks.WATER_BARREL);
     public static final DeferredItem<BlockItem> STRAW_BLOCK = ITEMS.registerSimpleBlockItem("straw_block", ModBlocks.STRAW_BLOCK);
+    public static final DeferredItem<BlockItem> CHARCOAL_LAYER = ITEMS.registerSimpleBlockItem("charcoal_layer", ModBlocks.CHARCOAL_LAYER);
     public static final DeferredItem<BlockItem> STRAW_BED = ITEMS.registerSimpleBlockItem("straw_bed", ModBlocks.STRAW_BED);
 
     // === ОПОРЫ ===
