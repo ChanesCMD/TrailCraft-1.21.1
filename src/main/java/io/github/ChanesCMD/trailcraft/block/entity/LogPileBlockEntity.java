@@ -98,6 +98,16 @@ public class LogPileBlockEntity extends BlockEntity {
         return items.stream().allMatch(ItemStack::isEmpty);
     }
 
+    /** Полная поленница: все 16 слотов заполнены до предела. */
+    public boolean isFull() {
+        for (ItemStack stack : items) {
+            if (stack.isEmpty() || stack.getCount() < capacity(stack)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Сколько брёвен из stack (не больше max) ещё влезет: сначала в слоты с таким же бревном, потом в пустые. */
     public int room(ItemStack stack, int max) {
         return place(stack, max, false);
@@ -191,7 +201,9 @@ public class LogPileBlockEntity extends BlockEntity {
             if (!seen.add(pos)) continue;
             if (!(level.getBlockState(pos).getBlock() instanceof io.github.ChanesCMD.trailcraft.block.LogPileBlock)) continue;
             if (!(level.getBlockEntity(pos) instanceof LogPileBlockEntity pile) || pile.lit || pile.finished
-                    || pile.isEmpty()) continue;
+                    || pile.isEmpty() || !pile.isFull()) {
+                return false;
+            }
             if (!pile.canSmolder(level, pos, pos.equals(sourcePos))) {
                 return false;
             }
@@ -262,6 +274,7 @@ public class LogPileBlockEntity extends BlockEntity {
     private static boolean solidCover(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.getBlock() instanceof io.github.ChanesCMD.trailcraft.block.LogPileBlock
+                || state.getBlock() instanceof io.github.ChanesCMD.trailcraft.block.CharcoalLayerBlock
                 || state.isSolidRender(level, pos);
     }
 
