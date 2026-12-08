@@ -188,6 +188,9 @@ dependencies {
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     // Просмотр генерации мира и биомов (только для запуска из среды разработки)
     localRuntime "maven.modrinth:seed-viewer:${seed_viewer_version}"
+    // Create Aeronautics (bundled Simulated/Aeronautics/Offroad) + Sable physics
+    localRuntime "maven.modrinth:create-aeronautics:${aeronautics_version}"
+    localRuntime "maven.modrinth:sable:${sable_version}"
     // GeckoLib — анимации сущностей/предметов
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     // Create — обязательная зависимость мода (в neoforge.mods.toml type="required")
