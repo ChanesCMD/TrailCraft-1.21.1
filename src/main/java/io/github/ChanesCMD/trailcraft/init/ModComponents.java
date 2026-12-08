@@ -2,6 +2,7 @@ package io.github.ChanesCMD.trailcraft.init;
 
 import com.mojang.serialization.Codec;
 import io.github.ChanesCMD.trailcraft.TrailCraft;
+import io.github.ChanesCMD.trailcraft.food.FoodAge;
 import io.github.ChanesCMD.trailcraft.smelting.Molten;
 import io.github.ChanesCMD.trailcraft.smelting.Smelting.Metal;
 import net.minecraft.core.GlobalPos;
@@ -15,6 +16,11 @@ public final class ModComponents {
     public static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(TrailCraft.MODID);
 
     /** Сколько раз ветку уже потёрли о породу (0..2), хранится на стаке. */
+    /** Абсолютный срок годности еды: базовые дни и бонус погреба. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<FoodAge>> FOOD_AGE =
+            COMPONENTS.registerComponentType("food_age", builder -> builder.persistent(FoodAge.CODEC)
+                    .networkSynchronized(FoodAge.STREAM_CODEC));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> RUBS =
             COMPONENTS.registerComponentType("rubs", builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 

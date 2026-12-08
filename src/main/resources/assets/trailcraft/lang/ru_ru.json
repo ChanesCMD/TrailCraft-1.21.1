@@ -1515,5 +1515,10 @@
   "commands.trailcraft.land.state.enclave_limit": "У государства уже 5 анклавов",
   "commands.trailcraft.land.state.enclave_created": "Анклав создан",
   "message.trailcraft.firestarter.pile_need_cover": "Накрой поленницу с боков и снизу, оставь верх открытым для огня",
-  "block.trailcraft.charcoal_layer": "Слой древесного угля"
+  "block.trailcraft.charcoal_layer": "Слой древесного угля",
+  "tooltip.trailcraft.food.fresh": "Свежесть: %s дн.",
+  "tooltip.trailcraft.food.stale": "Залежалая: испортится через %s дн.",
+  "tooltip.trailcraft.food.spoiled": "Испорченная",
+  "message.trailcraft.food.spoiled": "Эта еда испорчена",
+  "message.trailcraft.food.stale": "Еда залежалая — питательность снижена"
 }
