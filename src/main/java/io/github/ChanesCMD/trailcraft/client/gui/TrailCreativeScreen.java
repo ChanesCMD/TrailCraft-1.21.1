@@ -193,19 +193,26 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
 
     private void refreshSearchResults() {
         menu.items.clear();
-        String query = searchBox.getValue();
+        String query = searchBox.getValue().trim().toLowerCase(Locale.ROOT);
+        if (query.startsWith("#")) {
+            query = query.substring(1);
+        }
         if (query.isEmpty()) {
             menu.items.addAll(tab.getDisplayItems());
-        } else if (minecraft.getConnection() != null) {
-            SessionSearchTrees trees = minecraft.getConnection().searchTrees();
-            SearchTree<ItemStack> tree;
-            if (query.startsWith("#")) {
-                query = query.substring(1);
-                tree = trees.creativeTagSearch(CreativeModeTabSearchRegistry.getTagSearchKey(tab));
-            } else {
-                tree = trees.creativeNameSearch(CreativeModeTabSearchRegistry.getNameSearchKey(tab));
+        } else {
+            // Ищем по всем вкладкам: строка поиска теперь видна везде.
+            java.util.LinkedHashMap<String, ItemStack> found = new java.util.LinkedHashMap<>();
+            String needle = query;
+            for (CreativeModeTab searchTab : CreativeModeTabs.tabs()) {
+                for (ItemStack stack : searchTab.getDisplayItems()) {
+                    if (stack.isEmpty()) continue;
+                    if (stack.getHoverName().getString().toLowerCase(Locale.ROOT).contains(needle)) {
+                        String key = stack.getItem().toString() + "|" + stack.getComponents();
+                        found.putIfAbsent(key, stack);
+                    }
+                }
             }
-            menu.items.addAll(tree.search(query.toLowerCase(Locale.ROOT)));
+            menu.items.addAll(found.values());
         }
         scrollOffs = 0;
         menu.scrollTo(0);
@@ -278,6 +285,10 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && searchBox.isVisible() && searchBox.isMouseOver(mouseX, mouseY)) {
+            searchBox.setFocused(true);
+            return searchBox.mouseClicked(mouseX, mouseY, button);
+        }
         if (button == 0 && tabs.click(leftPos, topPos, imageWidth, mouseX, mouseY)) {
             return true;
         }

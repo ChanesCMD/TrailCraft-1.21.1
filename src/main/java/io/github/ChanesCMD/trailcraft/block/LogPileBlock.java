@@ -3,6 +3,8 @@ package io.github.ChanesCMD.trailcraft.block;
 import com.mojang.serialization.MapCodec;
 import io.github.ChanesCMD.trailcraft.block.entity.LogPileBlockEntity;
 import io.github.ChanesCMD.trailcraft.init.ModBlockEntities;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -131,6 +133,20 @@ public class LogPileBlock extends BaseEntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new LogPileBlockEntity(pos, state);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!(level.getBlockEntity(pos) instanceof LogPileBlockEntity pile) || !pile.isLit()) {
+            return;
+        }
+        double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.8;
+        double y = pos.getY() + 0.75 + random.nextDouble() * 0.5;
+        double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.8;
+        level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 0, 0.025, 0);
+        if (random.nextInt(3) == 0) {
+            level.addParticle(ParticleTypes.SMOKE, x, y + 0.2, z, 0, 0.01, 0);
+        }
     }
 
     @Nullable

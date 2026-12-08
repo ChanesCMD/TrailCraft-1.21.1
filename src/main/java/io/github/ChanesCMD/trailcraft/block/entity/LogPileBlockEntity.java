@@ -205,6 +205,10 @@ public class LogPileBlockEntity extends BlockEntity {
         return true;
     }
 
+    public boolean isLit() {
+        return lit;
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, LogPileBlockEntity pile) {
         pile.tick(level, pos);
     }

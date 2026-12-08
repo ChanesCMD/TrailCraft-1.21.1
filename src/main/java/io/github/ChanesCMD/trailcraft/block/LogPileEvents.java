@@ -53,6 +53,26 @@ public final class LogPileEvents {
         BlockPos pos = event.getPos();
         BlockState target = level.getBlockState(pos);
         if (target.getBlock() instanceof LogPileBlock) {
+            // Shift+ПКМ по верхней грани — поставить ещё одну поленницу сверху.
+            if (event.getFace() == Direction.UP) {
+                BlockPos above = pos.above();
+                BlockState pileState = ModBlocks.LOG_PILE.get().defaultBlockState()
+                        .setValue(LogPileBlock.AXIS, player.getDirection().getAxis());
+                if (level.getBlockState(above).canBeReplaced()
+                        && level.isUnobstructed(pileState, above, CollisionContext.of(player))
+                        && player.mayUseItemAt(above, Direction.UP, stack)) {
+                    if (!level.isClientSide) {
+                        level.setBlock(above, pileState, 3);
+                        if (level.getBlockEntity(above) instanceof LogPileBlockEntity pile) {
+                            pile.insert(stack, 1);
+                        }
+                        consume(player, stack);
+                        level.playSound(null, above, pileState.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.8f, 1.0f);
+                    }
+                    finish(event, level);
+                    return;
+                }
+            }
             if (!(level.getBlockEntity(pos) instanceof LogPileBlockEntity pile) || pile.room(stack, 1) <= 0) {
                 return;
             }
