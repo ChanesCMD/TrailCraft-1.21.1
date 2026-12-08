@@ -102,7 +102,7 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
         ClientPacketListener connection = mc.getConnection();
         if (connection != null) {
             SessionSearchTrees trees = connection.searchTrees();
-            CreativeModeTabs.allTabs().stream().filter(CreativeModeTab::hasSearchBar).forEach(t -> {
+            CreativeModeTabs.allTabs().forEach(t -> {
                 List<ItemStack> list = List.copyOf(t.getDisplayItems());
                 trees.updateCreativeTooltips(registries, list, CreativeModeTabSearchRegistry.getNameSearchKey(t));
                 trees.updateCreativeTags(list, CreativeModeTabSearchRegistry.getTagSearchKey(t));
@@ -179,21 +179,14 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
         lastTab = next;
         menu.items.clear();
         clearDraggingState();
-        if (tab.hasSearchBar()) {
-            searchBox.setVisible(true);
-            searchBox.setCanLoseFocus(false);
-            searchBox.setFocused(true);
-            if (changed && clearSearch) {
-                searchBox.setValue("");
-            }
-            refreshSearchResults();
-        } else {
-            searchBox.setVisible(false);
-            searchBox.setCanLoseFocus(true);
-            searchBox.setFocused(false);
+        // Строка поиска видна всегда, но фокус получает только по ЛКМ.
+        searchBox.setVisible(true);
+        searchBox.setCanLoseFocus(true);
+        searchBox.setFocused(false);
+        if (changed && clearSearch) {
             searchBox.setValue("");
-            menu.items.addAll(tab.getDisplayItems());
         }
+        refreshSearchResults();
         scrollOffs = 0;
         menu.scrollTo(0);
     }
@@ -245,9 +238,7 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
         for (Slot slot : menu.slots) {
             UiDraw.slot(g, x + slot.x - 1, y + slot.y - 1);
         }
-        if (tab.hasSearchBar()) {
-            UiDraw.frame(g, x + SEARCH_X, y + 4, SEARCH_W, 12, 0xFF373737, 0xFFFFFFFF, 0xFF000000);
-        }
+        UiDraw.frame(g, x + SEARCH_X, y + 4, SEARCH_W, 12, 0xFF373737, 0xFFFFFFFF, 0xFF000000);
         // полоса прокрутки
         int sx = x + SCROLL_X, sy = y + GRID_Y - 1;
         UiDraw.frame(g, sx - 1, sy, SCROLL_W + 2, SCROLL_H + 1, 0xFF373737, 0xFFFFFFFF, 0xFF8B8B8B);
@@ -341,7 +332,7 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
 
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
-        if (ignoreTextInput || !tab.hasSearchBar()) {
+        if (ignoreTextInput || !searchBox.isFocused()) {
             return false;
         }
         String before = searchBox.getValue();
@@ -357,16 +348,7 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         ignoreTextInput = false;
-        if (!tab.hasSearchBar()) {
-            // клавиша чата — к поиску, как в ванильном креативе
-            if (minecraft.options.keyChat.matches(keyCode, scanCode)) {
-                ignoreTextInput = true;
-                showTab(CreativeModeTabs.searchTab(), true);
-                rebuildWidgets();
-                return true;
-            }
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
+        // T больше не переключает на вкладку поиска: ввод только после клика по строке.
         boolean numberOnItem = (hoveredSlot == null || hoveredSlot.container != menu.grid || hoveredSlot.hasItem())
                 && com.mojang.blaze3d.platform.InputConstants.getKey(keyCode, scanCode).getNumericKeyValue().isPresent();
         if (numberOnItem && checkHotbarKeyPressed(keyCode, scanCode)) {
