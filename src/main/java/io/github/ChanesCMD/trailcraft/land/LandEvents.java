@@ -80,10 +80,11 @@ public final class LandEvents {
 
     @SubscribeEvent
     public static void onMobGriefing(EntityMobGriefingEvent event) {
-        if (event.getEntity().level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+        if (!(event.getEntity().level() instanceof ServerLevel level)
+                || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
             return;
         }
-        LandData data = LandData.get((ServerLevel) event.getEntity().level());
+        LandData data = LandData.get(level);
         if (!LandFlags.allowed(data, event.getEntity().getBlockX(), event.getEntity().getBlockY(),
                 event.getEntity().getBlockZ(), LandFlag.MOB_GRIEFING)) {
             event.setCanGrief(false);
@@ -93,10 +94,11 @@ public final class LandEvents {
     @SubscribeEvent
     public static void onItemToss(ItemTossEvent event) {
         Player player = event.getPlayer();
-        if (player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+        if (!(player.level() instanceof ServerLevel level)
+                || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
             return;
         }
-        LandData data = LandData.get((ServerLevel) player.level());
+        LandData data = LandData.get(level);
         if (!LandPermissions.canLoot(player, player.blockPosition(), LandFlag.ITEM_DROP)) {
             event.setCanceled(true);
         }
