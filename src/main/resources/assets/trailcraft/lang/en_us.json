@@ -1520,5 +1520,13 @@
   "tooltip.trailcraft.food.stale": "Stale: spoils in %s days",
   "tooltip.trailcraft.food.spoiled": "Spoiled",
   "message.trailcraft.food.spoiled": "This food is spoiled",
-  "message.trailcraft.food.stale": "The food is stale — reduced nutrition"
+  "message.trailcraft.food.stale": "The food is stale — reduced nutrition",
+  "block.trailcraft.cellar_wall_earth": "Framed Earth",
+  "block.trailcraft.cellar_wall_wood": "Wooden Cellar Wall",
+  "block.trailcraft.cellar_wall_stone": "Stone Cellar Wall",
+  "block.trailcraft.cellar_wall_brick": "Brick Cellar Wall",
+  "block.trailcraft.cellar_wall_insulated": "Insulated Brick Wall",
+  "block.trailcraft.cellar_vent": "Cellar Vent",
+  "block.trailcraft.cellar_door": "Cellar Door",
+  "block.trailcraft.cellar_shelf": "Cellar Shelf"
 }

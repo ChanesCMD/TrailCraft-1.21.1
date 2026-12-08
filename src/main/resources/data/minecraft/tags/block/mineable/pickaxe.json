@@ -115,6 +115,9 @@
     "trailcraft:reinforced_bricks_sandstone",
     "trailcraft:reinforced_bricks_shale",
     "trailcraft:large_bloomery",
-    "trailcraft:stone_anvil"
+    "trailcraft:stone_anvil",
+    "trailcraft:cellar_wall_stone",
+    "trailcraft:cellar_wall_brick",
+    "trailcraft:cellar_vent"
   ]
 }

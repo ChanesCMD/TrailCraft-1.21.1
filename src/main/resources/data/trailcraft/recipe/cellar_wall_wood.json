@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PPP",
+    "PPP"
+  ],
+  "key": {
+    "P": "minecraft:oak_planks"
+  },
+  "result": {
+    "id": "trailcraft:cellar_wall_wood",
+    "count": 1
+  }
+}

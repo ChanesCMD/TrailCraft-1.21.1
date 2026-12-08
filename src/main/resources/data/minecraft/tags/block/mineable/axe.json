@@ -419,6 +419,9 @@
     "trailcraft:walnut_barrel",
     "trailcraft:alder_barrel",
     "trailcraft:amadzu_barrel",
-    "trailcraft:log_pile"
+    "trailcraft:log_pile",
+    "trailcraft:cellar_wall_wood",
+    "trailcraft:cellar_door",
+    "trailcraft:cellar_shelf"
   ]
 }

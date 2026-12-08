@@ -4,6 +4,7 @@ import io.github.ChanesCMD.trailcraft.block.entity.WaterBarrelBlockEntity;
 import io.github.ChanesCMD.trailcraft.block.entity.CoalBurnerBlockEntity;
 import io.github.ChanesCMD.trailcraft.block.entity.WoodChestBlockEntity;
 import io.github.ChanesCMD.trailcraft.block.entity.LogPileBlockEntity;
+import io.github.ChanesCMD.trailcraft.block.entity.CellarShelfBlockEntity;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -44,6 +45,9 @@ public final class ModBlockEntities {
     /** Поленница: 4 слота брёвен (LogPileBlockEntity). */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LogPileBlockEntity>> LOG_PILE = BLOCK_ENTITIES.register("log_pile",
             () -> BlockEntityType.Builder.of(LogPileBlockEntity::new, ModBlocks.LOG_PILE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CellarShelfBlockEntity>> CELLAR_SHELF = BLOCK_ENTITIES.register("cellar_shelf",
+            () -> BlockEntityType.Builder.of(CellarShelfBlockEntity::new, ModBlocks.CELLAR_SHELF.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoalBurnerBlockEntity>> COAL_BURNER = BLOCK_ENTITIES.register("coal_burner",
             () -> BlockEntityType.Builder.of(CoalBurnerBlockEntity::new, ModBlocks.COAL_BURNER.get()).build(null));

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trailcraft:block/cellar_shelf",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "trailcraft:block/cellar_shelf",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trailcraft:block/cellar_shelf",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trailcraft:block/cellar_shelf",
+      "y": 270
+    }
+  }
+}

@@ -1520,5 +1520,13 @@
   "tooltip.trailcraft.food.stale": "Залежалая: испортится через %s дн.",
   "tooltip.trailcraft.food.spoiled": "Испорченная",
   "message.trailcraft.food.spoiled": "Эта еда испорчена",
-  "message.trailcraft.food.stale": "Еда залежалая — питательность снижена"
+  "message.trailcraft.food.stale": "Еда залежалая — питательность снижена",
+  "block.trailcraft.cellar_wall_earth": "Земля в обрешётке",
+  "block.trailcraft.cellar_wall_wood": "Деревянная стена погреба",
+  "block.trailcraft.cellar_wall_stone": "Каменная кладка погреба",
+  "block.trailcraft.cellar_wall_brick": "Кирпичная стена погреба",
+  "block.trailcraft.cellar_wall_insulated": "Утеплённая кирпичная стена",
+  "block.trailcraft.cellar_vent": "Вентиляция погреба",
+  "block.trailcraft.cellar_door": "Дверь погреба",
+  "block.trailcraft.cellar_shelf": "Полка погреба"
 }

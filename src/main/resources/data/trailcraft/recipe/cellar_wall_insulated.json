@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BWB",
+    "WBW",
+    "BWB"
+  ],
+  "key": {
+    "B": "trailcraft:cellar_wall_brick",
+    "W": "minecraft:white_wool"
+  },
+  "result": {
+    "id": "trailcraft:cellar_wall_insulated",
+    "count": 1
+  }
+}

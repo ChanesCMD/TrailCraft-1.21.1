@@ -302,6 +302,15 @@ public class ModItems {
     public static final DeferredItem<BlockItem> STRAW_BLOCK = ITEMS.registerSimpleBlockItem("straw_block", ModBlocks.STRAW_BLOCK);
     public static final DeferredItem<BlockItem> CHARCOAL_LAYER = ITEMS.registerSimpleBlockItem("charcoal_layer", ModBlocks.CHARCOAL_LAYER);
     public static final DeferredItem<BlockItem> STRAW_BED = ITEMS.registerSimpleBlockItem("straw_bed", ModBlocks.STRAW_BED);
+    public static final DeferredItem<BlockItem> CELLAR_WALL_EARTH = ITEMS.registerSimpleBlockItem("cellar_wall_earth", ModBlocks.CELLAR_WALL_EARTH);
+    public static final DeferredItem<BlockItem> CELLAR_WALL_WOOD = ITEMS.registerSimpleBlockItem("cellar_wall_wood", ModBlocks.CELLAR_WALL_WOOD);
+    public static final DeferredItem<BlockItem> CELLAR_WALL_STONE = ITEMS.registerSimpleBlockItem("cellar_wall_stone", ModBlocks.CELLAR_WALL_STONE);
+    public static final DeferredItem<BlockItem> CELLAR_WALL_BRICK = ITEMS.registerSimpleBlockItem("cellar_wall_brick", ModBlocks.CELLAR_WALL_BRICK);
+    public static final DeferredItem<BlockItem> CELLAR_WALL_INSULATED = ITEMS.registerSimpleBlockItem("cellar_wall_insulated", ModBlocks.CELLAR_WALL_INSULATED);
+    public static final DeferredItem<BlockItem> CELLAR_VENT = ITEMS.registerSimpleBlockItem("cellar_vent", ModBlocks.CELLAR_VENT);
+    public static final DeferredItem<DoubleHighBlockItem> CELLAR_DOOR = ITEMS.registerItem("cellar_door",
+            props -> new DoubleHighBlockItem(ModBlocks.CELLAR_DOOR.get(), props));
+    public static final DeferredItem<BlockItem> CELLAR_SHELF = ITEMS.registerSimpleBlockItem("cellar_shelf", ModBlocks.CELLAR_SHELF);
 
     // === ОПОРЫ ===
     /** Опора: стойка столбом до 3 блоков, а по боку другой опоры — перекладина (SupportItem). */

@@ -129,6 +129,14 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CHARCOAL_LAYER);
                         output.accept(ModItems.WOODEN_SUPPORT);
                         output.accept(ModItems.IRON_SUPPORT);
+                        output.accept(ModItems.CELLAR_WALL_EARTH);
+                        output.accept(ModItems.CELLAR_WALL_WOOD);
+                        output.accept(ModItems.CELLAR_WALL_STONE);
+                        output.accept(ModItems.CELLAR_WALL_BRICK);
+                        output.accept(ModItems.CELLAR_WALL_INSULATED);
+                        output.accept(ModItems.CELLAR_VENT);
+                        output.accept(ModItems.CELLAR_DOOR);
+                        output.accept(ModItems.CELLAR_SHELF);
                         output.accept(ModItems.MINI_PRECISION_MECHANISM);
                         output.accept(ModItems.THERMOMETER);
                         ModItems.COINS.forEach(output::accept);

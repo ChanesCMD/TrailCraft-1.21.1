@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "DSD",
+    "SDS",
+    "DSD"
+  ],
+  "key": {
+    "D": "minecraft:dirt",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "trailcraft:cellar_wall_earth",
+    "count": 1
+  }
+}

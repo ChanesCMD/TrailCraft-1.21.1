@@ -42,6 +42,9 @@ import io.github.ChanesCMD.trailcraft.block.GrassPlantBlock;
 import io.github.ChanesCMD.trailcraft.block.CattailBlock;
 import io.github.ChanesCMD.trailcraft.block.ColumbineBlock;
 import io.github.ChanesCMD.trailcraft.block.StoneAnvilBlock;
+import io.github.ChanesCMD.trailcraft.block.CellarShelfBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import io.github.ChanesCMD.trailcraft.block.ThermometerBlock;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -535,6 +538,25 @@ public class ModBlocks {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0f, 6.0f).sound(SoundType.METAL).noOcclusion()
                 .pushReaction(PushReaction.DESTROY);
     }
+
+    // === ПОГРЕБ: 5 материалов стен, вентиляция, дверь и полка ===
+    public static final DeferredBlock<Block> CELLAR_WALL_EARTH = BLOCKS.registerSimpleBlock("cellar_wall_earth",
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(1.0f).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<Block> CELLAR_WALL_WOOD = BLOCKS.registerSimpleBlock("cellar_wall_wood",
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD));
+    public static final DeferredBlock<Block> CELLAR_WALL_STONE = BLOCKS.registerSimpleBlock("cellar_wall_stone",
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0f, 9.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> CELLAR_WALL_BRICK = BLOCKS.registerSimpleBlock("cellar_wall_brick",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(2.5f, 8.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> CELLAR_WALL_INSULATED = BLOCKS.registerSimpleBlock("cellar_wall_insulated",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.0f, 6.0f).sound(SoundType.WOOL));
+    public static final DeferredBlock<Block> CELLAR_VENT = BLOCKS.registerSimpleBlock("cellar_vent",
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5f).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<DoorBlock> CELLAR_DOOR = BLOCKS.registerBlock("cellar_door",
+            props -> new DoorBlock(BlockSetType.OAK, props),
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
+    public static final DeferredBlock<Block> CELLAR_SHELF = BLOCKS.registerBlock("cellar_shelf",
+            CellarShelfBlock::new, CellarShelfBlock.shelfProperties());
 
     private static DeferredBlock<Block> registerBackpack(String name, MapColor color) {
         return BLOCKS.registerBlock(name, BackpackBlock::new,
