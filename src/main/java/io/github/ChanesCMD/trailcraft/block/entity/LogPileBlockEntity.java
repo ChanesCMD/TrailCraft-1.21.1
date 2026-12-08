@@ -216,7 +216,7 @@ public class LogPileBlockEntity extends BlockEntity {
         for (Direction direction : Direction.values()) {
             if (direction == Direction.UP) continue;
             BlockPos neighbor = pos.relative(direction);
-            if (!level.getBlockState(neighbor).isSolidRender(level, neighbor)) {
+            if (!solidCover(level, neighbor)) {
                 return false;
             }
         }
@@ -224,8 +224,7 @@ public class LogPileBlockEntity extends BlockEntity {
         if (source) {
             return above.is(io.github.ChanesCMD.trailcraft.init.ModBlocks.STRAW_BLOCK.get());
         }
-        return above.is(io.github.ChanesCMD.trailcraft.init.ModBlocks.LOG_PILE.get())
-                || above.isSolidRender(level, pos.above());
+        return solidCover(level, pos.above());
     }
 
     public boolean isLit() {
@@ -252,12 +251,18 @@ public class LogPileBlockEntity extends BlockEntity {
 
     private boolean fullyCovered(Level level, BlockPos pos) {
         for (Direction direction : Direction.values()) {
-            BlockPos neighbor = pos.relative(direction);
-            if (!level.getBlockState(neighbor).isSolidRender(level, neighbor)) {
+            if (!solidCover(level, pos.relative(direction))) {
                 return false;
             }
         }
         return true;
+    }
+
+    /** Поленница невидима, но как сосед она тоже перекрывает доступ воздуха. */
+    private static boolean solidCover(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof io.github.ChanesCMD.trailcraft.block.LogPileBlock
+                || state.isSolidRender(level, pos);
     }
 
     private void finish(Level level, BlockPos pos) {
