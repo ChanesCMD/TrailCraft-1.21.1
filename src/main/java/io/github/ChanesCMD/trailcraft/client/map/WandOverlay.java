@@ -30,9 +30,6 @@ import java.util.Set;
 public final class WandOverlay {
     private static final int PRIVATE_PIXELS = 2;
     private static final int ROOM_PIXELS = 1;
-    /** Длина штриха в блоках: 6/8 блока у города, 8/8 у государства. Хвост не едет за камерой. */
-    private static final double CITY_DASH = 0.75;
-    private static final double STATE_DASH = 1.0;
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
@@ -131,55 +128,42 @@ public final class WandOverlay {
                 }
                 boolean city = area.kind() == 1;
                 int pixels = city ? 3 : 4;
-                double dash = city ? CITY_DASH : STATE_DASH;
                 float r = city ? 0.65f : 1.0f;
                 float g = city ? 0.25f : 0.55f;
                 float b = city ? 1.0f : 0.05f;
                 int x1 = area.minX(), z1 = area.minZ();
                 int x2 = area.maxX() + 1, z2 = area.maxZ() + 1;
                 if (!cells.contains(key(area.minX(), area.minZ() - size))) {
-                    groundDashes(thick, pose, cam, lineY, x1, z1, x2, z1, pixels, dash, r, g, b);
+                    groundLine(thick, pose, cam, lineY, x1, z1, x2, z1, pixels, r, g, b);
                 }
                 if (!cells.contains(key(area.minX(), area.minZ() + size))) {
-                    groundDashes(thick, pose, cam, lineY, x1, z2, x2, z2, pixels, dash, r, g, b);
+                    groundLine(thick, pose, cam, lineY, x1, z2, x2, z2, pixels, r, g, b);
                 }
                 if (!cells.contains(key(area.minX() - size, area.minZ()))) {
-                    groundDashes(thick, pose, cam, lineY, x1, z1, x1, z2, pixels, dash, r, g, b);
+                    groundLine(thick, pose, cam, lineY, x1, z1, x1, z2, pixels, r, g, b);
                 }
                 if (!cells.contains(key(area.minX() + size, area.minZ()))) {
-                    groundDashes(thick, pose, cam, lineY, x2, z1, x2, z2, pixels, dash, r, g, b);
+                    groundLine(thick, pose, cam, lineY, x2, z1, x2, z2, pixels, r, g, b);
                 }
             }
         }
     }
 
-    private static void groundDashes(VertexConsumer thick, PoseStack pose, Vec3 cam, double lineY,
-                                     double x1, double z1, double x2, double z2,
-                                     int pixels, double dash, float r, float g, float b) {
-        double length = Math.hypot(x2 - x1, z2 - z1);
-        if (length < 0.01) {
-            return;
-        }
+    private static void groundLine(VertexConsumer thick, PoseStack pose, Vec3 cam, double lineY,
+                                   double x1, double z1, double x2, double z2,
+                                   int pixels, float r, float g, float b) {
         double midX = (x1 + x2) / 2.0, midZ = (z1 + z2) / 2.0;
         double pxPerBlock = pixelsPerBlock(cam, midX, lineY, midZ);
         double halfWidth = Math.max(0.02, pixels / pxPerBlock / 2.0);
         double halfHeight = Math.max(0.12, halfWidth);
-        double step = dash * 2.0;
-        for (double t = 0; t < length; t += step) {
-            double e = Math.min(length, t + dash);
-            double ax = x1 + (x2 - x1) * (t / length);
-            double az = z1 + (z2 - z1) * (t / length);
-            double bx = x1 + (x2 - x1) * (e / length);
-            double bz = z1 + (z2 - z1) * (e / length);
-            if (Math.abs(bx - ax) > Math.abs(bz - az)) {
-                LevelRenderer.addChainedFilledBoxVertices(pose, thick,
-                        Math.min(ax, bx), lineY - halfHeight, az - halfWidth,
-                        Math.max(ax, bx), lineY + halfHeight, az + halfWidth, r, g, b, 0.95f);
-            } else {
-                LevelRenderer.addChainedFilledBoxVertices(pose, thick,
-                        ax - halfWidth, lineY - halfHeight, Math.min(az, bz),
-                        ax + halfWidth, lineY + halfHeight, Math.max(az, bz), r, g, b, 0.95f);
-            }
+        if (Math.abs(x2 - x1) > Math.abs(z2 - z1)) {
+            LevelRenderer.addChainedFilledBoxVertices(pose, thick,
+                    Math.min(x1, x2), lineY - halfHeight, z1 - halfWidth,
+                    Math.max(x1, x2), lineY + halfHeight, z1 + halfWidth, r, g, b, 0.95f);
+        } else {
+            LevelRenderer.addChainedFilledBoxVertices(pose, thick,
+                    x1 - halfWidth, lineY - halfHeight, Math.min(z1, z2),
+                    x1 + halfWidth, lineY + halfHeight, Math.max(z1, z2), r, g, b, 0.95f);
         }
     }
 
