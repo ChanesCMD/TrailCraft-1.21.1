@@ -141,7 +141,7 @@ public class LogPileBlock extends BaseEntityBlock {
             return;
         }
         double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.8;
-        double y = pos.getY() + 0.75 + random.nextDouble() * 0.5;
+        double y = pos.getY() + 1.75 + random.nextDouble() * 0.5;
         double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.8;
         level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 0, 0.025, 0);
         if (random.nextInt(3) == 0) {
