@@ -180,29 +180,52 @@ public class LogPileBlockEntity extends BlockEntity {
         return -1;
     }
 
-    /** Поджечь поленницу: бока и низ должны быть закрыты, сверху пока воздух/огонь. */
-    public boolean tryIgnite(Level level, BlockPos pos) {
-        if (lit || finished || isEmpty()) {
+    /** Поджечь все связанные поленницы: одна солома запускает общий пиролиз. */
+    public boolean tryIgnite(Level level, BlockPos sourcePos) {
+        java.util.List<LogPileBlockEntity> cluster = new java.util.ArrayList<>();
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        queue.add(sourcePos);
+        while (!queue.isEmpty() && cluster.size() < 64) {
+            BlockPos pos = queue.poll();
+            if (!seen.add(pos)) continue;
+            if (!(level.getBlockState(pos).getBlock() instanceof io.github.ChanesCMD.trailcraft.block.LogPileBlock)) continue;
+            if (!(level.getBlockEntity(pos) instanceof LogPileBlockEntity pile) || pile.lit || pile.finished
+                    || pile.isEmpty()) continue;
+            if (!pile.canSmolder(level, pos, pos.equals(sourcePos))) {
+                return false;
+            }
+            cluster.add(pile);
+            for (Direction direction : Direction.values()) {
+                queue.add(pos.relative(direction));
+            }
+        }
+        if (cluster.isEmpty()) {
             return false;
         }
+        for (LogPileBlockEntity pile : cluster) {
+            pile.lit = true;
+            pile.pyrolysis = 0;
+            pile.changed();
+        }
+        return true;
+    }
+
+    /** Бока и низ закрыты; сверху — солома у источника, у остальных — твёрдое укрытие. */
+    private boolean canSmolder(Level level, BlockPos pos, boolean source) {
         for (Direction direction : Direction.values()) {
-            if (direction == Direction.UP) {
-                continue;
-            }
+            if (direction == Direction.UP) continue;
             BlockPos neighbor = pos.relative(direction);
             if (!level.getBlockState(neighbor).isSolidRender(level, neighbor)) {
                 return false;
             }
         }
         BlockState above = level.getBlockState(pos.above());
-        // Пиролиз начинается только через солому в верхней дырке.
-        if (!above.is(io.github.ChanesCMD.trailcraft.init.ModBlocks.STRAW_BLOCK.get())) {
-            return false;
+        if (source) {
+            return above.is(io.github.ChanesCMD.trailcraft.init.ModBlocks.STRAW_BLOCK.get());
         }
-        lit = true;
-        pyrolysis = 0;
-        changed();
-        return true;
+        return above.is(io.github.ChanesCMD.trailcraft.init.ModBlocks.LOG_PILE.get())
+                || above.isSolidRender(level, pos.above());
     }
 
     public boolean isLit() {

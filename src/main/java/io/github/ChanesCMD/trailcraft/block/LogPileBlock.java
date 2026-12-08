@@ -4,6 +4,8 @@ import com.mojang.serialization.MapCodec;
 import io.github.ChanesCMD.trailcraft.block.entity.LogPileBlockEntity;
 import io.github.ChanesCMD.trailcraft.init.ModBlockEntities;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -146,6 +148,10 @@ public class LogPileBlock extends BaseEntityBlock {
         level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 0, 0.025, 0);
         if (random.nextInt(3) == 0) {
             level.addParticle(ParticleTypes.SMOKE, x, y + 0.2, z, 0, 0.01, 0);
+        }
+        if (random.nextInt(30) == 0) {
+            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 1.6, pos.getZ() + 0.5,
+                    SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 0.25f, 0.8f + random.nextFloat() * 0.4f, false);
         }
     }
 
