@@ -1,7 +1,10 @@
 package io.github.ChanesCMD.trailcraft.block.entity;
 
 import io.github.ChanesCMD.trailcraft.init.ModBlockEntities;
+import io.github.ChanesCMD.trailcraft.init.ModOres;
 import io.github.ChanesCMD.trailcraft.init.ModTags;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -35,6 +38,11 @@ public class LogPileBlockEntity extends BlockEntity {
     public static final int THICK_CAPACITY = 4, THIN_CAPACITY = 16;
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+    /** Сколько тиков поленница уже тлеет без доступа воздуха. */
+    public static final int PYROLYSIS_TICKS = 2400;
+    private boolean lit;
+    private int pyrolysis;
+    private boolean finished;
 
 
     public LogPileBlockEntity(BlockPos pos, BlockState state) {
@@ -171,6 +179,78 @@ public class LogPileBlockEntity extends BlockEntity {
         return -1;
     }
 
+    /** Поджечь поленницу: бока и низ должны быть закрыты, сверху пока воздух/огонь. */
+    public boolean tryIgnite(Level level, BlockPos pos) {
+        if (lit || finished || isEmpty()) {
+            return false;
+        }
+        for (Direction direction : Direction.values()) {
+            if (direction == Direction.UP) {
+                continue;
+            }
+            BlockPos neighbor = pos.relative(direction);
+            if (!level.getBlockState(neighbor).isSolidRender(level, neighbor)) {
+                return false;
+            }
+        }
+        BlockState above = level.getBlockState(pos.above());
+        if (!above.isAir() && !above.is(Blocks.FIRE)) {
+            return false;
+        }
+        lit = true;
+        pyrolysis = 0;
+        if (above.isAir()) {
+            level.setBlockAndUpdate(pos.above(), Blocks.FIRE.defaultBlockState());
+        }
+        changed();
+        return true;
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, LogPileBlockEntity pile) {
+        pile.tick(level, pos);
+    }
+
+    private void tick(Level level, BlockPos pos) {
+        if (!lit || finished) {
+            return;
+        }
+        // Огонь сверху закрыт землёй/камнем — доступ воздуха перекрыт.
+        if (!fullyCovered(level, pos)) {
+            return;
+        }
+        pyrolysis++;
+        if (pyrolysis >= PYROLYSIS_TICKS) {
+            finish(level, pos);
+        }
+    }
+
+    private boolean fullyCovered(Level level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockPos neighbor = pos.relative(direction);
+            if (!level.getBlockState(neighbor).isSolidRender(level, neighbor)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void finish(Level level, BlockPos pos) {
+        finished = true;
+        lit = false;
+        int logs = 0;
+        for (ItemStack stack : items) {
+            logs += stack.getCount();
+        }
+        items.clear();
+        int remaining = logs;
+        while (remaining > 0) {
+            int count = Math.min(64, remaining);
+            Block.popResource(level, pos, new ItemStack(ModOres.CHARCOAL.get(), count));
+            remaining -= count;
+        }
+        level.removeBlock(pos, false);
+    }
+
     public void dropAll(Level level, BlockPos pos) {
         Containers.dropContents(level, pos, items);
         items.clear();
@@ -187,6 +267,9 @@ public class LogPileBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, items, registries);
+        tag.putBoolean("Lit", lit);
+        tag.putInt("Pyrolysis", pyrolysis);
+        tag.putBoolean("Finished", finished);
     }
 
     @Override
@@ -194,6 +277,9 @@ public class LogPileBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         items.clear();
         ContainerHelper.loadAllItems(tag, items, registries);
+        lit = tag.getBoolean("Lit");
+        pyrolysis = tag.getInt("Pyrolysis");
+        finished = tag.getBoolean("Finished");
     }
 
     @Override

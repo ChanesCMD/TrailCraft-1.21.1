@@ -1,16 +1,244 @@
 {
   "multipart": [
     {
-      "when": {"part": "0"},
-      "apply": {"model": "trailcraft:block/high_dense_grass_bottom"}
+      "when": {
+        "part": "0"
+      },
+      "apply": {
+        "model": "trailcraft:block/high_dense_grass_bottom"
+      }
     },
     {
-      "when": {"part": "1"},
-      "apply": {"model": "trailcraft:block/high_dense_grass_middle"}
+      "when": {
+        "part": "0",
+        "snow": "1"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height2"
+      }
     },
     {
-      "when": {"part": "2"},
-      "apply": {"model": "trailcraft:block/high_dense_grass_top"}
+      "when": {
+        "part": "0",
+        "snow": "2"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height4"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "snow": "3"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height6"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "snow": "4"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height8"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "snow": "5"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height10"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "snow": "6"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height12"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "snow": "7"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height14"
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "snow": "8"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_block"
+      }
+    },
+    {
+      "when": {
+        "part": "1"
+      },
+      "apply": {
+        "model": "trailcraft:block/high_dense_grass_middle"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "snow": "1"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height2"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "snow": "2"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height4"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "snow": "3"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height6"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "snow": "4"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height8"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "snow": "5"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height10"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "snow": "6"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height12"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "snow": "7"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height14"
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "snow": "8"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_block"
+      }
+    },
+    {
+      "when": {
+        "part": "2"
+      },
+      "apply": {
+        "model": "trailcraft:block/high_dense_grass_top"
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "snow": "1"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height2"
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "snow": "2"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height4"
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "snow": "3"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height6"
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "snow": "4"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height8"
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "snow": "5"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height10"
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "snow": "6"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height12"
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "snow": "7"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height14"
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "snow": "8"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_block"
+      }
     }
   ]
 }

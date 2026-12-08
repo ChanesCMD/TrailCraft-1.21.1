@@ -59,6 +59,19 @@ public final class SnowCover {
      * половины — побелевшую модель; считается и тает снег по нижней половине.
      */
     public static void set(ServerLevel level, BlockPos pos, BlockState state, int layers) {
+        // Высокая густая трава состоит из трёх блоков: снег и побеление нужны всем трём.
+        if (state.getBlock() instanceof HighDenseGrassBlock) {
+            int part = state.getValue(HighDenseGrassBlock.PART);
+            BlockPos base = pos.below(part);
+            for (int i = 0; i < 3; i++) {
+                BlockPos at = base.above(i);
+                BlockState partState = level.getBlockState(at);
+                if (partState.is(state.getBlock()) && partState.hasProperty(SNOW)) {
+                    level.setBlockAndUpdate(at, partState.setValue(SNOW, layers));
+                }
+            }
+            return;
+        }
         level.setBlockAndUpdate(pos, state.setValue(SNOW, layers));
         if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
                 && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER) {

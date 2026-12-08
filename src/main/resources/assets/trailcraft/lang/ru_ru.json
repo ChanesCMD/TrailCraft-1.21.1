@@ -1513,5 +1513,6 @@
   "commands.trailcraft.land.state.enclave_touch": "Анклав не может касаться другого анклава или государства",
   "commands.trailcraft.land.state.enclave_far": "Анклав дальше 4 секторов от государства",
   "commands.trailcraft.land.state.enclave_limit": "У государства уже 5 анклавов",
-  "commands.trailcraft.land.state.enclave_created": "Анклав создан"
+  "commands.trailcraft.land.state.enclave_created": "Анклав создан",
+  "message.trailcraft.firestarter.pile_need_cover": "Накрой поленницу с боков и снизу, оставь верх открытым для огня"
 }

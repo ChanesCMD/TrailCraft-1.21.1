@@ -20,7 +20,6 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.runtime.IJeiRuntime;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.recipe.RecipeType;
@@ -117,27 +116,6 @@ public class TrailJeiPlugin implements IModPlugin {
         // Намеренно пусто.
     }
 
-    private static <T> void hideAll(IRecipeManager recipes, mezz.jei.api.recipe.RecipeType<T> type) {
-        recipes.hideRecipes(type, recipes.createRecipeLookup(type).get().toList());
-    }
-
-    /** Все предметы — ванильные (minecraft). */
-    private static boolean vanilla(List<ItemStack> stacks) {
-        return !stacks.isEmpty() && stacks.stream().allMatch(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals("minecraft"));
-    }
-
-    /** Рецепты автоматического сжатия Create, которые дают верстак (4 малые доски — верстак). */
-    private static <T> void hideWorkbenches(IRecipeManager recipes, RecipeType<T> type) {
-        var access = net.minecraft.client.Minecraft.getInstance().level == null ? null
-                : net.minecraft.client.Minecraft.getInstance().level.registryAccess();
-        if (access == null) return;
-        List<T> found = recipes.createRecipeLookup(type).get().filter(r -> {
-            Object recipe = r instanceof net.minecraft.world.item.crafting.RecipeHolder<?> holder ? holder.value() : r;
-            return recipe instanceof net.minecraft.world.item.crafting.Recipe<?> rec
-                    && rec.getResultItem(access).is(ModTags.WORKBENCHES);
-        }).toList();
-        recipes.hideRecipes(type, found);
-    }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {

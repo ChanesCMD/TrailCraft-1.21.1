@@ -4,7 +4,6 @@ import io.github.ChanesCMD.trailcraft.block.TrailCampfireBlock;
 import io.github.ChanesCMD.trailcraft.init.ModBlocks;
 import io.github.ChanesCMD.trailcraft.init.ModItems;
 import io.github.ChanesCMD.trailcraft.init.ModTags;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,10 +17,10 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -100,6 +99,22 @@ public class FirestarterItem extends Item {
     private static boolean ignite(Level level, Player player, BlockHitResult hit) {
         BlockPos clicked = hit.getBlockPos();
         BlockState clickedState = level.getBlockState(clicked);
+        // Солома: огонь занимает место самого блока, а не появляется на его грани.
+        if (clickedState.is(ModBlocks.STRAW_BLOCK.get())) {
+            level.setBlockAndUpdate(clicked, Blocks.FIRE.defaultBlockState());
+            level.playSound(null, clicked, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
+            return true;
+        }
+        // Поленница: сначала накрываем бока, поджигаем, затем накрываем огонь землёй.
+        if (clickedState.getBlock() instanceof io.github.ChanesCMD.trailcraft.block.LogPileBlock) {
+            if (level.getBlockEntity(clicked) instanceof io.github.ChanesCMD.trailcraft.block.entity.LogPileBlockEntity pile
+                    && pile.tryIgnite(level, clicked)) {
+                level.playSound(null, clicked, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
+                return true;
+            }
+            player.displayClientMessage(Component.translatable("message.trailcraft.firestarter.pile_need_cover"), true);
+            return false;
+        }
         boolean onAsh = clickedState.is(ModBlocks.CAMPFIRE.get());
         if (onAsh && TrailCampfireBlock.light(level, clicked)) {
             level.playSound(null, clicked, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
@@ -157,9 +172,4 @@ public class FirestarterItem extends Item {
         return true;
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.trailcraft.firestarter", LOGS, TrailCampfireBlock.MAX_LOGS, BRANCHES)
-                .withStyle(ChatFormatting.GRAY));
-    }
 }

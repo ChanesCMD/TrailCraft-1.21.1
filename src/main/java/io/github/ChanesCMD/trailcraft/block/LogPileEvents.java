@@ -6,9 +6,12 @@ import io.github.ChanesCMD.trailcraft.init.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -27,6 +30,27 @@ public final class LogPileEvents {
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
+        // Ванильное огниво: солома сгорает на месте блока.
+        if (stack.is(Items.FLINT_AND_STEEL) && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof LogPileBlock) {
+            if (!event.getLevel().isClientSide && event.getLevel().getBlockEntity(event.getPos()) instanceof LogPileBlockEntity pile
+                    && pile.tryIgnite(event.getLevel(), event.getPos())) {
+                event.getLevel().playSound(null, event.getPos(), SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
+                stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(event.getHand()));
+            }
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            event.setCanceled(true);
+            return;
+        }
+        if (stack.is(Items.FLINT_AND_STEEL) && event.getLevel().getBlockState(event.getPos()).is(ModBlocks.STRAW_BLOCK.get())) {
+            if (!event.getLevel().isClientSide) {
+                event.getLevel().setBlockAndUpdate(event.getPos(), net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());
+                event.getLevel().playSound(null, event.getPos(), SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
+                stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(event.getHand()));
+            }
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
+            event.setCanceled(true);
+            return;
+        }
         if (!player.isSecondaryUseActive() || !LogPileBlockEntity.accepts(stack)) {
             return;
         }

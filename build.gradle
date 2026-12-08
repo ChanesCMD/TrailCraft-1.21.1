@@ -70,7 +70,13 @@ repositories {
         }
         filter { includeGroup "e4steam" }
     }
-    // Моды с Modrinth (Seed Viewer, Genesis)
+    // GeckoLib (анимации)
+    maven {
+        name = "GeckoLib"
+        url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/"
+    }
+
+    // Моды с Modrinth (Seed Viewer)
     exclusiveContent {
         forRepository {
             maven {
@@ -182,8 +188,8 @@ dependencies {
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     // Просмотр генерации мира и биомов (только для запуска из среды разработки)
     localRuntime "maven.modrinth:seed-viewer:${seed_viewer_version}"
-    localRuntime "maven.modrinth:genesis-world-previewer-pregenerator:${genesis_version}"
-    localRuntime "maven.modrinth:architectury-api:${architectury_version}"
+    // GeckoLib — анимации сущностей/предметов
+    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     // Create — обязательная зависимость мода (в neoforge.mods.toml type="required")
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
     implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}")

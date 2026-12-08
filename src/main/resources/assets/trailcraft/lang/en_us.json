@@ -1513,5 +1513,6 @@
   "commands.trailcraft.land.state.enclave_touch": "An enclave cannot touch another enclave or the state",
   "commands.trailcraft.land.state.enclave_far": "The enclave is farther than 4 sectors from the state",
   "commands.trailcraft.land.state.enclave_limit": "The state already has 5 enclaves",
-  "commands.trailcraft.land.state.enclave_created": "Enclave created"
+  "commands.trailcraft.land.state.enclave_created": "Enclave created",
+  "message.trailcraft.firestarter.pile_need_cover": "Cover the log pile on the sides and bottom, leave the top open for fire"
 }

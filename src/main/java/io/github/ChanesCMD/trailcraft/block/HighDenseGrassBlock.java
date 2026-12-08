@@ -4,7 +4,9 @@ import com.mojang.serialization.MapCodec;
 import io.github.ChanesCMD.trailcraft.init.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -26,7 +28,7 @@ public class HighDenseGrassBlock extends BushBlock {
 
     public HighDenseGrassBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(PART, 0));
+        registerDefaultState(defaultBlockState().setValue(PART, 0).setValue(SnowCover.SNOW, 0));
     }
 
     @Override
@@ -36,7 +38,17 @@ public class HighDenseGrassBlock extends BushBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(PART);
+        builder.add(PART, SnowCover.SNOW);
+    }
+
+    @Override
+    protected boolean isRandomlyTicking(BlockState state) {
+        return SnowCover.has(state);
+    }
+
+    @Override
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        SnowCover.melt(state, level, pos, random);
     }
 
     @Override
