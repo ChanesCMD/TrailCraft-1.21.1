@@ -285,6 +285,10 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        // Любой клик вне строки поиска снимает фокус с поиска.
+        if (searchBox.isFocused() && !searchBox.isMouseOver(mouseX, mouseY)) {
+            searchBox.setFocused(false);
+        }
         if (button == 0 && searchBox.isVisible() && searchBox.isMouseOver(mouseX, mouseY)) {
             searchBox.setFocused(true);
             return searchBox.mouseClicked(mouseX, mouseY, button);
