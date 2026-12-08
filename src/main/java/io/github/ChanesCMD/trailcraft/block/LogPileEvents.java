@@ -31,18 +31,13 @@ public final class LogPileEvents {
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
         // Ванильное огниво: солома сгорает на месте блока.
-        if (stack.is(Items.FLINT_AND_STEEL) && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof LogPileBlock) {
-            if (!event.getLevel().isClientSide && event.getLevel().getBlockEntity(event.getPos()) instanceof LogPileBlockEntity pile
-                    && pile.tryIgnite(event.getLevel(), event.getPos())) {
-                event.getLevel().playSound(null, event.getPos(), SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
-                stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(event.getHand()));
-            }
-            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
-            event.setCanceled(true);
-            return;
-        }
         if (stack.is(Items.FLINT_AND_STEEL) && event.getLevel().getBlockState(event.getPos()).is(ModBlocks.STRAW_BLOCK.get())) {
             if (!event.getLevel().isClientSide) {
+                BlockPos below = event.getPos().below();
+                if (event.getLevel().getBlockState(below).getBlock() instanceof LogPileBlock
+                        && event.getLevel().getBlockEntity(below) instanceof LogPileBlockEntity pile) {
+                    pile.tryIgnite(event.getLevel(), below);
+                }
                 event.getLevel().setBlockAndUpdate(event.getPos(), net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());
                 event.getLevel().playSound(null, event.getPos(), SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
                 stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(event.getHand()));

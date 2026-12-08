@@ -99,21 +99,25 @@ public class FirestarterItem extends Item {
     private static boolean ignite(Level level, Player player, BlockHitResult hit) {
         BlockPos clicked = hit.getBlockPos();
         BlockState clickedState = level.getBlockState(clicked);
-        // Солома: огонь занимает место самого блока, а не появляется на его грани.
+        // Солома: огонь занимает место самого блока. Если она лежит на поленнице — запускаем пиролиз.
         if (clickedState.is(ModBlocks.STRAW_BLOCK.get())) {
+            BlockPos below = clicked.below();
+            if (level.getBlockState(below).getBlock() instanceof io.github.ChanesCMD.trailcraft.block.LogPileBlock
+                    && level.getBlockEntity(below) instanceof io.github.ChanesCMD.trailcraft.block.entity.LogPileBlockEntity pile) {
+                pile.tryIgnite(level, below);
+            }
             level.setBlockAndUpdate(clicked, Blocks.FIRE.defaultBlockState());
             level.playSound(null, clicked, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
             return true;
         }
-        // Поленница: сначала накрываем бока, поджигаем, затем накрываем огонь землёй.
-        if (clickedState.getBlock() instanceof io.github.ChanesCMD.trailcraft.block.LogPileBlock) {
-            if (level.getBlockEntity(clicked) instanceof io.github.ChanesCMD.trailcraft.block.entity.LogPileBlockEntity pile
-                    && pile.tryIgnite(level, clicked)) {
-                level.playSound(null, clicked, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
-                return true;
+        // Большой сыродутный горн.
+        if (clickedState.getBlock() instanceof io.github.ChanesCMD.trailcraft.smelting.LargeBloomeryBlock) {
+            if (!io.github.ChanesCMD.trailcraft.smelting.LargeBloomeryBlock.isStructureValid(level, clicked, clickedState)) {
+                return false;
             }
-            player.displayClientMessage(Component.translatable("message.trailcraft.firestarter.pile_need_cover"), true);
-            return false;
+            level.setBlockAndUpdate(clicked, clickedState.setValue(io.github.ChanesCMD.trailcraft.smelting.LargeBloomeryBlock.LIT, true));
+            level.playSound(null, clicked, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
+            return true;
         }
         boolean onAsh = clickedState.is(ModBlocks.CAMPFIRE.get());
         if (onAsh && TrailCampfireBlock.light(level, clicked)) {

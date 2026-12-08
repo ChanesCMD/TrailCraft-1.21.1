@@ -194,14 +194,12 @@ public class LogPileBlockEntity extends BlockEntity {
             }
         }
         BlockState above = level.getBlockState(pos.above());
-        if (!above.isAir() && !above.is(Blocks.FIRE)) {
+        // Пиролиз начинается только через солому в верхней дырке.
+        if (!above.is(io.github.ChanesCMD.trailcraft.init.ModBlocks.STRAW_BLOCK.get())) {
             return false;
         }
         lit = true;
         pyrolysis = 0;
-        if (above.isAir()) {
-            level.setBlockAndUpdate(pos.above(), Blocks.FIRE.defaultBlockState());
-        }
         changed();
         return true;
     }
