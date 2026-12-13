@@ -18,7 +18,7 @@
 import json
 import os
 
-from tool_textures import load, recolor_head
+from tool_textures import HANDLE, load, recolor_head
 
 NS = "trailcraft"
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources")
@@ -210,9 +210,19 @@ def hammer_item(name, img):
           {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{NS}:item/{name}"}})
 
 
+def stone_hammer_palette():
+    """Оттенки головки каменного молотка (старый рисунок автора): серые цвета без черенка и без бурых концов."""
+    img = load(os.path.join(ROOT, "assets", NS, "textures", "item", "stone_hammer.png"))
+    colors = {px[:3] for px in img.get_flattened_data() if px[3] and px[:3] not in HANDLE}
+    return sorted((c for c in colors if max(c) - min(c) <= 12),
+                  key=lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
+
+
 def steiger_hammer():
-    """Железная головка поперёк черенка: короткий обух, маленький боёк, клюв — как в шаблоне автора."""
-    hammer_item("steiger_hammer", load(os.path.join(TEMPLATES, "hammer_steiger.png")))
+    """Головка поперёк черенка: короткий обух, маленький боёк, клюв — как в шаблоне автора; оттенки — как у каменного
+    молотка (серый камень), а не железо."""
+    hammer_item("steiger_hammer", recolor_head(load(os.path.join(TEMPLATES, "hammer_steiger.png")),
+                                               stone_hammer_palette()))
     write(f"data/{NS}/recipe/steiger_hammer.json", {
         "type": "minecraft:crafting_shapeless", "category": "equipment",
         "ingredients": [{"item": f"{NS}:stone_hammer"}, {"item": f"{NS}:flint"}],

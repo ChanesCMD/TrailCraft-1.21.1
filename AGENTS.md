@@ -316,7 +316,8 @@
   Рецептов из слитков нет: головка отливается в форме `geological_hammer_mold`
   (медь; железные и стальные головки — под будущую ковку), головка + обработанная палка — молоток.
   JSON, тэги, текстуры обоих молотков и молотков из камня/металлов и переводы — `scripts/gen_supports.py`: формы —
-  `scripts/templates/hammer_geological.png` (медь, железо и сталь), `hammer_steiger.png` (железо) и `hammer_base.png`
+  `scripts/templates/hammer_geological.png` (медь, железо и сталь), `hammer_steiger.png` (головка перекрашивается
+  в оттенки каменного молотка) и `hammer_base.png`
   (металлы; каменный молоток — старый рисунок автора, скрипт его не перерисовывает),
   головка красится в оттенки материала с копий (`scripts/tool_textures.py`, палитры `*_spear.png`). Зубила —
   `scripts/gen_chisel_textures.py` из `scripts/templates/chisel_base.png`, головка так же по оттенкам материала
