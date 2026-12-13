@@ -92,7 +92,13 @@ public final class OreHighlightOverlay {
             }
             int x = Math.round((ndcX * 0.5f + 0.5f) * width);
             int y = Math.round((1f - (ndcY * 0.5f + 0.5f)) * height);
-            g.renderItem(mark.stack(), x - 8, y - 8);
+            // Чем ближе руда, тем крупнее иконка: на 8 блоках — обычная, вблизи до 2×, вдали до 0,5×.
+            float scale = (float) Math.max(0.5, Math.min(2.0, 8.0 / Math.max(1.0, rel.length())));
+            g.pose().pushPose();
+            g.pose().translate(x, y, 0);
+            g.pose().scale(scale, scale, 1f);
+            g.renderItem(mark.stack(), -8, -8);
+            g.pose().popPose();
         }
     }
 
