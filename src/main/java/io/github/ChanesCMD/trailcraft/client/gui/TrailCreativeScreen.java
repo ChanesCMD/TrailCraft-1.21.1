@@ -62,6 +62,8 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
     private CreativeInventoryListener listener;
     private float scrollOffs;
     private boolean scrolling, ignoreTextInput;
+    /** Баннеры разделов вкладки Create Simulated (Simulated) в текущей раскладке сетки. */
+    private List<SimulatedTabSections.Banner> banners = List.of();
 
     public TrailCreativeScreen(LocalPlayer player, @Nullable CreativeModeTab tab) {
         super(new PickerMenu(player), player.getInventory(), CommonComponents.EMPTY);
@@ -193,12 +195,15 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
 
     private void refreshSearchResults() {
         menu.items.clear();
+        banners = List.of();
         String query = searchBox.getValue().trim().toLowerCase(Locale.ROOT);
         if (query.startsWith("#")) {
             query = query.substring(1);
         }
         if (query.isEmpty()) {
             menu.items.addAll(tab.getDisplayItems());
+            // У вкладки Create Simulated (мод Simulated) — группы с баннерами, как в ванильном креативе.
+            banners = SimulatedTabSections.decorate(tab, menu.items, COLS);
         } else {
             // Ищем по всем вкладкам: строка поиска теперь видна везде.
             java.util.LinkedHashMap<String, ItemStack> found = new java.util.LinkedHashMap<>();
@@ -245,6 +250,9 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
         for (Slot slot : menu.slots) {
             UiDraw.slot(g, x + slot.x - 1, y + slot.y - 1);
         }
+        // Баннеры разделов Simulated — поверх пустых слотов своих рядов (предметы рисуются позже, их там нет).
+        SimulatedTabSections.render(g, font, banners, x, y, GRID_X, GRID_Y, COLS, ROWS,
+                menu.rowForScroll(scrollOffs), mouseX, mouseY);
         UiDraw.frame(g, x + SEARCH_X, y + 4, SEARCH_W, 12, 0xFF373737, 0xFFFFFFFF, 0xFF000000);
         // полоса прокрутки
         int sx = x + SCROLL_X, sy = y + GRID_Y - 1;
