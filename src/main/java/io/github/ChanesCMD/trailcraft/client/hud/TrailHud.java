@@ -23,6 +23,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
@@ -130,8 +132,9 @@ public class TrailHud {
         if (!nether && (ClientGear.hasCalendar() || clock) && dateMode != ClientConfig.DateMode.OFF) {
             Calendar date = Calendar.of(player.level().getDayTime(), ServerConfig.daysPerSeason());
             if (dateMode.showDate() && ClientGear.hasCalendar()) {
-                lines.add(Component.translatable("gui.trailcraft.hud.date", date.year(),
-                        Component.translatable(date.season().translationKey()), date.dayOfSeason()));
+                Component season = Component.translatable(date.season().translationKey())
+                        .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(seasonTextColor(date.season()))));
+                lines.add(Component.translatable("gui.trailcraft.hud.date", date.year(), season, date.dayOfSeason()));
             }
             if (dateMode.showTime() && clock) {
                 lines.add(Component.literal(date.time()));
@@ -161,6 +164,16 @@ public class TrailHud {
             Component line = lines.get(i);
             g.drawString(mc.font, line, corner.left() ? 6 : right - mc.font.width(line), textY + i * 10, 0xFFFFFFFF, true);
         }
+    }
+
+    /** Цвет названия сезона в дате HUD: зима — светло-голубой, весна — пастельно-розовый, лето — светло-зелёный, осень — золотисто-жёлтый. */
+    private static int seasonTextColor(Calendar.Season season) {
+        return switch (season) {
+            case SPRING -> 0xFFB7C5;
+            case SUMMER -> 0xA8E6A1;
+            case AUTUMN -> 0xFFC94D;
+            case WINTER -> 0xA7D8F0;
+        };
     }
 
     /** 10 морковок слева над хотбаром; фигурка HP слева от хотбара, если здоровье не полное. */
