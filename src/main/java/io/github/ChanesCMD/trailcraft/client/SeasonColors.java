@@ -5,6 +5,7 @@ import io.github.ChanesCMD.trailcraft.block.SnowCover;
 import io.github.ChanesCMD.trailcraft.calendar.Calendar;
 import io.github.ChanesCMD.trailcraft.season.Seasons;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -13,12 +14,14 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -84,12 +87,42 @@ public final class SeasonColors {
         if (!look.equals(shown)) {
             shown = look;
             TreeSnow.clear();
-            mc.levelRenderer.allChanged();
+            rebuildChunks(mc);
         }
         int chunks = mc.level.getChunkSource().getLoadedChunksCount();
         if (chunks != loadedChunks) {
             loadedChunks = chunks;
             TreeSnow.clear();
+        }
+    }
+
+    /**
+     * Сезон/день перехода сменился — пересобрать чанки, чтобы листва и трава взяли новые цвета.
+     * Раньше здесь был levelRenderer.allChanged(): он освобождает буферы всех секций и строит ViewArea заново,
+     * из-за чего игра сильно провисала на смене сезона (особенно после /time add 1d). Вместо этого помечаем
+     * секции в радиусе прорисовки грязными — рендер пересобирает их сам, без полного сброса.
+     */
+    private static void rebuildChunks(Minecraft mc) {
+        if (mc.player == null) {
+            return;
+        }
+        ClientLevel level = mc.level;
+        level.clearTintCaches();
+        int distance = mc.options.getEffectiveRenderDistance();
+        int centerX = SectionPos.blockToSectionCoord(mc.player.getBlockX());
+        int centerZ = SectionPos.blockToSectionCoord(mc.player.getBlockZ());
+        int minSection = level.getMinSection(), maxSection = level.getMaxSection();
+        ClientChunkCache chunks = (ClientChunkCache) level.getChunkSource();
+        for (int dx = -distance; dx <= distance; dx++) {
+            for (int dz = -distance; dz <= distance; dz++) {
+                int x = centerX + dx, z = centerZ + dz;
+                if (chunks.getChunk(x, z, ChunkStatus.FULL, false) == null) {
+                    continue;
+                }
+                for (int y = minSection; y < maxSection; y++) {
+                    mc.levelRenderer.setSectionDirty(x, y, z);
+                }
+            }
         }
     }
 
