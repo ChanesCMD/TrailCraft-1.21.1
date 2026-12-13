@@ -309,8 +309,11 @@
   Геологический молоток (`item/GeologicalHammerItem.java`, медный слиток над обработанной палкой), как кирка геолога
   в TFC: ПКМ по блоку — над хотбаром, какой руды в кубе ±12 блоков больше всего и сколько (следы < 5, немного < 10,
   средне < 20, много < 40, очень много), по самой руде — руда и порода; тратит прочность, перерыв 10 тиков.
-  JSON, тэги, текстуры обоих молотков и переводы — `scripts/gen_supports.py` (текстуры опор пока ванильные: окорённый дуб,
-  железный блок).
+  JSON, тэги, текстуры обоих молотков и молотков из камня/металлов и переводы — `scripts/gen_supports.py`: формы —
+  `scripts/templates/hammer_geological.png` (медь), `hammer_steiger.png` (железо) и `hammer_base.png` (камень и металлы),
+  головка красится в оттенки материала с копий (`scripts/tool_textures.py`, палитры `*_spear.png`). Зубила —
+  `scripts/gen_chisel_textures.py` из `scripts/templates/chisel_base.png`, головка так же по оттенкам материала
+  (текстуры опор пока ванильные: окорённый дуб, железный блок).
 - Mixin (`trailcraft.mixins.json`, пакет `mixin/`): `LeavesBlockMixin` — любая листва без столкновений, внутри
   замедляет и гасит падение (`makeStuckInBlock`); листва у тонких брёвен (`#trailcraft:thin_logs`, их нет
   в `#minecraft:logs`) не опадает. `FoodDataAccessor` — истощение для HUD. `TreeFertilizerItemMixin` — удобрение

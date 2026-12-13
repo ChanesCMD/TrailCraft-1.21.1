@@ -9,17 +9,20 @@
 Стойка — брус 6×6 во всю высоту блока, перекладина — брус 6×6 у верха блока (y 10–16); плечи north/east/south/west
 тянутся от середины к краю блока, к соседней опоре (одна модель плеча на север, блокстейт поворачивает). Меняя формы
 здесь, менять и SupportBlock (POST, CORE, ARM_SHAPES). Текстуры опор пока ванильные: окорённый дуб и железный блок.
-Молоток штейгера (каменный молоток + кремень) — черенок каменного молотка, железная головка с маленьким бойком и
-клювом поперёк черенка. Геологический молоток (медный слиток над обработанной палкой) — тот же черенок, медная головка
-с широким бойком и коротким долотом. Деревянная опора — 2 тонких бревна и пила (пила остаётся, SawItem).
+Молоток штейгера (каменный молоток + кремень) — scripts/templates/hammer_steiger.png (железная головка на общем
+черенке), геологический (медный слиток над обработанной палкой) — scripts/templates/hammer_geological.png (медная
+головка). Молотки из камня и металлов — scripts/templates/hammer_base.png, головка красится в оттенки материала
+с готовых инструментов (копья, *_spear.png), черенок общий. Деревянная опора — 2 тонких бревна и пила (пила
+остаётся, SawItem).
 """
 import json
 import os
 
-from PIL import Image
+from tool_textures import load, recolor_head
 
 NS = "trailcraft"
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources")
+TEMPLATES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
 
 # материал → (текстура бока, текстура торца, рецепт: ингредиент столбиком, сколько выходит, инструмент справа или None)
 MATERIALS = {
@@ -171,61 +174,27 @@ def materials():
     tag("block", "minecraft:mineable/pickaxe", [f"{NS}:iron_support", f"{NS}:iron_support_beam"])
 
 
-def hammer_texture(name, head, outline):
-    """Черенок каменного молотка (без кусков под его головкой) и поперёк него головка head ({(x, y): цвет}),
-    обведённая outline."""
-    tex = os.path.join(ROOT, "assets", NS, "textures", "item")
-    src = Image.open(os.path.join(tex, "stone_hammer.png")).convert("RGBA")
-    img = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            c = src.getpixel((x, y))
-            if c[3] and c[0] - c[2] > 25 and not (x >= 8 and y >= 8):  # только черенок
-                img.putpixel((x, y), c)
-    for p, c in head.items():
-        img.putpixel(p, c)
-    filled = {(x, y) for x in range(16) for y in range(16) if img.getpixel((x, y))[3]}
-    for x, y in list(head):
-        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-            if 0 <= q[0] < 16 and 0 <= q[1] < 16 and q not in filled:
-                img.putpixel(q, outline)
-                filled.add(q)
-    img.save(os.path.join(tex, f"{name}.png"))
+# Оттенки головки — как у копий этого материала (от тёмного к светлому): см. *_spear.png; у камня — как у каменного
+# молотка. Черенок у всех общий (обработанная палка), его цвета не трогаем (tool_textures.HANDLE).
+HAMMER_PALETTES = {
+    "stone": [(38, 38, 40), (84, 82, 80), (112, 110, 106), (140, 138, 132), (170, 168, 162), (204, 202, 196)],
+    "copper": [(78, 36, 22), (148, 70, 42), (192, 106, 62), (224, 140, 92), (246, 184, 142)],
+    "bronze": [(62, 40, 8), (126, 84, 32), (168, 118, 50), (204, 154, 78), (238, 200, 130)],
+    "iron": [(53, 53, 53), (134, 134, 134), (188, 188, 188), (218, 218, 218), (255, 255, 255)],
+    "steel": [(30, 34, 40), (82, 90, 102), (124, 135, 148), (166, 178, 191), (224, 233, 242)],
+}
+
+
+def hammer_item(name, img):
+    """Текстура молотка и модель в руке."""
+    img.save(os.path.join(ROOT, "assets", NS, "textures", "item", f"{name}.png"))
     write(f"assets/{NS}/models/item/{name}.json",
           {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{NS}:item/{name}"}})
 
 
-def head_band(head, t0, t1, mid, dark, light=None):
-    """Короткий обух поперёк черенка: шаг t — по диагонали вниз-вправо от конца черенка (9, 6); снизу темнее,
-    с light — толщиной 3 со светлой кромкой сверху."""
-    for t in range(t0, t1 + 1):
-        x, y = 9 + t, 6 + t
-        head[(x, y)], head[(x, y + 1)] = mid, dark
-        if light:
-            head[(x, y - 1)] = light
-
-
-def head_face(head, x0, y0, w, h, dark, mid, light):
-    """Боёк w×h: снизу и справа темнее, левый верхний угол светлый."""
-    for x in range(x0, x0 + w):
-        for y in range(y0, y0 + h):
-            head[(x, y)] = dark if x == x0 + w - 1 or y == y0 + h - 1 else mid
-    head[(x0, y0)] = light
-    if w > 2:
-        head[(x0 + 1, y0)] = light
-    if h > 2:
-        head[(x0, y0 + 1)] = light
-
-
 def steiger_hammer():
-    """Железная головка поперёк черенка: короткий обух, маленький боёк 2×2 вверху слева, клюв сужается внизу справа."""
-    outline, dark, mid, light = (40, 40, 46, 255), (92, 94, 102, 255), (140, 143, 150, 255), (196, 199, 205, 255)
-    head = {}
-    head_band(head, -2, 3, mid, dark)
-    head_face(head, 5, 3, 2, 2, dark, mid, light)
-    head.pop((12, 10))
-    head[(12, 9)] = dark
-    hammer_texture("steiger_hammer", head, outline)
+    """Железная головка поперёк черенка: короткий обух, маленький боёк, клюв — как в шаблоне автора."""
+    hammer_item("steiger_hammer", load(os.path.join(TEMPLATES, "hammer_steiger.png")))
     write(f"data/{NS}/recipe/steiger_hammer.json", {
         "type": "minecraft:crafting_shapeless", "category": "equipment",
         "ingredients": [{"item": f"{NS}:stone_hammer"}, {"item": f"{NS}:flint"}],
@@ -233,15 +202,8 @@ def steiger_hammer():
 
 
 def geological_hammer():
-    """Медная головка: короткий толстый обух со светлой кромкой, широкий плоский боёк 3×3 вверху слева, острый конец
-    внизу справа."""
-    outline, dark, mid, light = (58, 30, 18, 255), (140, 74, 40, 255), (196, 110, 62, 255), (236, 160, 110, 255)
-    head = {}
-    head_band(head, -1, 2, mid, dark, light)
-    head_face(head, 5, 2, 3, 3, dark, mid, light)
-    head.pop((11, 9))
-    head[(11, 8)] = dark
-    hammer_texture("geological_hammer", head, outline)
+    """Медная головка: толстый обух, широкий боёк — как в шаблоне автора."""
+    hammer_item("geological_hammer", load(os.path.join(TEMPLATES, "hammer_geological.png")))
     write(f"data/{NS}/recipe/geological_hammer.json", {
         "type": "minecraft:crafting_shaped", "category": "equipment",
         "key": {"I": {"item": "minecraft:copper_ingot"}, "S": {"item": f"{NS}:stick_processed"}},
@@ -250,27 +212,21 @@ def geological_hammer():
 
 
 def metal_hammers():
-    """Молотки из металла: тот же черенок, головка в цвет слитка. Ими дробят куски руды в чистую шихту
+    """Молотки из камня и металлов: одна форма, головка в цвет слитка. Ими дробят куски руды в чистую шихту
     (каменным — только самородки)."""
-    arms = {
-        "copper_hammer": ((58, 30, 18, 255), (140, 74, 40, 255), (196, 110, 62, 255), (236, 160, 110, 255),
-                          {"item": "minecraft:copper_ingot"}),
-        "bronze_hammer": ((46, 30, 12, 255), (132, 92, 40, 255), (190, 140, 62, 255), (232, 190, 110, 255),
-                          {"tag": "c:ingots/bronze"}),
-        "iron_hammer": ((30, 30, 34, 255), (92, 94, 102, 255), (150, 152, 158, 255), (208, 210, 214, 255),
-                        {"item": "minecraft:iron_ingot"}),
+    base = load(os.path.join(TEMPLATES, "hammer_base.png"))
+    ingots = {
+        "copper": {"item": "minecraft:copper_ingot"},
+        "bronze": {"tag": "c:ingots/bronze"},
+        "iron": {"item": "minecraft:iron_ingot"},
     }
-    for name, (outline, dark, mid, light, ingot) in arms.items():
-        head = {}
-        head_band(head, -2, 3, mid, dark, light)
-        head_face(head, 5, 3, 2, 2, dark, mid, light)
-        head.pop((12, 10))
-        head[(12, 9)] = dark
-        hammer_texture(name, head, outline)
-        write(f"data/{NS}/recipe/{name}.json", {
-            "type": "minecraft:crafting_shaped", "category": "equipment",
-            "key": {"I": ingot, "S": {"item": f"{NS}:stick_processed"}}, "pattern": ["I", "S"],
-            "result": {"id": f"{NS}:{name}", "count": 1}})
+    for name, palette in HAMMER_PALETTES.items():
+        hammer_item(f"{name}_hammer", recolor_head(base, palette))
+        if name in ingots:
+            write(f"data/{NS}/recipe/{name}_hammer.json", {
+                "type": "minecraft:crafting_shaped", "category": "equipment",
+                "key": {"I": ingots[name], "S": {"item": f"{NS}:stick_processed"}}, "pattern": ["I", "S"],
+                "result": {"id": f"{NS}:{name}_hammer", "count": 1}})
 
 
 def tags():
