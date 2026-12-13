@@ -220,45 +220,25 @@ def steiger_hammer():
 
 
 def geological_hammer():
-    """Медная головка: толстый обух, широкий боёк — как в шаблоне автора."""
+    """Медная головка: толстый обух, широкий боёк — как в шаблоне автора. Рецепта из слитков нет: металлическое —
+    через отлив головок или будущую ковку."""
     hammer_item("geological_hammer", load(os.path.join(TEMPLATES, "hammer_geological.png")))
-    write(f"data/{NS}/recipe/geological_hammer.json", {
-        "type": "minecraft:crafting_shaped", "category": "equipment",
-        "key": {"I": {"item": "minecraft:copper_ingot"}, "S": {"item": f"{NS}:stick_processed"}},
-        "pattern": ["I", "S"],
-        "result": {"id": f"{NS}:geological_hammer", "count": 1}})
 
 
 def metal_geological_hammers():
     """Железный и стальной геологические молотки: форма медного, головка в оттенках материала с копий.
-    Рецепт железного — два слитка над палкой, чтобы не совпасть с обычным железным молотком (слиток + палка).
-    Стальной пока без рецепта (как и стальной молоток — слитка стали в моде ещё нет)."""
+    Рецептов из слитков нет — металлическое через отлив головок или будущую ковку."""
     base = load(os.path.join(TEMPLATES, "hammer_geological.png"))
     for material in ("iron", "steel"):
         hammer_item(f"{material}_geological_hammer", recolor_head(base, HAMMER_PALETTES[material]))
-    write(f"data/{NS}/recipe/iron_geological_hammer.json", {
-        "type": "minecraft:crafting_shaped", "category": "equipment",
-        "key": {"I": {"item": "minecraft:iron_ingot"}, "S": {"item": f"{NS}:stick_processed"}},
-        "pattern": ["II", " S"],
-        "result": {"id": f"{NS}:iron_geological_hammer", "count": 1}})
 
 
 def metal_hammers():
-    """Молотки из металлов: одна форма, головка в цвет слитка. Ими дробят куски руды в чистую шихту (каменным —
-    только самородки). Каменный молоток — старый рисунок автора, здесь не создаётся."""
+    """Молотки из металлов: одна форма, головка в цвет слитка. Рецептов из слитков нет — металлическое через отлив
+    головок или будущую ковку. Каменный молоток — старый рисунок автора, здесь не создаётся."""
     base = load(os.path.join(TEMPLATES, "hammer_base.png"))
-    ingots = {
-        "copper": {"item": "minecraft:copper_ingot"},
-        "bronze": {"tag": "c:ingots/bronze"},
-        "iron": {"item": "minecraft:iron_ingot"},
-    }
     for name, palette in HAMMER_PALETTES.items():
         hammer_item(f"{name}_hammer", recolor_head(base, palette))
-        if name in ingots:
-            write(f"data/{NS}/recipe/{name}_hammer.json", {
-                "type": "minecraft:crafting_shaped", "category": "equipment",
-                "key": {"I": ingots[name], "S": {"item": f"{NS}:stick_processed"}}, "pattern": ["I", "S"],
-                "result": {"id": f"{NS}:{name}_hammer", "count": 1}})
 
 
 def tags():

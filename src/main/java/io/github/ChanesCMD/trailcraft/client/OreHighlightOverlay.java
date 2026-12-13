@@ -92,8 +92,6 @@ public final class OreHighlightOverlay {
             }
             int x = Math.round((ndcX * 0.5f + 0.5f) * width);
             int y = Math.round((1f - (ndcY * 0.5f + 0.5f)) * height);
-            // Плашка под иконкой, чтобы она читалась на любом фоне.
-            g.fill(x - 9, y - 9, x + 9, y + 9, 0x66000000);
             g.renderItem(mark.stack(), x - 8, y - 8);
         }
     }

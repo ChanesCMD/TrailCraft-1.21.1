@@ -199,7 +199,10 @@ public class GeologicalHammerItem extends Item {
     }
 
     private static ItemStack drop(OreBlock ore) {
-        ResourceLocation id = ResourceLocation.tryParse(ore.ore.dropId);
+        String dropId = ore.ore.dropId;
+        ResourceLocation id = dropId.contains(":")
+                ? ResourceLocation.tryParse(dropId)
+                : ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, dropId);
         if (id == null) {
             return ItemStack.EMPTY;
         }
