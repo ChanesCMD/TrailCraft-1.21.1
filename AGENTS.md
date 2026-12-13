@@ -197,8 +197,9 @@
   (не поставленные игроком) тают, где стало тепло для дождя (`mixin/SnowLayerBlockMixin`, `IceBlockMixin`).
   Сезон считают и сервер, и клиент из dayTime. Цвета — `client/SeasonColors.java`: трава — поправка к цвету в
   `ClientEvents.blockColors`, листва — обёртка моделей (`ClientEvents.wrapPipeModels`) подменяет спрайт
-  `block/X` на `block/season/<сезон>/X` (текстуры пишет `scripts/gen_season_textures.py`); сменился сезон — чанки
-  перестраиваются. Тёплые биомы (`Seasons.isWarm`: базовая температура от 0,8 — полоса жёлтозёма с рощами, саванна,
+  `block/X` на `block/season/<сезон>/X` (текстуры пишет `scripts/gen_season_textures.py`); сменился сезон — секции
+  в радиусе прорисовки помечаются грязными и чанки перестраиваются сами (без `levelRenderer.allChanged()`: тот
+  освобождает буферы всех секций и строит `ViewArea` заново, из-за чего игра провисает после `/time add 1d`). Тёплые биомы (`Seasons.isWarm`: базовая температура от 0,8 — полоса жёлтозёма с рощами, саванна,
   эвкалиптовый и эбеновый леса, пальмовый берег, скалистые пики, пустыни) весной и осенью как летом, зимой без холода и
   снега — трава и листва чуть желтеют (`block/season/warm_winter/`); биом листвы модель узнаёт из `getModelData`.
   Дождь — погода всего мира, осенью он чаще везде.
@@ -555,7 +556,10 @@
   как в ванильном `CreativeModeInventoryScreen.slotClicked`. Вкладки сверху одним рядом — `client/gui/CreativeTabs.java`
   (листаются «<» / «>», вкладка сохранённых хотбаров не показывается); вкладка «Инвентарь» — инвентарь TrailCraft
   (`OpenInventoryPayload.fromCreative`, предмет на курсоре остаётся на курсоре). JEI обходит кнопки в углу и вкладки
-  (`TrailJeiPlugin.registerGuiHandlers`). Вкладки мода — `init/ModCreativeTabs.java`, порядок задаёт `withTabsBefore`:
+  (`TrailJeiPlugin.registerGuiHandlers`). У вкладки Create Simulated (мод Simulated из Create Aeronautics) — её разделы
+  «Simulated», «Aeronautics», «Offroad»: `client/gui/SimulatedTabSections.java` читает их из Simulated через отражение
+  и раскладывает под нашу сетку (баннер на всю ширину ряда, предметы группы по 20, пустой ряд между группами);
+  без Simulated вкладка показывается как обычная, ничего не ломается. Вкладки мода — `init/ModCreativeTabs.java`, порядок задаёт `withTabsBefore`:
   общая, деревья, руды (с ванильными слитками меди, железа, золота и слитками цинка и латуни Create), инструменты,
   растительная еда, животная еда (ванильное мясо, рыба, своё яйцо, мёд), яйца призыва. Серпы, косы, пилы и кусачки
   во вкладке инструментов идут по виду, внутри — по материалу (порядок регистрации в `ModTools`).
