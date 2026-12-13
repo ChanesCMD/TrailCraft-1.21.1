@@ -1528,5 +1528,19 @@
   "block.trailcraft.cellar_wall_insulated": "Утеплённая кирпичная стена",
   "block.trailcraft.cellar_vent": "Вентиляция погреба",
   "block.trailcraft.cellar_door": "Дверь погреба",
-  "block.trailcraft.cellar_shelf": "Полка погреба"
+  "block.trailcraft.cellar_shelf": "Полка погреба",
+  "item.trailcraft.iron_geological_hammer": "Железный геологический молоток",
+  "item.trailcraft.steel_geological_hammer": "Стальной геологический молоток",
+  "item.trailcraft.geological_hammer.desc_iron": "ПКМ по блоку — все руды в %s блоках вокруг и куда копать",
+  "item.trailcraft.geological_hammer.desc_steel": "ПКМ по блоку — все руды в %s блоках вокруг; блоки руды отмечаются иконками",
+  "item.trailcraft.geological_hammer.header": "Руда в %s блоках:",
+  "item.trailcraft.geological_hammer.line": "%s ×%s",
+  "item.trailcraft.geological_hammer.line_dir": "%s ×%s — %s",
+  "item.trailcraft.geological_hammer.dir.north": "север",
+  "item.trailcraft.geological_hammer.dir.south": "юг",
+  "item.trailcraft.geological_hammer.dir.east": "восток",
+  "item.trailcraft.geological_hammer.dir.west": "запад",
+  "item.trailcraft.geological_hammer.dir.up": "вверх",
+  "item.trailcraft.geological_hammer.dir.down": "вниз",
+  "item.trailcraft.geological_hammer.dir.here": "здесь"
 }

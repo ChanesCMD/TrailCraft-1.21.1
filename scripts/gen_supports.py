@@ -49,6 +49,8 @@ LANG = {
                                      "Right-click the side of a support to place a beam"),
     "item.trailcraft.steiger_hammer": ("Молоток штейгера", "Steiger's Hammer"),
     "item.trailcraft.geological_hammer": ("Геологический молоток", "Geological Hammer"),
+    "item.trailcraft.iron_geological_hammer": ("Железный геологический молоток", "Iron Geological Hammer"),
+    "item.trailcraft.steel_geological_hammer": ("Стальной геологический молоток", "Steel Geological Hammer"),
     "item.trailcraft.copper_hammer": ("Медный молоток", "Copper Hammer"),
     "item.trailcraft.bronze_hammer": ("Бронзовый молоток", "Bronze Hammer"),
     "item.trailcraft.iron_hammer": ("Железный молоток", "Iron Hammer"),
@@ -56,9 +58,25 @@ LANG = {
                                     "Crushes an ore chunk into pure mix (stays in the grid, loses durability)"),
     "item.trailcraft.geological_hammer.desc": ("ПКМ по блоку — какой руды больше всего в %s блоках вокруг",
                                                "Right-click a block: which ore is most common within %s blocks"),
+    "item.trailcraft.geological_hammer.desc_iron": ("ПКМ по блоку — все руды в %s блоках вокруг и куда копать",
+                                                    "Right-click a block: all ores within %s blocks and which way to dig"),
+    "item.trailcraft.geological_hammer.desc_steel": ("ПКМ по блоку — все руды в %s блоках вокруг; блоки руды "
+                                                     "отмечаются иконками",
+                                                     "Right-click a block: all ores within %s blocks; ore blocks are "
+                                                     "marked with icons"),
     "item.trailcraft.geological_hammer.found": ("%s: %s", "%s: %s"),
     "item.trailcraft.geological_hammer.this": ("%s (%s)", "%s (%s)"),
     "item.trailcraft.geological_hammer.nothing": ("Руды поблизости нет", "No ore nearby"),
+    "item.trailcraft.geological_hammer.header": ("Руда в %s блоках:", "Ores within %s blocks:"),
+    "item.trailcraft.geological_hammer.line": ("%s ×%s", "%s ×%s"),
+    "item.trailcraft.geological_hammer.line_dir": ("%s ×%s — %s", "%s ×%s — %s"),
+    "item.trailcraft.geological_hammer.dir.north": ("север", "north"),
+    "item.trailcraft.geological_hammer.dir.south": ("юг", "south"),
+    "item.trailcraft.geological_hammer.dir.east": ("восток", "east"),
+    "item.trailcraft.geological_hammer.dir.west": ("запад", "west"),
+    "item.trailcraft.geological_hammer.dir.up": ("вверх", "up"),
+    "item.trailcraft.geological_hammer.dir.down": ("вниз", "down"),
+    "item.trailcraft.geological_hammer.dir.here": ("здесь", "here"),
     "item.trailcraft.geological_hammer.traces": ("Следы", "Traces"),
     "item.trailcraft.geological_hammer.small": ("Немного", "Small amount"),
     "item.trailcraft.geological_hammer.medium": ("Средне", "Medium amount"),
@@ -211,6 +229,20 @@ def geological_hammer():
         "result": {"id": f"{NS}:geological_hammer", "count": 1}})
 
 
+def metal_geological_hammers():
+    """Железный и стальной геологические молотки: форма медного, головка в оттенках материала с копий.
+    Рецепт железного — два слитка над палкой, чтобы не совпасть с обычным железным молотком (слиток + палка).
+    Стальной пока без рецепта (как и стальной молоток — слитка стали в моде ещё нет)."""
+    base = load(os.path.join(TEMPLATES, "hammer_geological.png"))
+    for material in ("iron", "steel"):
+        hammer_item(f"{material}_geological_hammer", recolor_head(base, HAMMER_PALETTES[material]))
+    write(f"data/{NS}/recipe/iron_geological_hammer.json", {
+        "type": "minecraft:crafting_shaped", "category": "equipment",
+        "key": {"I": {"item": "minecraft:iron_ingot"}, "S": {"item": f"{NS}:stick_processed"}},
+        "pattern": ["II", " S"],
+        "result": {"id": f"{NS}:iron_geological_hammer", "count": 1}})
+
+
 def metal_hammers():
     """Молотки из металлов: одна форма, головка в цвет слитка. Ими дробят куски руды в чистую шихту (каменным —
     только самородки). Каменный молоток — старый рисунок автора, здесь не создаётся."""
@@ -249,6 +281,7 @@ if __name__ == "__main__":
     materials()
     steiger_hammer()
     geological_hammer()
+    metal_geological_hammers()
     metal_hammers()
     tags()
     lang()

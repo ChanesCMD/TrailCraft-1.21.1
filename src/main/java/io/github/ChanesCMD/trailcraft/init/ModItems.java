@@ -321,9 +321,18 @@ public class ModItems {
     /** Молоток штейгера: в руке показывает, что обвалится и что держат опоры (SteigerHammerItem). */
     public static final DeferredItem<SteigerHammerItem> STEIGER_HAMMER = ITEMS.registerItem("steiger_hammer",
             props -> new SteigerHammerItem(props.stacksTo(1)));
-    /** Геологический молоток: ПКМ по блоку — какой руды вокруг больше всего и сколько (GeologicalHammerItem). */
+    /** Геологический молоток: ПКМ по блоку — что за руда вокруг (GeologicalHammerItem); медь, железо, сталь. */
     public static final DeferredItem<GeologicalHammerItem> GEOLOGICAL_HAMMER = ITEMS.registerItem("geological_hammer",
-            props -> new GeologicalHammerItem(props.durability(GeologicalHammerItem.DURABILITY)));
+            props -> new GeologicalHammerItem(props.durability(GeologicalHammerItem.Tier.COPPER.durability),
+                    GeologicalHammerItem.Tier.COPPER));
+    /** Железный геологический молоток: все руды в радиусе 14 и куда копать. */
+    public static final DeferredItem<GeologicalHammerItem> IRON_GEOLOGICAL_HAMMER = ITEMS.registerItem("iron_geological_hammer",
+            props -> new GeologicalHammerItem(props.durability(GeologicalHammerItem.Tier.IRON.durability),
+                    GeologicalHammerItem.Tier.IRON));
+    /** Стальной геологический молоток: список руд и метки-иконки на блоках (OreHighlightPayload). */
+    public static final DeferredItem<GeologicalHammerItem> STEEL_GEOLOGICAL_HAMMER = ITEMS.registerItem("steel_geological_hammer",
+            props -> new GeologicalHammerItem(props.durability(GeologicalHammerItem.Tier.STEEL.durability),
+                    GeologicalHammerItem.Tier.STEEL));
 
     // === КОСТЁР ===
     /** Костёр для креатива и JEI; в выживании его складывают огнивом. */

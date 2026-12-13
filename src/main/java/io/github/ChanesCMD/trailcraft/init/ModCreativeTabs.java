@@ -274,6 +274,8 @@ public class ModCreativeTabs {
                         ModItems.HAMMERS.values().forEach(output::accept);
                         output.accept(ModItems.STEIGER_HAMMER);
                         output.accept(ModItems.GEOLOGICAL_HAMMER);
+                        output.accept(ModItems.IRON_GEOLOGICAL_HAMMER);
+                        output.accept(ModItems.STEEL_GEOLOGICAL_HAMMER);
                         output.accept(ModItems.TURF_CUTTER);
                         output.accept(ModItems.FIRESTARTER);
                         output.accept(ModItems.FLINT_SHEARS);

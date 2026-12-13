@@ -1528,5 +1528,19 @@
   "block.trailcraft.cellar_wall_insulated": "Insulated Brick Wall",
   "block.trailcraft.cellar_vent": "Cellar Vent",
   "block.trailcraft.cellar_door": "Cellar Door",
-  "block.trailcraft.cellar_shelf": "Cellar Shelf"
+  "block.trailcraft.cellar_shelf": "Cellar Shelf",
+  "item.trailcraft.iron_geological_hammer": "Iron Geological Hammer",
+  "item.trailcraft.steel_geological_hammer": "Steel Geological Hammer",
+  "item.trailcraft.geological_hammer.desc_iron": "Right-click a block: all ores within %s blocks and which way to dig",
+  "item.trailcraft.geological_hammer.desc_steel": "Right-click a block: all ores within %s blocks; ore blocks are marked with icons",
+  "item.trailcraft.geological_hammer.header": "Ores within %s blocks:",
+  "item.trailcraft.geological_hammer.line": "%s ×%s",
+  "item.trailcraft.geological_hammer.line_dir": "%s ×%s — %s",
+  "item.trailcraft.geological_hammer.dir.north": "north",
+  "item.trailcraft.geological_hammer.dir.south": "south",
+  "item.trailcraft.geological_hammer.dir.east": "east",
+  "item.trailcraft.geological_hammer.dir.west": "west",
+  "item.trailcraft.geological_hammer.dir.up": "up",
+  "item.trailcraft.geological_hammer.dir.down": "down",
+  "item.trailcraft.geological_hammer.dir.here": "here"
 }
