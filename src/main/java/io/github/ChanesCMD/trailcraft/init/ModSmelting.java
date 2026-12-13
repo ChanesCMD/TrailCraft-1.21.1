@@ -121,7 +121,7 @@ public final class ModSmelting {
 
     private static void registerHeads(String material, List<Mold> molds) {
         for (Mold mold : molds) {
-            if (mold != Mold.INGOT) {
+            if (mold != Mold.INGOT && mold.allows(material)) {
                 String key = material + "_" + mold.id;
                 HEADS.put(key, ModItems.ITEMS.registerSimpleItem(key + "_head"));
             }

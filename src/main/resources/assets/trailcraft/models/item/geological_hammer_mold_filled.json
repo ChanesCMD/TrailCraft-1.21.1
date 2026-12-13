@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trailcraft:item/geological_hammer_mold",
+    "layer1": "trailcraft:item/geological_hammer_mold_cast"
+  }
+}

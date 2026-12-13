@@ -1542,5 +1542,16 @@
   "item.trailcraft.geological_hammer.dir.west": "запад",
   "item.trailcraft.geological_hammer.dir.up": "вверх",
   "item.trailcraft.geological_hammer.dir.down": "вниз",
-  "item.trailcraft.geological_hammer.dir.here": "здесь"
+  "item.trailcraft.geological_hammer.dir.here": "здесь",
+  "item.trailcraft.unfired_hammer_mold": "Сырая форма молотка",
+  "item.trailcraft.hammer_mold": "Форма молотка",
+  "item.trailcraft.copper_hammer_head": "Медная головка молотка",
+  "item.trailcraft.bronze_hammer_head": "Бронзовая головка молотка",
+  "item.trailcraft.iron_hammer_head": "Железная головка молотка",
+  "item.trailcraft.steel_hammer_head": "Стальная головка молотка",
+  "item.trailcraft.unfired_geological_hammer_mold": "Сырая форма геологического молотка",
+  "item.trailcraft.geological_hammer_mold": "Форма геологического молотка",
+  "item.trailcraft.copper_geological_hammer_head": "Медная головка геологического молотка",
+  "item.trailcraft.iron_geological_hammer_head": "Железная головка геологического молотка",
+  "item.trailcraft.steel_geological_hammer_head": "Стальная головка геологического молотка"
 }

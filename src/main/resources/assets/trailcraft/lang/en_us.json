@@ -1542,5 +1542,16 @@
   "item.trailcraft.geological_hammer.dir.west": "west",
   "item.trailcraft.geological_hammer.dir.up": "up",
   "item.trailcraft.geological_hammer.dir.down": "down",
-  "item.trailcraft.geological_hammer.dir.here": "here"
+  "item.trailcraft.geological_hammer.dir.here": "here",
+  "item.trailcraft.unfired_hammer_mold": "Unfired Hammer Mold",
+  "item.trailcraft.hammer_mold": "Hammer Mold",
+  "item.trailcraft.copper_hammer_head": "Copper Hammer Head",
+  "item.trailcraft.bronze_hammer_head": "Bronze Hammer Head",
+  "item.trailcraft.iron_hammer_head": "Iron Hammer Head",
+  "item.trailcraft.steel_hammer_head": "Steel Hammer Head",
+  "item.trailcraft.unfired_geological_hammer_mold": "Unfired Geological Hammer Mold",
+  "item.trailcraft.geological_hammer_mold": "Geological Hammer Mold",
+  "item.trailcraft.copper_geological_hammer_head": "Copper Geological Hammer Head",
+  "item.trailcraft.iron_geological_hammer_head": "Iron Geological Hammer Head",
+  "item.trailcraft.steel_geological_hammer_head": "Steel Geological Hammer Head"
 }

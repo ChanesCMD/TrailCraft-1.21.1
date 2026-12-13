@@ -36,6 +36,9 @@ MOLDS = [
     ("scythe", "косы", "Scythe", ("лезвие косы", "n", "Scythe Blade")),
     ("cutters", "кусачек", "Cutters", ("губки кусачек", "p", "Cutter Jaws")),
     ("chisel", "зубила", "Chisel", ("головка зубила", "f", "Chisel Head")),
+    ("hammer", "молотка", "Hammer", ("головка молотка", "f", "Hammer Head")),
+    ("geological_hammer", "геологического молотка", "Geological Hammer",
+     ("головка геологического молотка", "f", "Geological Hammer Head")),
 ]
 # Материалы с головками инструментов (ModSmelting.HEAD_MATERIALS): прилагательное по родам, en. Медь и бронза
 # отливаются в формы, у железа и стали головки пока без рецептов; кремнёвые — оббиваются кремнём о породу
@@ -48,6 +51,8 @@ MATERIALS = {
     "flint": ({"f": "Кремнёвая", "m": "Кремнёвый", "n": "Кремнёвое", "p": "Кремнёвые"}, "Flint"),
 }
 FLINT_TOOLS = ["pickaxe", "axe", "shovel", "hoe", "knife", "spear"]
+# У геологического молотка нет бронзовой головки: инструмент есть только из меди, железа и стали
+MOLD_MATERIALS = {"geological_hammer": {"copper", "iron", "steel"}}
 # Кремнёвая «лопата» — мотыга
 FLINT_NOUNS = {"shovel": ("головка мотыги", "f", "Mattock Head")}
 # Отливаются в формы (Mold.result) — только эти
@@ -56,7 +61,16 @@ CAST = ("copper", "bronze")
 
 def tools(material):
     """Инструменты материала, у которых есть головка."""
-    return [(tool, h) for tool, _ru, _en, h in MOLDS if h and (material != "flint" or tool in FLINT_TOOLS)]
+    result = []
+    for tool, _ru, _en, h in MOLDS:
+        if not h:
+            continue
+        if material == "flint" and tool not in FLINT_TOOLS:
+            continue
+        if material not in MOLD_MATERIALS.get(tool, MATERIALS):
+            continue
+        result.append((tool, h))
+    return result
 # Инструмент из головки: копьё и коса — на длинной палке по диагонали, остальные — головка над обработанной палкой
 LONG_HANDLE = {"spear", "scythe"}
 # Металлы (Smelting.Metal): ru (название), ru (жидкий), en
@@ -76,7 +90,8 @@ LANG = {
     "tooltip.trailcraft.molten.amount": ("%s mB", "%s mB"),
     "gui.trailcraft.jug.mold": ("Форма", "Mold"),
     "tooltip.trailcraft.mold.cast": ("Залито: %s", "Cast: %s"),
-    "tooltip.trailcraft.mold.take": ("ПКМ — достать отливку", "Right-click to take the casting out"),
+    "tooltip.trailcraft.mold.take": ("ПКМ — достать отливку; форма уцелеет с шансом 10%",
+                                     "Right-click to take the casting out; the mold survives with a 10% chance"),
     "tooltip.trailcraft.mold.empty": ("Положить в слот формы в окне кувшина с жидким металлом",
                                       "Put into the mold slot of a jug with molten metal"),
     "item.trailcraft.feather": ("Перо", "Feather"),
@@ -159,9 +174,23 @@ def centered(img, pixels):
     return out
 
 
+def texture_name(material, tool):
+    """Текстура инструмента: медный геологический молоток называется просто geological_hammer."""
+    if tool == "geological_hammer" and material == "copper":
+        return "geological_hammer"
+    return f"{material}_{tool}"
+
+
+def tool_id(material, tool):
+    """id инструмента: у меди геологический молоток — geological_hammer, без приставки copper_."""
+    if tool == "geological_hammer" and material == "copper":
+        return f"{NS}:geological_hammer"
+    return f"{NS}:{material}_{tool}"
+
+
 def head(material, tool):
     """Головка: текстура инструмента без черенка, посередине."""
-    img = load(f"{material}_{tool}")
+    img = load(texture_name(material, tool))
     # без черенка и без серых пикселей (обмотка и торец у копья)
     gray = material in ("iron", "steel")  # серые сами — серое у них не обмотка
     spread = lambda c: max(c[:3]) - min(c[:3])
@@ -330,7 +359,7 @@ def data():
                 pattern, key = ["H", "S"], {"H": head_item, "S": stick}
             write(f"data/{NS}/recipe/{material}_{tool}.json", {
                 "type": "minecraft:crafting_shaped", "category": "equipment", "key": key, "pattern": pattern,
-                "result": {"id": f"{NS}:{material}_{tool}", "count": 1}})
+                "result": {"id": tool_id(material, tool), "count": 1}})
     # 4 стрелы: наш кремень, обработанная палка, перо (ванильный рецепт убирает RecipePruner)
     write(f"data/{NS}/recipe/arrow.json", {
         "type": "minecraft:crafting_shaped", "category": "equipment",
