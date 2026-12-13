@@ -1,7 +1,5 @@
 package io.github.ChanesCMD.trailcraft.client.gui;
 
-import com.google.common.collect.Lists;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.CreativeModeTabRegistry;
 
 import java.util.List;
@@ -113,22 +110,6 @@ public final class CreativeTabs {
         g.pose().translate(0, 0, 100);
         g.renderItem(tab.getIconItem(), x + 5, y + 9);
         g.pose().popPose();
-    }
-
-    /**
-     * Подсказка предмета с синими строками названий вкладок, где он лежит, — как в ванильном креативе.
-     * В ванилле эти строки есть в поиске и над предметами инвентаря, а в сетке вкладки-категории их нет:
-     * решает вызывающий (TrailCreativeScreen показывает их и в поиске).
-     */
-    public static List<Component> withTabNames(List<Component> lines, ItemStack stack) {
-        List<Component> out = Lists.newArrayList(lines);
-        int i = 1;
-        for (CreativeModeTab tab : CreativeModeTabs.tabs()) {
-            if (!tab.hasSearchBar() && tab.contains(stack)) {
-                out.add(i++, tab.getDisplayName().copy().withStyle(ChatFormatting.BLUE));
-            }
-        }
-        return out;
     }
 
     /** Название вкладки под курсором. */

@@ -3,6 +3,7 @@ package io.github.ChanesCMD.trailcraft.client.gui;
 import com.google.common.collect.Lists;
 import io.github.ChanesCMD.trailcraft.inventory.OpenInventoryPayload;
 import io.github.ChanesCMD.trailcraft.inventory.TrailInventoryMenu;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -267,12 +268,17 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
         TooltipFlag.Default flag = minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL;
         List<Component> lines = stack.getTooltipLines(Item.TooltipContext.of(minecraft.level), minecraft.player,
                 ClientTooltipFlag.of(grid ? flag.asCreative() : flag));
-        // В сетке вкладки-категории ванилл названий вкладок не показывает; в результатах поиска (как и в
-        // ванильной вкладке поиска) — показывает, поэтому с непустым запросом добавляем их и здесь.
-        if (grid && tab.getType() == CreativeModeTab.Type.CATEGORY && searchBox.getValue().trim().isEmpty()) {
+        if (grid && tab.getType() == CreativeModeTab.Type.CATEGORY) {
             return lines;
         }
-        return CreativeTabs.withTabNames(lines, stack);
+        List<Component> out = Lists.newArrayList(lines);
+        int i = 1;
+        for (CreativeModeTab t : CreativeModeTabs.tabs()) {
+            if (!t.hasSearchBar() && t.contains(stack)) {
+                out.add(i++, t.getDisplayName().copy().withStyle(ChatFormatting.BLUE));
+            }
+        }
+        return out;
     }
 
     // === Ввод ===

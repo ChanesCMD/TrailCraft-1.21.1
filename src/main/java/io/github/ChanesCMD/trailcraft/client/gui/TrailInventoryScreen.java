@@ -346,13 +346,6 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
         }
     }
 
-    /** В креативе подсказка предмета — с названиями вкладок, где он есть, как в ванильном инвентаре креатива. */
-    @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        List<Component> lines = super.getTooltipFromContainerItem(stack);
-        return creativeTabs != null ? CreativeTabs.withTabNames(lines, stack) : lines;
-    }
-
     private int voiceButton() {
         for (int i = 0; i < cornerButtons.size(); i++) {
             if (cornerButtons.get(i).id().equals("voice")) {
