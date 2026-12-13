@@ -26,7 +26,8 @@ final class SimulatedTabSections {
     record Banner(int row, ResourceLocation sprite, Component title, int background, int dark, int light, boolean animate) {}
 
     private static final String REGISTRATE = "dev.simulated_team.simulated.registrate.SimulatedRegistrate";
-    private static final String MANAGER = "dev.simulated_team.simulated.client.sections.SimulatedSectionManager";
+    private static final String RESOURCE_MANAGERS = "dev.simulated_team.simulated.index.SimResourceManagers";
+    private static final String RESOURCE_MANAGER = "dev.simulated_team.simulated.api.SimpleResourceManager";
     private static final String SERVICE = "dev.simulated_team.simulated.service.SimTabService";
     private static final String TAB = "dev.simulated_team.simulated.registrate.simulated_tab.SimulatedCreativeTab";
     private static final String SECTION = "dev.simulated_team.simulated.client.sections.SimulatedSection";
@@ -34,23 +35,25 @@ final class SimulatedTabSections {
     private static final String COLOR = "foundry.veil.api.client.color.Colorc";
 
     private static boolean available;
-    private static Object service;
+    private static Object service, sectionRegistry;
     private static Method getTab, sectionOf, getSection, drawAura, setPlaying;
     private static Method sprite, animate, sectionTitle, titleText, titleColor, titleSecondary, titleBackground, argb;
 
     static {
         try {
             Class<?> registrate = Class.forName(REGISTRATE);
-            Class<?> manager = Class.forName(MANAGER);
+            Class<?> managers = Class.forName(RESOURCE_MANAGERS);
+            Class<?> manager = Class.forName(RESOURCE_MANAGER);
             Class<?> serviceClass = Class.forName(SERVICE);
             Class<?> tabClass = Class.forName(TAB);
             Class<?> section = Class.forName(SECTION);
             Class<?> title = Class.forName(TITLE);
             Class<?> color = Class.forName(COLOR);
             service = serviceClass.getField("INSTANCE").get(null);
+            sectionRegistry = managers.getField("SIMULATED_SECTION").get(null);
             getTab = serviceClass.getMethod("getCreativeTab");
             sectionOf = registrate.getMethod("sectionOf", Item.class);
-            getSection = manager.getMethod("getSection", ResourceLocation.class);
+            getSection = manager.getMethod("get", ResourceLocation.class);
             drawAura = tabClass.getMethod("drawAuraText", GuiGraphics.class, Component.class,
                     int.class, int.class, int.class, int.class);
             setPlaying = tabClass.getMethod("setPlaying", ResourceLocation.class, boolean.class);
@@ -157,7 +160,7 @@ final class SimulatedTabSections {
             return null;
         }
         try {
-            return getSection.invoke(null, id);
+            return getSection.invoke(sectionRegistry, id);
         } catch (Throwable e) {
             return null;
         }
