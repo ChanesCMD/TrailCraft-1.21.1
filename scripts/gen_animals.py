@@ -472,7 +472,8 @@ FOOD = {
 }
 # Лут: (предмет, мин, макс[, жарится — горящее животное роняет жареное]). Шкура своя (trailcraft:raw_hide), а не
 # ванильная кожа: глобальный модификатор лута подменяет кожу только в чужих таблицах. Кости, жир, сухожилия и кишки —
-# каждому зверю по размеру (см. таблицу в проекте), шерсть — овце и козе, мех — пушным.
+# каждому зверю по размеру (см. таблицу в проекте). У овцы и козы — шерстяная шкура (trailcraft:woolly_hide): шерсть
+# срезают с неё ножницами или ножом, а не получают готовой; у остриженной овцы своя таблица без шкуры с шерстью.
 LOOT = {
     "chicken": [("minecraft:feather", 0, 2), ("minecraft:chicken", 1, 1, True), ("minecraft:bone", 0, 1)],
     "goose": [("minecraft:feather", 1, 3), ("minecraft:chicken", 1, 2, True), ("minecraft:bone", 0, 1)],
@@ -484,12 +485,13 @@ LOOT = {
             ("trailcraft:fat", 2, 3), ("trailcraft:sinew", 0, 1), ("trailcraft:guts", 1, 1)],
     "cow": [("minecraft:beef", 1, 3, True), ("trailcraft:raw_hide", 1, 1), ("minecraft:bone", 1, 3),
             ("trailcraft:fat", 1, 2), ("trailcraft:sinew", 0, 1), ("trailcraft:guts", 1, 1)],
-    "sheep": [("minecraft:mutton", 1, 2, True), ("trailcraft:raw_hide", 1, 1), ("trailcraft:wool", 1, 1),
-              ("minecraft:bone", 1, 3), ("trailcraft:fat", 1, 2), ("trailcraft:sinew", 0, 1),
-              ("trailcraft:guts", 1, 1)],
-    "goat": [("minecraft:mutton", 1, 2, True), ("trailcraft:raw_hide", 1, 1), ("trailcraft:wool", 1, 1),
-             ("minecraft:bone", 1, 2), ("trailcraft:fat", 0, 1), ("trailcraft:sinew", 0, 1),
-             ("trailcraft:guts", 1, 1)],
+    "sheep": [("minecraft:mutton", 1, 2, True), ("trailcraft:woolly_hide", 1, 1), ("minecraft:bone", 1, 3),
+              ("trailcraft:fat", 1, 2), ("trailcraft:sinew", 0, 1), ("trailcraft:guts", 1, 1)],
+    # остриженная овца: шерсти на шкуре нет, падает обычная сырая (item/TrailSheep.getLootTable)
+    "sheep_sheared": [("minecraft:mutton", 1, 2, True), ("trailcraft:raw_hide", 1, 1), ("minecraft:bone", 1, 3),
+                      ("trailcraft:fat", 1, 2), ("trailcraft:sinew", 0, 1), ("trailcraft:guts", 1, 1)],
+    "goat": [("minecraft:mutton", 1, 2, True), ("trailcraft:woolly_hide", 1, 1), ("minecraft:bone", 1, 2),
+             ("trailcraft:fat", 0, 1), ("trailcraft:sinew", 0, 1), ("trailcraft:guts", 1, 1)],
     "capybara": [("minecraft:porkchop", 1, 2, True), ("trailcraft:raw_hide", 1, 1), ("minecraft:bone", 1, 2),
                  ("trailcraft:fat", 1, 2), ("trailcraft:sinew", 0, 1), ("trailcraft:guts", 1, 1)],
     "beaver": [("trailcraft:fur", 1, 1), ("minecraft:bone", 1, 1), ("trailcraft:fat", 1, 1),
@@ -838,6 +840,9 @@ def main():
         img = preview(a, tex)
         ImageDraw.Draw(img).text((8, 8), a["en"], fill=(40, 40, 40, 255))
         previews.append(img)
+    # у остриженной овцы своя таблица лута (item/TrailSheep.getLootTable), вида в ANIMALS у неё нет
+    if "sheep_sheared" in LOOT:
+        loot("sheep_sheared")
     spawns()
     lang(animals)
     cols = 5

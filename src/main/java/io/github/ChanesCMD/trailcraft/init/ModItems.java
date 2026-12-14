@@ -30,6 +30,7 @@ import io.github.ChanesCMD.trailcraft.item.HammerItem;
 import io.github.ChanesCMD.trailcraft.item.PebbleItem;
 import io.github.ChanesCMD.trailcraft.item.ThermometerItem;
 import io.github.ChanesCMD.trailcraft.item.TurfCutterItem;
+import io.github.ChanesCMD.trailcraft.item.WoollyHideItem;
 import io.github.ChanesCMD.trailcraft.farm.Farm;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -240,6 +241,8 @@ public class ModItems {
     // === ШКУРА И КОЖА, ЯЙЦО, ЯБЛОКО (scripts/gen_animal_goods.py) ===
     /** Сырая шкура: падает с животных вместо ванильной кожи (loot/ReplaceItemModifier). С ножом — выскобленная. */
     public static final DeferredItem<Item> RAW_HIDE = ITEMS.registerSimpleItem("raw_hide");
+    /** Шерстяная шкура овцы и козы: ножницами или ножом с неё срезают шерсть, остаётся сырая шкура (item/WoollyHideItem). */
+    public static final DeferredItem<WoollyHideItem> WOOLLY_HIDE = ITEMS.registerItem("woolly_hide", WoollyHideItem::new);
     /** Выскобленная шкура: с 2 корами (дубление) — кожа. */
     public static final DeferredItem<Item> SCRAPED_HIDE = ITEMS.registerSimpleItem("scraped_hide");
     /** Своя кожа (c:leathers вместо ванильной). */
@@ -250,7 +253,7 @@ public class ModItems {
     public static final DeferredItem<Item> SMALL_SCRAPED_HIDE = ITEMS.registerSimpleItem("small_scraped_hide");
     /** Мелкая кожа: результат дубления мелкой шкуры. */
     public static final DeferredItem<Item> SMALL_LEATHER = ITEMS.registerSimpleItem("small_leather");
-    /** Шерсть: стрижка овцы (TrailSheep.shear), коза роняет при смерти; 4 шерсти — блок шерсти. */
+    /** Шерсть: стрижка живой овцы и шерстяная шкура (ножницы); 4 шерсти — блок шерсти. */
     public static final DeferredItem<Item> WOOL = ITEMS.registerSimpleItem("wool");
     /** Мех пушного зверя (лиса, песец, волк, бобёр, заяц): шапка, рукавицы, подкладка; не дубится. */
     public static final DeferredItem<Item> FUR = ITEMS.registerSimpleItem("fur");

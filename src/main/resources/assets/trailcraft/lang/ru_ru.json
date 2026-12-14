@@ -1558,5 +1558,7 @@
   "item.trailcraft.fur": "Мех",
   "item.trailcraft.fat": "Жир",
   "item.trailcraft.sinew": "Сухожилие",
-  "item.trailcraft.guts": "Кишки"
+  "item.trailcraft.guts": "Кишки",
+  "item.trailcraft.woolly_hide": "Шерстяная шкура",
+  "tooltip.trailcraft.woolly_hide": "ПКМ ножницами или ножом — срезать шерсть"
 }

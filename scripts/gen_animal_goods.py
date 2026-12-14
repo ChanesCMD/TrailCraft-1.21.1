@@ -9,13 +9,15 @@
 ножом (нож остаётся, теряет прочность — item/KnifeItem) и дубится в бочке с танином — своя кожа (c:leathers без
 ванильной; танин и бочка — scripts/gen_fluids.py, block/entity/WaterBarrelBlockEntity). Курица несёт своё яйцо (TrailBird; ванильное в луте — тоже своё,
 egg.json), c:eggs. Яблоко и яблоня — scripts/gen_fruit_trees.py.
-Новые дропы (лут — scripts/gen_animals.py): шерсть (стрижка овцы, коза при смерти), мех пушного зверя, жир, сухожилие
+Новые дропы (лут — scripts/gen_animals.py): шерсть (стрижка живой овцы), шерстяная шкура (овца и коза —
+с неё ножницами или ножом срезают шерсть, остаётся сырая шкура; item/WoollyHideItem), мех пушного зверя, жир, сухожилие
 и кишки. Шерсть — 4 в блок и обратно; сухожилие и кишки — в нить, жир с нитью — в свечи.
 Текстуры: шкуры, кожа и мех — ванильные кожа и шкурка кролика в своих цветах; жир — ванильный шарик слизи, сухожилие —
 ванильная нить, шерсть и кишки нарисованы здесь; яйцо — рыжеватое.
 """
 import colorsys
 import json
+import math
 import os
 import zipfile
 from io import BytesIO
@@ -40,6 +42,9 @@ GUTS = [(84, 36, 42), (138, 62, 68), (182, 92, 98), (214, 130, 134), (238, 174, 
 
 LANG = {
     "item.trailcraft.raw_hide": ("Сырая шкура", "Raw Hide"),
+    "item.trailcraft.woolly_hide": ("Шерстяная шкура", "Woolly Hide"),
+    "tooltip.trailcraft.woolly_hide": ("ПКМ ножницами или ножом — срезать шерсть",
+                                       "Right-click with shears or a knife to cut the wool"),
     "item.trailcraft.scraped_hide": ("Выскобленная шкура", "Scraped Hide"),
     "item.trailcraft.leather": ("Кожа", "Leather"),
     "item.trailcraft.small_raw_hide": ("Мелкая сырая шкура", "Small Raw Hide"),
@@ -169,6 +174,40 @@ def guts_icon():
     return outline(img, (*GUTS[0], 255))
 
 
+def woolly_hide_icon(hide):
+    """Шерстяная шкура: та же шкура, но верх (около двух третей) закрыт слоем шерсти с рваным краем и клочками."""
+    img = hide.copy()
+    px = img.load()
+
+    def bound(x):
+        return 7 + round(1.4 * math.sin(x / 1.7 + 0.6))
+
+    for x in range(16):
+        b = bound(x)
+        for y in range(0, min(b + 1, 16)):
+            if not px[x, y][3]:
+                continue
+            t = (y + (x % 4) * 0.4) / 11.0
+            c = WOOL[4] if t < 0.4 else WOOL[3] if t < 0.7 else WOOL[2] if t < 1.0 else WOOL[1]
+            px[x, y] = (*c, 255)
+    for x, dy in ((4, 2), (8, 1), (12, 2), (5, 1)):  # клочки шерсти свисают на шкуру
+        b = bound(x)
+        for y in range(b + 1, b + 1 + dy):
+            if 0 <= y < 16 and px[x, y][3]:
+                px[x, y] = (*WOOL[2], 255)
+    for x in range(16):  # тёмная кромка слоя
+        b = bound(x)
+        if 0 <= b < 16 and px[x, b][3]:
+            px[x, b] = (*WOOL[1], 255)
+    for x, y in ((4, 3), (6, 2), (9, 4), (12, 4), (5, 5), (10, 5), (7, 6), (3, 4), (13, 5)):
+        if px[x, y][3]:
+            px[x, y] = (*WOOL[4], 255)
+    for x, y in ((5, 4), (8, 3), (11, 5), (3, 5), (12, 6), (6, 5)):
+        if px[x, y][3]:
+            px[x, y] = (*WOOL[2], 255)
+    return img
+
+
 def textures(client):
     vanilla = lambda name: Image.open(BytesIO(client.read(f"assets/minecraft/textures/item/{name}.png")))
     raw = recolor(vanilla("leather"), RAW_HIDE)
@@ -177,6 +216,7 @@ def textures(client):
     rabbit = vanilla("rabbit_hide")
     items = {
         "raw_hide": raw,
+        "woolly_hide": woolly_hide_icon(raw),
         "scraped_hide": scraped,
         "leather": leather,
         "small_raw_hide": recolor_from(rabbit, palette_of(raw)),

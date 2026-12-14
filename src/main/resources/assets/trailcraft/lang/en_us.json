@@ -1558,5 +1558,7 @@
   "item.trailcraft.fur": "Fur",
   "item.trailcraft.fat": "Fat",
   "item.trailcraft.sinew": "Sinew",
-  "item.trailcraft.guts": "Guts"
+  "item.trailcraft.guts": "Guts",
+  "item.trailcraft.woolly_hide": "Woolly Hide",
+  "tooltip.trailcraft.woolly_hide": "Right-click with shears or a knife to cut the wool"
 }

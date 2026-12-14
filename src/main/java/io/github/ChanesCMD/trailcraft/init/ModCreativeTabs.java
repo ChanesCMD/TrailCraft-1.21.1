@@ -94,6 +94,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.FLINT);
                         output.accept(ModItems.CHOPPING_STUMP);
                         output.accept(ModItems.RAW_HIDE);
+                        output.accept(ModItems.WOOLLY_HIDE);
                         output.accept(ModItems.SCRAPED_HIDE);
                         output.accept(ModItems.LEATHER);
                         output.accept(ModItems.SMALL_RAW_HIDE);

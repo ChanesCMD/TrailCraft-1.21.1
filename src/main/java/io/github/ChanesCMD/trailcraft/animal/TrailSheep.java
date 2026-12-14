@@ -1,6 +1,10 @@
 package io.github.ChanesCMD.trailcraft.animal;
 
+import io.github.ChanesCMD.trailcraft.TrailCraft;
 import io.github.ChanesCMD.trailcraft.init.ModItems;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -15,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * Овца: свой тип и модель, ванильное поведение (размножение, цвет шерсти), но своя стрижка — 1–3 шерсти
@@ -24,6 +29,9 @@ import net.minecraft.world.level.gameevent.GameEvent;
 public class TrailSheep extends Sheep {
     /** Шерсть отрастает на земле в среднем за столько тиков (5 минут). */
     private static final int REGROW_TICKS = 6000;
+    /** Лут уже постриженной овцы: шерстяной шкуры нет, падает обычная сырая (scripts/gen_animals.py). */
+    private static final ResourceKey<LootTable> SHEARED_LOOT = ResourceKey.create(Registries.LOOT_TABLE,
+            ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "entities/sheep_sheared"));
 
     public TrailSheep(EntityType<? extends Sheep> type, Level level) {
         super(type, level);
@@ -75,5 +83,11 @@ public class TrailSheep extends Sheep {
             child.setColor(random.nextBoolean() ? getColor() : other.getColor());
         }
         return child;
+    }
+
+    /** Остриженная овца не роняет шерстяную шкуру — шерсть с неё уже сняли. */
+    @Override
+    public ResourceKey<LootTable> getDefaultLootTable() {
+        return isSheared() ? SHEARED_LOOT : super.getDefaultLootTable();
     }
 }
