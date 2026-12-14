@@ -73,6 +73,7 @@ MARBLE_SOFT = [(186, 188, 190), (199, 201, 201), (211, 212, 209), (222, 223, 219
 MARBLE_TFC = [(172, 176, 181), (188, 191, 194), (203, 206, 207), (217, 219, 218), (232, 232, 229), (243, 243, 239)]
 MARBLE_IVORY = [(182, 170, 144), (199, 188, 163), (215, 205, 181), (229, 221, 200), (241, 235, 217), (249, 244, 232)]
 MARBLE_BLUE = [(164, 175, 191), (183, 193, 206), (201, 209, 219), (218, 224, 232), (233, 237, 243), (245, 247, 251)]
+MARBLE_GRAY = [(150, 152, 154), (165, 167, 168), (180, 182, 183), (195, 197, 197), (210, 212, 211), (226, 227, 226)]
 
 
 def lum(c):
@@ -127,7 +128,7 @@ def recolor(src, palette, contrast=1.0):
 # --- мрамор -------------------------------------------------------------------------------------------------------------
 
 def marble(seed, palette, cloud=(3, 5), octaves=((8, 0.45), (4, 0.35), (2, 0.2)), veins=(3, (20, 26)),
-           vein_shift=3, thick=0, grain=0.05, speckles=0, patches=None):
+           vein_shift=3, thick=0, grain=0.05, speckles=0, patches=None, jitter=0.16, halo=True):
     """Мрамор: светлый фон из облаков шума, извилистые прожилки темнее на vein_shift ступеней и мягкая тень у них.
     patches=(порог, ступеней) — крупные тёмные пятна из отдельного шума периода 8 (серия «крупные пятна»)."""
     rnd = random.Random(seed)
@@ -136,7 +137,7 @@ def marble(seed, palette, cloud=(3, 5), octaves=((8, 0.45), (4, 0.35), (2, 0.2))
     lo, hi = cloud
     base = [[max(0, min(steps, lo + int(round(field[y][x] * (hi - lo))))) for x in range(SIZE)] for y in range(SIZE)]
     count, length = veins
-    mask = curved_veins(rnd, count, length)
+    mask = curved_veins(rnd, count, length, jitter=jitter)
     if thick:
         mask = dilate(mask, rnd, thick)
     patch_field = fbm([(2, 0.6), (4, 0.4)], random.Random(seed + 3)) if patches else None
@@ -152,7 +153,8 @@ def marble(seed, palette, cloud=(3, 5), octaves=((8, 0.45), (4, 0.35), (2, 0.2))
                 idx += rnd.choice((-1, 1))
             if (x, y) in mask:
                 idx -= vein_shift
-            elif any(((x + dx) % SIZE, (y + dy) % SIZE) in mask for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            elif halo and any(((x + dx) % SIZE, (y + dy) % SIZE) in mask
+                              for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 idx -= 1  # тень у прожилки
             img.putpixel((x, y), palette[max(0, min(steps, idx))] + (255,))
     for _ in range(speckles):
@@ -202,22 +204,20 @@ def smooth(src, center=4, passes=1):
 
 
 def marble_variants():
-    """9 вариантов мрамора: 1–3 ванильный стиль, 4–6 крупные пятна (TFC; выбранный 6 повёрнут на 90°),
-    7–9 перекраска прежней текстуры (её рисунок из scripts/templates/marble.png, меняются цвет и контраст)."""
-    soft = dict(palette=MARBLE_SOFT, cloud=(3, 5), veins=(3, (20, 26)), vein_shift=3, grain=0.05)
-    patchy = dict(palette=MARBLE_SOFT, cloud=(4, 5), octaves=((2, 0.6), (4, 0.4)), veins=(2, (24, 30)),
-                  vein_shift=3, grain=0.04, patches=(0.7, 2))
-    old = Image.open(os.path.join(HERE, "templates", "marble.png")).convert("RGBA")
+    """9 вариантов мрамора: 1–6 ровный светлый фон без пятен и разные прожилки, 7–9 тот же рисунок в тёплой,
+    холодной и серой гамме."""
+    even = dict(palette=MARBLE_SOFT, cloud=(5, 5), octaves=((8, 0.5), (4, 0.5)), veins=(3, (20, 26)), vein_shift=4,
+                grain=0.05, jitter=0.12, halo=False)
     return [
-        ("1. облака + прожилки", marble(11, **soft)),
-        ("2. больше прожилок", marble(12, **{**soft, "veins": (4, (16, 22)), "vein_shift": 2})),
-        ("3. редкие длинные прожилки", marble(13, **{**soft, "veins": (2, (28, 34)), "vein_shift": 3})),
-        ("4. крупные пятна (TFC)", marble(21, **patchy)),
-        ("5. пятна, сильный контраст", marble(22, **{**patchy, "patches": (0.6, 3), "thick": 0.4})),
-        ("6. пятна и крапины, поворот 90°", rot90(marble(23, **{**patchy, "speckles": 8, "veins": (3, (18, 24))}))),
-        ("7. прежняя: тёплый (кость)", recolor(old, MARBLE_IVORY)),
-        ("8. прежняя: холодный (голубой)", recolor(old, MARBLE_BLUE)),
-        ("9. прежняя: контрастнее", recolor(old, MARBLE_SOFT, contrast=1.6)),
+        ("1. две длинные прожилки", marble(11, **{**even, "veins": (2, (28, 34)), "vein_shift": 5})),
+        ("2. четыре прожилки", marble(12, **{**even, "veins": (4, (18, 24))})),
+        ("3. сетка прожилок", marble(13, **{**even, "veins": (5, (12, 18))})),
+        ("4. частые тонкие прожилки", marble(14, **{**even, "veins": (6, (10, 16)), "vein_shift": 3})),
+        ("5. толстые прожилки", marble(15, **{**even, "veins": (3, (20, 26)), "thick": 0.45})),
+        ("6. редкие короткие", marble(16, **{**even, "veins": (2, (10, 14)), "vein_shift": 5})),
+        ("7. тёплый беж", marble(11, **{**even, "palette": MARBLE_IVORY})),
+        ("8. холодный голубой", marble(11, **{**even, "palette": MARBLE_BLUE})),
+        ("9. сероватый", marble(11, **{**even, "palette": MARBLE_GRAY})),
     ]
 
 
