@@ -195,6 +195,7 @@ dependencies {
     localRuntime "maven.modrinth:fusion-connected-textures:${fusion_version}"
     localRuntime "maven.modrinth:sodium:${sodium_version}"
     localRuntime "maven.modrinth:veil:${veil_version}"
+    localRuntime "maven.modrinth:lithium:${lithium_version}"
     // GeckoLib — анимации сущностей/предметов
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     // Create — обязательная зависимость мода (в neoforge.mods.toml type="required")
