@@ -207,13 +207,13 @@ def smooth(src, center=4, passes=1):
 def marble_variants():
     """9 вариантов мрамора: 1–6 ровный светлый фон без пятен и разные прожилки, 7–9 тот же рисунок в тёплой,
     холодной и серой гамме."""
-    even = dict(palette=MARBLE_SOFT, cloud=(5, 5), octaves=((8, 0.5), (4, 0.5)), veins=(3, (20, 26)), vein_shift=4,
-                grain=0.05, jitter=0.12, halo=False)
+    even = dict(palette=MARBLE_SOFT, cloud=(2, 5), octaves=((8, 0.6), (4, 0.4)), veins=(3, (20, 26)), vein_shift=4,
+                grain=0.06, jitter=0.12, halo=False)
     return [
         ("1. две длинные прожилки", marble(11, **{**even, "veins": (2, (28, 34)), "vein_shift": 5})),
         ("2. четыре прожилки", marble(12, **{**even, "veins": (4, (18, 24))})),
         ("3. сетка прожилок", marble(13, **{**even, "veins": (5, (12, 18))})),
-        ("4. частые тонкие прожилки", marble(14, **{**even, "veins": (6, (10, 16)), "vein_shift": 3})),
+        ("4. частые тонкие прожилки", marble(14, **{**even, "veins": (6, (10, 16))})),
         ("5. толстые прожилки", marble(15, **{**even, "veins": (3, (20, 26)), "thick": 0.45})),
         ("6. редкие короткие", marble(16, **{**even, "veins": (2, (10, 14)), "vein_shift": 5})),
         ("7. тёплый беж", marble(11, **{**even, "palette": MARBLE_IVORY})),
