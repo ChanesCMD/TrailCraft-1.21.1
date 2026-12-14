@@ -20,8 +20,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -96,6 +98,36 @@ public final class BodyHealthEvents {
         BodySync.send(player);
     }
 
+    /**
+     * Сломанная нога подводит: прыжок выходит только с шансом 50 % (одна нога) или 25 % (две),
+     * иначе игрок лишь беспомощно подскакивает на 0,25 блока. Проверяем на клиенте — прыжок
+     * игрока считается там, и погашенная скорость не даст серверу увидеть прыжок.
+     */
+    @SubscribeEvent
+    public static void onJump(LivingEvent.LivingJumpEvent event) {
+        if (!(event.getEntity() instanceof Player player) || !player.level().isClientSide
+                || !player.isLocalPlayer()) {
+            return;
+        }
+        int broken = 0;
+        if (BodyHealth.isDestroyed(player, LEFT_LEG)) {
+            broken++;
+        }
+        if (BodyHealth.isDestroyed(player, RIGHT_LEG)) {
+            broken++;
+        }
+        if (broken == 0) {
+            return;
+        }
+        float chance = broken >= 2 ? BodyHealth.JUMP_CHANCE_BOTH_LEGS : BodyHealth.JUMP_CHANCE_ONE_LEG;
+        if (player.getRandom().nextFloat() < chance) {
+            return;
+        }
+        Vec3 movement = player.getDeltaMovement();
+        player.setDeltaMovement(movement.x, BodyHealth.FAILED_JUMP_POWER, movement.z);
+        player.playSound(SoundEvents.PLAYER_SMALL_FALL, 0.35f, 0.7f);
+    }
+
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) {
@@ -139,11 +171,34 @@ public final class BodyHealthEvents {
             BodySync.send(player);
         }
 
+        // Счётчик урона от крови идёт всегда; пауза бинта только отодвигает следующий удар.
+        if (data.bleedTimer > 0) {
+            data.bleedTimer--;
+        }
+
         // Джутовый бинт: временно останавливает кровотечение выбранной конечности.
+        // Если конечность успела вылечиться, бинт снимается сразу — и на сервере, и на худе.
+        boolean bleedChanged = false;
         for (int i = 0; i < data.bleedPause.length; i++) {
-            if (data.bleedPause[i] > 0) {
-                data.bleedPause[i]--;
+            if (data.bleedPause[i] <= 0) {
+                continue;
             }
+            if (data.hp[i] > 0f) {
+                data.bleedPause[i] = 0;
+                bleedChanged = true;
+                continue;
+            }
+            data.bleedPause[i]--;
+            if (data.bleedPause[i] == 0) {
+                // Бинт истёк: кровь снова идёт (капли сразу), но HP она отнимает только через 1 с.
+                data.bleedTimer = Math.max(data.bleedTimer, BodyHealth.BLEED_RESUME_DELAY);
+                player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 0.4f, 0.5f);
+                bleedChanged = true;
+            }
+        }
+        if (bleedChanged) {
+            BodySync.send(player);
         }
 
         // Тело теряет HP от уничтоженных частей: голова — 10 за тик, конечности вместе — 2 HP за 2 секунды.
@@ -154,10 +209,11 @@ public final class BodyHealthEvents {
         if (!creative && data.hp[HEAD.ordinal()] <= 0f) {
             health -= 10f;
         }
-        if (!creative && player.tickCount % 40 == 0) {
+        if (!creative && data.bleedTimer == 0) {
             for (BodyHealth.Part part : new BodyHealth.Part[]{LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG}) {
                 if (data.hp[part.ordinal()] <= 0f && data.bleedPause[part.ordinal()] <= 0) {
                     health -= 2f;
+                    data.bleedTimer = BodyHealth.BLEED_PERIOD;
                     break;
                 }
             }
@@ -324,6 +380,8 @@ public final class BodyHealthEvents {
         data.hp[i] = Math.max(0f, data.hp[i] - amount);
         if (data.hp[i] <= 0f) {
             data.cooldown[i] = BodyHealth.DESTROY_COOLDOWN;
+            // Кровь только что пошла: первый урон — не раньше обычного интервала.
+            data.bleedTimer = Math.max(data.bleedTimer, BodyHealth.BLEED_PERIOD);
         }
     }
 

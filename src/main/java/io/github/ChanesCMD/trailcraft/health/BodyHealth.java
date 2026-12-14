@@ -23,6 +23,18 @@ public final class BodyHealth {
     /** Через сколько тиков после уничтожения часть можно начинать лечить (90 с). */
     public static final int DESTROY_COOLDOWN = 90 * 20;
 
+    /** Шанс успешного прыжка: одна сломанная нога и две сломанные ноги. */
+    public static final float JUMP_CHANCE_ONE_LEG = 0.5f, JUMP_CHANCE_BOTH_LEGS = 0.25f;
+
+    /** Вертикальная скорость неудачного прыжка: подскок примерно на 0,25 блока. */
+    public static final double FAILED_JUMP_POWER = 0.165;
+
+    /** Раз в сколько тиков кровь отнимает 2 HP тела (2 с). */
+    public static final int BLEED_PERIOD = 40;
+
+    /** Сколько тиков после окончания бинта кровь не отнимает HP (1 с). */
+    public static final int BLEED_RESUME_DELAY = 20;
+
     public static State state(Player player, Part part) {
         float fraction = fraction(player, part);
         if (fraction <= 0) {
@@ -63,7 +75,9 @@ public final class BodyHealth {
 
     /** Наложен ли на конечность бинт (кровотечение временно остановлено). */
     public static boolean bandaged(Player player, Part part) {
-        if (part == Part.TORSO) {
+        // Лечение снимает бинт: у целой конечности его на худе быть не должно,
+        // даже если пауза кровотечения ещё не дотикала.
+        if (part == Part.TORSO || !isDestroyed(player, part)) {
             return false;
         }
         int[] pause = player.level().isClientSide

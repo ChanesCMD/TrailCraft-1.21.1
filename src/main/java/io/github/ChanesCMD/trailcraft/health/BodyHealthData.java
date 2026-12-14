@@ -14,6 +14,8 @@ public final class BodyHealthData {
     public final int[] cooldown;
     /** Оставшиеся тики, на которые бинт остановил кровотечение конечности (не сохраняется). */
     public final int[] bleedPause = new int[BodyHealth.MAX.length];
+    /** Тики до следующего урона от кровотечения; в паузе бинта не идёт (не сохраняется). */
+    public int bleedTimer;
     /** Сколько HP тело потеряло именно от кровотечения за эту жизнь (не сохраняется). */
     public float bleedDamage;
     /** Последний урон не от кровотечения — им и подписывается смерть, если кровь отняла меньше 3 HP. */
@@ -22,6 +24,7 @@ public final class BodyHealthData {
     public BodyHealthData() {
         this.hp = BodyHealth.MAX.clone();
         this.cooldown = new int[BodyHealth.MAX.length];
+        this.bleedTimer = BodyHealth.BLEED_PERIOD;
     }
 
     public BodyHealthData(float[] hp, int[] cooldown) {
@@ -30,6 +33,7 @@ public final class BodyHealthData {
         for (int i = 0; i < this.cooldown.length; i++) {
             this.cooldown[i] = i < cooldown.length ? Math.max(0, Math.min(BodyHealth.DESTROY_COOLDOWN, cooldown[i])) : 0;
         }
+        this.bleedTimer = BodyHealth.BLEED_PERIOD;
     }
 
     public static final Codec<BodyHealthData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
