@@ -31,6 +31,7 @@ import io.github.ChanesCMD.trailcraft.item.PebbleItem;
 import io.github.ChanesCMD.trailcraft.item.ThermometerItem;
 import io.github.ChanesCMD.trailcraft.item.TurfCutterItem;
 import io.github.ChanesCMD.trailcraft.item.WoollyHideItem;
+import io.github.ChanesCMD.trailcraft.item.RawHideItem;
 import io.github.ChanesCMD.trailcraft.farm.Farm;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -239,16 +240,16 @@ public class ModItems {
     public static final DeferredItem<BlockItem> CHOPPING_STUMP = ITEMS.registerSimpleBlockItem("chopping_stump", ModBlocks.CHOPPING_STUMP);
 
     // === ШКУРА И КОЖА, ЯЙЦО, ЯБЛОКО (scripts/gen_animal_goods.py) ===
-    /** Сырая шкура: падает с животных вместо ванильной кожи (loot/ReplaceItemModifier). С ножом — выскобленная. */
-    public static final DeferredItem<Item> RAW_HIDE = ITEMS.registerSimpleItem("raw_hide");
+    /** Сырая шкура: падает с животных вместо ванильной кожи (loot/ReplaceItemModifier); с ножом — мини-игра оскобления. */
+    public static final DeferredItem<RawHideItem> RAW_HIDE = ITEMS.registerItem("raw_hide", RawHideItem::new);
     /** Шерстяная шкура овцы и козы: ножницами или ножом с неё срезают шерсть, остаётся сырая шкура (item/WoollyHideItem). */
     public static final DeferredItem<WoollyHideItem> WOOLLY_HIDE = ITEMS.registerItem("woolly_hide", WoollyHideItem::new);
     /** Выскобленная шкура: с 2 корами (дубление) — кожа. */
     public static final DeferredItem<Item> SCRAPED_HIDE = ITEMS.registerSimpleItem("scraped_hide");
     /** Своя кожа (c:leathers вместо ванильной). */
     public static final DeferredItem<Item> LEATHER = ITEMS.registerSimpleItem("leather");
-    /** Мелкая сырая шкура: падает с кроликов вместо их шкурки и с лис/фенеков. */
-    public static final DeferredItem<Item> SMALL_RAW_HIDE = ITEMS.registerSimpleItem("small_raw_hide");
+    /** Мелкая сырая шкура: падает с кроликов вместо их шкурки и с лис/фенеков; с ножом — мини-игра оскобления. */
+    public static final DeferredItem<RawHideItem> SMALL_RAW_HIDE = ITEMS.registerItem("small_raw_hide", RawHideItem::new);
     /** Мелкая выскобленная шкура: ножом, дубится в бочке до мелкой кожи. */
     public static final DeferredItem<Item> SMALL_SCRAPED_HIDE = ITEMS.registerSimpleItem("small_scraped_hide");
     /** Мелкая кожа: результат дубления мелкой шкуры. */

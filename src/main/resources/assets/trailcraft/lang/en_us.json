@@ -1560,5 +1560,14 @@
   "item.trailcraft.sinew": "Sinew",
   "item.trailcraft.guts": "Guts",
   "item.trailcraft.woolly_hide": "Woolly Hide",
-  "tooltip.trailcraft.woolly_hide": "Right-click with shears or a knife to cut the wool"
+  "tooltip.trailcraft.woolly_hide": "Right-click with shears or a knife to cut the wool",
+  "tooltip.trailcraft.raw_hide": "Right-click with a knife in the other hand to scrape",
+  "gui.trailcraft.hide_scraping": "Scraping the Hide",
+  "gui.trailcraft.hide_scraping.hint": "Scrape the flesh, don't cut the hide",
+  "gui.trailcraft.hide_scraping.controls": "LMB — scrape, Shift — wider",
+  "gui.trailcraft.hide_scraping.progress": "Scraped: %s%%",
+  "gui.trailcraft.hide_scraping.cuts": "Cuts: %s",
+  "gui.trailcraft.hide_scraping.perfect": "No cuts — extra fat",
+  "gui.trailcraft.hide_scraping.damaged": "Cut — no fat",
+  "gui.trailcraft.hide_scraping.done": "Done — LMB or Space"
 }

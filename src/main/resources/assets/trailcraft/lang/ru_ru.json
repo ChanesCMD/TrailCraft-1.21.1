@@ -1560,5 +1560,14 @@
   "item.trailcraft.sinew": "Сухожилие",
   "item.trailcraft.guts": "Кишки",
   "item.trailcraft.woolly_hide": "Шерстяная шкура",
-  "tooltip.trailcraft.woolly_hide": "ПКМ ножницами или ножом — срезать шерсть"
+  "tooltip.trailcraft.woolly_hide": "ПКМ ножницами или ножом — срезать шерсть",
+  "tooltip.trailcraft.raw_hide": "С ножом в другой руке ПКМ — оскоблить",
+  "gui.trailcraft.hide_scraping": "Оскобление шкуры",
+  "gui.trailcraft.hide_scraping.hint": "Снимай мездру, не режь шкуру",
+  "gui.trailcraft.hide_scraping.controls": "ЛКМ — скоблить, Shift — шире",
+  "gui.trailcraft.hide_scraping.progress": "Снято: %s%%",
+  "gui.trailcraft.hide_scraping.cuts": "Порезы: %s",
+  "gui.trailcraft.hide_scraping.perfect": "Без порезов — жир впридачу",
+  "gui.trailcraft.hide_scraping.damaged": "С порезами — жира нет",
+  "gui.trailcraft.hide_scraping.done": "Готово — ЛКМ или пробел"
 }

@@ -42,6 +42,7 @@ GUTS = [(84, 36, 42), (138, 62, 68), (182, 92, 98), (214, 130, 134), (238, 174, 
 
 LANG = {
     "item.trailcraft.raw_hide": ("Сырая шкура", "Raw Hide"),
+    "tooltip.trailcraft.raw_hide": ("С ножом в другой руке ПКМ — оскоблить", "Right-click with a knife in the other hand to scrape"),
     "item.trailcraft.woolly_hide": ("Шерстяная шкура", "Woolly Hide"),
     "tooltip.trailcraft.woolly_hide": ("ПКМ ножницами или ножом — срезать шерсть",
                                        "Right-click with shears or a knife to cut the wool"),
@@ -55,6 +56,14 @@ LANG = {
     "item.trailcraft.fat": ("Жир", "Fat"),
     "item.trailcraft.sinew": ("Сухожилие", "Sinew"),
     "item.trailcraft.guts": ("Кишки", "Guts"),
+    "gui.trailcraft.hide_scraping": ("Оскобление шкуры", "Scraping the Hide"),
+    "gui.trailcraft.hide_scraping.hint": ("Снимай мездру, не режь шкуру", "Scrape the flesh, don't cut the hide"),
+    "gui.trailcraft.hide_scraping.controls": ("ЛКМ — скоблить, Shift — шире", "LMB — scrape, Shift — wider"),
+    "gui.trailcraft.hide_scraping.progress": ("Снято: %s%%", "Scraped: %s%%"),
+    "gui.trailcraft.hide_scraping.cuts": ("Порезы: %s", "Cuts: %s"),
+    "gui.trailcraft.hide_scraping.perfect": ("Без порезов — жир впридачу", "No cuts — extra fat"),
+    "gui.trailcraft.hide_scraping.damaged": ("С порезами — жира нет", "Cut — no fat"),
+    "gui.trailcraft.hide_scraping.done": ("Готово — ЛКМ или пробел", "Done — LMB or Space"),
     "item.trailcraft.egg": ("Яйцо", "Egg"),
 }
 
@@ -249,14 +258,6 @@ def loot():
 
 
 def recipes():
-    write(f"data/{NS}/recipe/scraped_hide.json", {
-        "type": "minecraft:crafting_shapeless", "category": "misc",
-        "ingredients": [{"item": f"{NS}:raw_hide"}, {"tag": f"{NS}:knives"}],
-        "result": {"id": f"{NS}:scraped_hide", "count": 1}})
-    write(f"data/{NS}/recipe/small_scraped_hide.json", {
-        "type": "minecraft:crafting_shapeless", "category": "misc",
-        "ingredients": [{"item": f"{NS}:small_raw_hide"}, {"tag": f"{NS}:knives"}],
-        "result": {"id": f"{NS}:small_scraped_hide", "count": 1}})
     # шерсть: 4 в блок и обратно (блок любой шерсти распускается в свою шерсть)
     write(f"data/{NS}/recipe/wool_block.json", {
         "type": "minecraft:crafting_shapeless", "category": "misc",
