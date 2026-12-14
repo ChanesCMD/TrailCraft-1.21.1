@@ -20,6 +20,7 @@
     "ServerLevelMixin",
     "SmartBlockEntityMixin",
     "SnowLayerBlockMixin",
+    "SnowSpeedMixin",
     "TreeFertilizerItemMixin",
     "TrunkPlacerMixin"
   ],

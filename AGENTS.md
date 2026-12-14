@@ -124,8 +124,10 @@
   item colors для этих предметов не нужны.
   Кактус выпадает блоком (модель блока), не плоской иконкой.
   Подорожник при разрушении роняет и сам себя (для пересадки), и `plantain_leaf` — лист, останавливающий кровотечение на 3 с.
-  Джунглевая трава (`JungleGrassBlock`, два блока, `speedFactor 0.85` = −15 % скорости): густые текстуры, растёт
-  в эвкалиптовом лесу, эбеновом лесу и на пальмовом берегу (`jungle_grass_patch`).
+  Джунглевая трава (`JungleGrassBlock`, два блока, `speedFactor 0.65` = −35 % скорости): густые текстуры, растёт
+  в эвкалиптовом лесу, эбеновом лесу и на пальмовом берегу (`jungle_grass_patch`). Трава (`grass_small/medium/tall`)
+  замедляет на 5 % (`speedFactor 0.95`), высокая густая трава (`high_dense_grass`) — на 35 % (`0.65`); снег
+  (слои `minecraft:snow`) — на 15 %: `mixin/SnowSpeedMixin` подменяет `Block.getSpeedFactor` для `SnowLayerBlock`.
   Все JSON (модели, блокстейты, лут, тэги, рецепты тяпок и верёвки, генерация `*_patch` и
   `neoforge/biome_modifier/wild_plants_*.json`, переводы) пишет `scripts/gen_farm.py`, текстуры —
   `scripts/gen_farm_textures.py` (нужен Pillow); тяпки — рисунок автора с обводкой головки, как у кирок (`outline()`),

@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
-/** Густая джунглевая трава в два блока; замедляет движение на 15 % (speedFactor 0.85). */
+/** Густая джунглевая трава в два блока; замедляет движение на 35 % (speedFactor 0.65). */
 public class JungleGrassBlock extends DoublePlantBlock {
     public static final MapCodec<JungleGrassBlock> CODEC = simpleCodec(JungleGrassBlock::new);
 
