@@ -102,6 +102,25 @@ def curved_veins(rnd, count, length, jitter=0.18):
     return mask
 
 
+def curved_veins_steps(rnd, count, length, jitter=0.18):
+    """Как curved_veins (тот же путь), но для каждого пикселя запоминает номер шага вдоль прожилки —
+    по нему оттенок делается пунктиром: тёмный отрезок, обычный, снова тёмный."""
+    steps_map = {}
+    for _ in range(count):
+        x, y = rnd.uniform(0, SIZE), rnd.uniform(0, SIZE)
+        theta = rnd.uniform(0, math.tau)
+        for i in range(rnd.randint(*length)):
+            px, py = int(x) % SIZE, int(y) % SIZE
+            steps_map.setdefault((px, py), i)
+            theta += rnd.uniform(-jitter, jitter)
+            nx, ny = x + math.cos(theta), y + math.sin(theta)
+            # диагональный шаг даёт дырку — добить соседний пиксель, линия должна быть целой
+            if int(nx) != px and int(ny) != py:
+                steps_map.setdefault((int(nx) % SIZE, py), i)
+            x, y = nx, ny
+    return steps_map
+
+
 def dilate(mask, rnd, chance=0.5):
     """Прожилка в 2 пикселя (для крупных серий): у части пикселей закрашивается сосед."""
     out = set(mask)
@@ -129,17 +148,24 @@ def recolor(src, palette, contrast=1.0):
 # --- мрамор -------------------------------------------------------------------------------------------------------------
 
 def marble(seed, palette, cloud=(3, 5), octaves=((8, 0.45), (4, 0.35), (2, 0.2)), veins=(3, (20, 26)),
-           vein_shift=3, thick=0, grain=0.05, speckles=0, patches=None, jitter=0.16, halo=True, vein_shade=None):
+           vein_shift=3, thick=0, grain=0.05, speckles=0, patches=None, jitter=0.16, halo=True, vein_shade=None,
+           vein_dash=None):
     """Мрамор: светлый фон из облаков шума, извилистые прожилки темнее на vein_shift ступеней и мягкая тень у них.
     patches=(порог, ступеней) — крупные тёмные пятна из отдельного шума периода 8 (серия «крупные пятна»);
-    vein_shade=(светлее, темнее) — оттенок внутри прожилок: местами темнее, форма та же (маска не меняется)."""
+    vein_shade=(светлее, темнее) — оттенок внутри прожилок плавно темнеет местами;
+    vein_dash=(обычный, тёмный, длина штриха) — тёмные отрезки в прожилке пунктиром. Форма (маска) не меняется."""
     rnd = random.Random(seed)
     field = fbm(list(octaves), rnd)
     steps = len(palette) - 1
     lo, hi = cloud
     base = [[max(0, min(steps, lo + int(round(field[y][x] * (hi - lo))))) for x in range(SIZE)] for y in range(SIZE)]
     count, length = veins
-    mask = curved_veins(rnd, count, length, jitter=jitter)
+    steps_map = None
+    if vein_dash:
+        steps_map = curved_veins_steps(rnd, count, length, jitter=jitter)
+        mask = set(steps_map)
+    else:
+        mask = curved_veins(rnd, count, length, jitter=jitter)
     if thick:
         mask = dilate(mask, rnd, thick)
     shade_field = fbm([(4, 0.6), (2, 0.4)], random.Random(seed + 11)) if vein_shade else None
@@ -156,7 +182,10 @@ def marble(seed, palette, cloud=(3, 5), octaves=((8, 0.45), (4, 0.35), (2, 0.2))
                 idx += rnd.choice((-1, 1))
             if (x, y) in mask:
                 shift = vein_shift
-                if vein_shade:
+                if vein_dash:
+                    normal, dark, dash = vein_dash
+                    shift = dark if (steps_map.get((x, y), 0) // dash) % 2 == 0 else normal
+                elif vein_shade:
                     light, dark = vein_shade
                     shift = light + round(shade_field[y][x] * (dark - light))
                 idx -= shift
@@ -214,7 +243,7 @@ def marble_variants():
     """9 вариантов мрамора: 1–6 ровный светлый фон без пятен и разные прожилки, 7–9 тот же рисунок в тёплой,
     холодной и серой гамме."""
     even = dict(palette=MARBLE_SOFT, cloud=(2, 5), octaves=((8, 0.6), (4, 0.4)), veins=(3, (20, 26)), vein_shift=4,
-                grain=0.2, jitter=0.12, halo=False, vein_shade=(4, 6))
+                grain=0.2, jitter=0.12, halo=False, vein_dash=(4, 7, 2))
     return [
         ("1. две длинные прожилки", marble(11, **{**even, "veins": (2, (28, 34)), "vein_shift": 5})),
         ("2. четыре прожилки", marble(12, **{**even, "veins": (4, (18, 24))})),
