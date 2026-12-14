@@ -1553,5 +1553,10 @@
   "item.trailcraft.geological_hammer_mold": "Форма геологического молотка",
   "item.trailcraft.copper_geological_hammer_head": "Медная головка геологического молотка",
   "item.trailcraft.iron_geological_hammer_head": "Железная головка геологического молотка",
-  "item.trailcraft.steel_geological_hammer_head": "Стальная головка геологического молотка"
+  "item.trailcraft.steel_geological_hammer_head": "Стальная головка геологического молотка",
+  "item.trailcraft.wool": "Шерсть",
+  "item.trailcraft.fur": "Мех",
+  "item.trailcraft.fat": "Жир",
+  "item.trailcraft.sinew": "Сухожилие",
+  "item.trailcraft.guts": "Кишки"
 }

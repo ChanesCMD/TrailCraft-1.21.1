@@ -250,6 +250,16 @@ public class ModItems {
     public static final DeferredItem<Item> SMALL_SCRAPED_HIDE = ITEMS.registerSimpleItem("small_scraped_hide");
     /** Мелкая кожа: результат дубления мелкой шкуры. */
     public static final DeferredItem<Item> SMALL_LEATHER = ITEMS.registerSimpleItem("small_leather");
+    /** Шерсть: стрижка овцы (TrailSheep.shear), коза роняет при смерти; 4 шерсти — блок шерсти. */
+    public static final DeferredItem<Item> WOOL = ITEMS.registerSimpleItem("wool");
+    /** Мех пушного зверя (лиса, песец, волк, бобёр, заяц): шапка, рукавицы, подкладка; не дубится. */
+    public static final DeferredItem<Item> FUR = ITEMS.registerSimpleItem("fur");
+    /** Жир: свечи (с нитью), позже — пропитка кожи и жарка. */
+    public static final DeferredItem<Item> FAT = ITEMS.registerSimpleItem("fat");
+    /** Сухожилие: 2 нити, позже — тетива и клей. */
+    public static final DeferredItem<Item> SINEW = ITEMS.registerSimpleItem("sinew");
+    /** Кишки: струна, позже — оболочка колбас. */
+    public static final DeferredItem<Item> GUTS = ITEMS.registerSimpleItem("guts");
     /** Куриное яйцо: курица несёт его вместо ванильного (TrailBird), c:eggs. */
     public static final DeferredItem<Item> EGG = ITEMS.registerSimpleItem("egg");
     /** Плоды фруктовых деревьев на амадзу (ModWood.FRUIT_TREES): падают с их листвы (scripts/gen_fruit_trees.py). */

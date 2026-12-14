@@ -1553,5 +1553,10 @@
   "item.trailcraft.geological_hammer_mold": "Geological Hammer Mold",
   "item.trailcraft.copper_geological_hammer_head": "Copper Geological Hammer Head",
   "item.trailcraft.iron_geological_hammer_head": "Iron Geological Hammer Head",
-  "item.trailcraft.steel_geological_hammer_head": "Steel Geological Hammer Head"
+  "item.trailcraft.steel_geological_hammer_head": "Steel Geological Hammer Head",
+  "item.trailcraft.wool": "Wool",
+  "item.trailcraft.fur": "Fur",
+  "item.trailcraft.fat": "Fat",
+  "item.trailcraft.sinew": "Sinew",
+  "item.trailcraft.guts": "Guts"
 }

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trailcraft:wool"
+    },
+    {
+      "item": "trailcraft:wool"
+    },
+    {
+      "item": "trailcraft:wool"
+    },
+    {
+      "item": "trailcraft:wool"
+    }
+  ],
+  "result": {
+    "id": "minecraft:white_wool",
+    "count": 1
+  }
+}
