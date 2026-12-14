@@ -126,7 +126,8 @@
   Подорожник при разрушении роняет и сам себя (для пересадки), и `plantain_leaf` — лист, останавливающий кровотечение на 3 с.
   Джунглевая трава (`JungleGrassBlock`, два блока, `speedFactor 0.65` = −35 % скорости): густые текстуры, растёт
   в эвкалиптовом лесу, эбеновом лесу и на пальмовом берегу (`jungle_grass_patch`). Трава (`grass_small/medium/tall`)
-  замедляет на 5 % (`speedFactor 0.95`), высокая густая трава (`high_dense_grass`) — на 35 % (`0.65`); снег
+  замедляет на 5 % (`speedFactor 0.95`), высокая густая трава (`high_dense_grass`) — на 35 % (`0.65`); дикие растения
+  (`wildPlantProps`, кроме густой травы со своим 0.65) — на 10 % (`0.9`); снег
   (слои `minecraft:snow`) — на 15 %: `mixin/SnowSpeedMixin` подменяет `Block.getSpeedFactor` для `SnowLayerBlock`.
   Все JSON (модели, блокстейты, лут, тэги, рецепты тяпок и верёвки, генерация `*_patch` и
   `neoforge/biome_modifier/wild_plants_*.json`, переводы) пишет `scripts/gen_farm.py`, текстуры —
@@ -277,6 +278,12 @@
   прежние текстуры — `scripts/templates/<порода>.png`). `--preview` рисует лист вариантов, `--pick N` ставит выбранный
   в `textures/block/<порода>.png`. После смены текстуры породы перезапускать `gen_cobblestone.py` и `gen_stone_bricks.py`
   (их цвета берутся из палитры породы).
+  Гравий пород — `scripts/gen_gravel_textures.py`: 8 вариантов на породу (1–4 — ванильная раскладка, 5–8 — TFC;
+  цвета — из текстуры породы: 8 тонов у ванильных, 5–6 у TFC; 2/6 мягче, 3/7 контрастнее, 4/8 четыре тона).
+  Исходники — `scripts/templates/gravel/vanilla.png` и `scripts/templates/gravel/tfc/<порода>.png`; у TFC в 1.21.x та же
+  ванильная раскладка, перекрашенная под породу, поэтому отдельного рисунка нет. `--preview` рисует листы вариантов,
+  `--pick N [--rock <порода>]` ставит выбранный в `textures/block/<порода>_gravel.png`; выбран TFC-вариант 5 (T1).
+  Для серого гранита берётся TFC granite, для песчаника — TFC claystone.
 - Руды: список — `ore/Ore.java` (породы — `ore/Rock.java`; известняк — блок Create `create:limestone`, базальт — ванильный
   `minecraft:basalt`, `Rock.blockId()`, в скриптах — `FOREIGN_ROCKS` в `gen_create_compat.py`; их булыжник, гравий, плита
   и камешек — свои), блок `block/OreBlock.java` один на руду, порода — свойство
