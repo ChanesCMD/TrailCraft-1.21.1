@@ -51,6 +51,11 @@ public class ThrownSpear extends AbstractArrow {
         return entityData.get(ITEM);
     }
 
+    /** Воткнулось ли копьё в блок (client/ThrownSpearRenderer сдвигает модель, чтобы входило только остриё). */
+    public boolean isStuck() {
+        return inGround;
+    }
+
     @Override
     protected ItemStack getDefaultPickupItem() {
         return getItem().isEmpty() ? ItemStack.EMPTY : getItem().copy();
