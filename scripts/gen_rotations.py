@@ -1,7 +1,8 @@
 """
 Случайный поворот текстур, как у ванильных блоков: дёрн — как трава (поворот вокруг вертикали), почвы — как земля
 (поворот вокруг вертикали), песок и гравий — тоже поворот вокруг вертикали, породы — как камень (модель и её зеркальная копия, повёрнутые на 0° и 180°).
-Пишет блокстейты (и зеркальные модели пород <порода>_mirrored).
+Пишет блокстейты (и зеркальные модели пород <порода>_mirrored). Мрамор не зеркалится и не поворачивается:
+у прожилок направление, отражённая копия ломает рисунок.
 
 Запуск из корня проекта:  python scripts/gen_rotations.py
 """
@@ -22,6 +23,8 @@ GRAVELS = [f"{r}_gravel" for r in ["andesite", "basalt", "chalk", "diorite", "do
                                      "gray_granite", "limestone", "marble", "sandstone", "shale"]]
 ROCKS = ["andesite", "chalk", "diorite", "dolomite", "gabbro", "granite", "gray_granite", "marble",
          "sandstone", "shale"]
+# мрамор не зеркалится: у прожилок направление, отражённая копия и поворот на 180° ломают рисунок
+NO_MIRROR = {"marble"}
 
 
 def write(rel, data):
@@ -83,9 +86,13 @@ def main():
     for block in SANDS + GRAVELS:
         write(f"blockstates/{block}.json", turned(f"{NS}:block/{block}"))
     for rock in ROCKS:
+        model = f"{NS}:block/{rock}"
+        if rock in NO_MIRROR:
+            write(f"blockstates/{rock}.json", {"variants": {"": {"model": model}}})
+            continue
         write(f"models/block/{rock}_mirrored.json",
               {"parent": "minecraft:block/cube_mirrored_all", "textures": {"all": f"{NS}:block/{rock}"}})
-        model, mirrored = f"{NS}:block/{rock}", f"{NS}:block/{rock}_mirrored"
+        mirrored = f"{NS}:block/{rock}_mirrored"
         write(f"blockstates/{rock}.json", {"variants": {"": [
             {"model": model}, {"model": mirrored}, {"model": model, "y": 180}, {"model": mirrored, "y": 180}]}})
     print("ok")
