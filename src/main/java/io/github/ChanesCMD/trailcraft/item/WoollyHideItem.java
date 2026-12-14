@@ -43,11 +43,19 @@ public class WoollyHideItem extends Item {
         if (!level.isClientSide) {
             int wool = shears ? 1 + player.getRandom().nextInt(3) : 1;
             if (!player.getAbilities().instabuild) {
-                hide.shrink(1);
                 EquipmentSlot slot = other(hand) == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
                 tool.hurtAndBreak(1, player, slot);
+                if (hide.getCount() > 1) {
+                    hide.shrink(1);
+                    give(player, new ItemStack(ModItems.RAW_HIDE.get()));
+                } else {
+                    // последняя шкура: сырую кладём прямо в руку. Если отдать её через инвентарь,
+                    // она попадёт в только что освобождённый слот, а ServerPlayerGameMode обнулит его после use().
+                    player.setItemInHand(hand, new ItemStack(ModItems.RAW_HIDE.get()));
+                }
+            } else {
+                give(player, new ItemStack(ModItems.RAW_HIDE.get()));
             }
-            give(player, new ItemStack(ModItems.RAW_HIDE.get()));
             give(player, new ItemStack(ModItems.WOOL.get(), wool));
             level.playSound(null, player.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 0.8f, 1.1f);
             player.swing(hand, true);
