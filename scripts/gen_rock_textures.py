@@ -384,6 +384,37 @@ def shale_variants():
     ]
 
 
+# --- мел ----------------------------------------------------------------------------------------------------------------
+
+CHALK = [(206, 205, 198), (217, 216, 209), (227, 226, 220), (236, 235, 230), (244, 243, 239), (251, 250, 247)]
+CHALK_STRONG = [(192, 191, 184), (205, 204, 197), (218, 217, 210), (231, 230, 224), (242, 241, 236), (252, 251, 248)]
+CHALK_WARM = [(208, 201, 186), (219, 212, 197), (230, 223, 209), (240, 233, 220), (247, 241, 231), (253, 248, 241)]
+CHALK_GRAY = [(198, 198, 198), (210, 210, 210), (222, 222, 221), (233, 233, 232), (243, 243, 242), (251, 251, 250)]
+
+
+def chalk_variants():
+    """9 вариантов мела: 1–3 ванильный стиль (ровный, крапины, прослойки), 4–6 пятна крепкого мела (TFC),
+    7–9 перекраска прежней текстуры (её рисунок из scripts/templates/chalk.png)."""
+    none = (0, (1, 1))
+    soft = dict(palette=CHALK, cloud=(3, 5), octaves=((8, 0.5), (4, 0.4), (2, 0.1)), veins=none, grain=0.35)
+    patchy = dict(palette=CHALK_STRONG, cloud=(4, 5), octaves=((2, 0.6), (4, 0.4)), veins=none, grain=0.2,
+                  patches=(0.7, 2))
+    old = Image.open(os.path.join(HERE, "templates", "chalk.png")).convert("RGBA")
+    return [
+        ("1. ровный мел", marble(71, **soft, speckles=4)),
+        ("2. мел с крапинами", marble(72, **{**soft, "grain": 0.2}, speckles=14)),
+        ("3. мел с прослойками",
+         bedded(73, palette=CHALK, octaves=((2, 0.5), (4, 0.5)), cloud=(3, 5), grain=0.35, seams=1, seam_shift=1,
+                warp=1)),
+        ("4. пятна крепкого мела (TFC)", marble(81, **patchy)),
+        ("5. пятна, контраст", marble(82, **{**patchy, "patches": (0.6, 3)})),
+        ("6. пятна и крапины", marble(83, **{**patchy, "patches": (0.65, 2), "speckles": 12})),
+        ("7. прежняя: тёплая (кремовая)", recolor(old, CHALK_WARM)),
+        ("8. прежняя: серая", recolor(old, CHALK_GRAY)),
+        ("9. прежняя: контрастнее", recolor(old, CHALK_STRONG, contrast=1.5)),
+    ]
+
+
 # --- превью -------------------------------------------------------------------------------------------------------------
 
 def font(size):
@@ -422,12 +453,13 @@ def preview(variants, out, tile=5, columns=3, first=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rock", choices=("marble", "sandstone", "shale"), default="marble")
+    ap.add_argument("--rock", choices=("marble", "sandstone", "shale", "chalk"), default="marble")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--out", default=None)
     ap.add_argument("--pick", type=int)
     args = ap.parse_args()
-    variants = {"marble": marble_variants, "sandstone": sandstone_variants, "shale": shale_variants}[args.rock]()
+    variants = {"marble": marble_variants, "sandstone": sandstone_variants, "shale": shale_variants,
+                "chalk": chalk_variants}[args.rock]()
     if args.preview:
         current = Image.open(os.path.join(TEX, f"{args.rock}.png")).convert("RGBA")
         out = args.out or os.path.join(TMP, f"{args.rock}_variants.png")
