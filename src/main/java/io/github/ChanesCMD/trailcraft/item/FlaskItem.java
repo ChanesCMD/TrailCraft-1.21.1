@@ -75,7 +75,8 @@ public class FlaskItem extends Item {
 
     @Override
     public int getBarColor(ItemStack stack) {
-        return isSalty(stack) ? 0x5E8CE8 : 0x4E81E6;
+        // цвет морской воды — как у жидкости trailcraft:sea_water (цвет биомной воды, осветлённый на 12%)
+        return isSalty(stack) ? 0x719AEB : 0x4E81E6;
     }
 
     @Override

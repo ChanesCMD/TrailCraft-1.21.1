@@ -16,8 +16,8 @@ import java.util.List;
  * идёт; открытая бочка прогресс хранит. Внизу — хотбар.
  */
 public class BarrelScreen extends AbstractContainerScreen<BarrelMenu> {
-    private static final int[] COLORS = {0, 0xFF4E81E6, 0xFF5E8CE8, 0xFF7A4A22};
-    private static final int[] LIGHT = {0, 0xFF7FA6F0, 0xFF86ACF2, 0xFF9A6234};
+    private static final int[] COLORS = {0, 0xFF4E81E6, 0xFF719AEB, 0xFF7A4A22};
+    private static final int[] LIGHT = {0, 0xFF7FA6F0, 0xFF93B5F4, 0xFF9A6234};
     private static final String[] KINDS = {"", "block.trailcraft.water_barrel.fresh", "block.trailcraft.water_barrel.salty",
             "fluid_type.trailcraft.tannin"};
     private static final int TANNIN_COLOR = 0xFFB0702E;

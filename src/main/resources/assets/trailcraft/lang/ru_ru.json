@@ -1569,5 +1569,8 @@
   "gui.trailcraft.hide_scraping.cuts": "Порезы: %s",
   "gui.trailcraft.hide_scraping.perfect": "Без порезов — жир впридачу",
   "gui.trailcraft.hide_scraping.damaged": "С порезами — жира нет",
-  "gui.trailcraft.hide_scraping.done": "Готово — ЛКМ или пробел"
+  "gui.trailcraft.hide_scraping.done": "Готово — ЛКМ или пробел",
+  "fluid_type.trailcraft.sea_water": "Морская вода",
+  "block.trailcraft.sea_water": "Морская вода",
+  "item.trailcraft.sea_water_bucket": "Ведро морской воды"
 }

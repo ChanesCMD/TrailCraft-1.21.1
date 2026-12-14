@@ -1569,5 +1569,8 @@
   "gui.trailcraft.hide_scraping.cuts": "Cuts: %s",
   "gui.trailcraft.hide_scraping.perfect": "No cuts — extra fat",
   "gui.trailcraft.hide_scraping.damaged": "Cut — no fat",
-  "gui.trailcraft.hide_scraping.done": "Done — LMB or Space"
+  "gui.trailcraft.hide_scraping.done": "Done — LMB or Space",
+  "fluid_type.trailcraft.sea_water": "Sea Water",
+  "block.trailcraft.sea_water": "Sea Water",
+  "item.trailcraft.sea_water_bucket": "Sea Water Bucket"
 }

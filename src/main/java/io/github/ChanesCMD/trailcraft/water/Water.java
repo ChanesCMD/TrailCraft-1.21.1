@@ -9,10 +9,14 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 
 /**
  * Вода (жажда) работает как голод: тратится со временем, быстрее при беге (прыжки воду не тратят); на нуле — урон, как от голода.
@@ -29,13 +33,20 @@ public final class Water {
     /** Сколько воды даёт один глоток (из воды и из фляги) и сколько тиков между глотками. */
     public static final int DRINK_AMOUNT = 4, DRINK_COOLDOWN = 10;
     /**
-     * Морская вода (биомы #trailcraft:salt_water — море и его берега) утоляет жажду как пресная, но накладывает
-     * «Солёную жажду» (ModEffects.SALT_THIRST) на SALT_DURATION тиков: за тик и уровень эффекта — SALT_THIRST_PER_TICK жажды.
+     * Морская вода (жидкость trailcraft:sea_water в биомах #trailcraft:salt_water — море и его берега) утоляет
+     * жажду как пресная, но накладывает «Солёную жажду» (ModEffects.SALT_THIRST) на SALT_DURATION тиков: за тик и
+     * уровень эффекта — SALT_THIRST_PER_TICK жажды.
      */
     public static final int SALT_DURATION = 600;
     public static final float SALT_THIRST_PER_TICK = 1f / 400;
+    /** Биомы, где вода — морская (water/SeaWaterEvents превращает её в trailcraft:sea_water). */
     public static final TagKey<Biome> SALT_WATER = TagKey.create(Registries.BIOME,
             ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "salt_water"));
+    /** Тэг жидкости морской воды (trailcraft:sea_water и её течение): по нему определяем солёность. */
+    public static final TagKey<Fluid> SEA_WATER_FLUID = TagKey.create(Registries.FLUID,
+            ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "sea_water"));
+    /** На сколько морская вода светлее цвета воды биома (доля белого, 0..1). */
+    public static final float SEA_WATER_LIGHTEN = 0.12f;
     /** Выше этого запаса воды бег тратит вдвое меньше выносливости (Stamina.SPRINT_COST_WATERED). */
     public static final int WELL_WATERED = MAX * 7 / 10;
     /** Фляга на поясе: сколько в ней глотков (каждый — DRINK_AMOUNT воды). */
@@ -43,9 +54,26 @@ public final class Water {
     /** На нуле: урон 1 раз в столько тиков (как от голода). */
     public static final int DAMAGE_INTERVAL = 80;
 
-    /** Вода в этом месте морская (по биому). */
+    /**
+     * Вода в этом месте морская. Решает жидкость (trailcraft:sea_water), а не биом. Исключение — водяные растения
+     * и прочие водоносные блоки: они всегда хранят ванильную воду, поэтому в морском биоме считаем их морскими.
+     */
     public static boolean isSalty(Level level, BlockPos pos) {
-        return level.getBiome(pos).is(SALT_WATER);
+        FluidState state = level.getFluidState(pos);
+        if (state.is(SEA_WATER_FLUID)) {
+            return true;
+        }
+        return state.is(FluidTags.WATER) && !(level.getBlockState(pos).getBlock() instanceof LiquidBlock)
+                && level.getBiome(pos).is(SALT_WATER);
+    }
+
+    /** Осветлить цвет воды (RGB) для морской воды: чуть светлее цвета воды биома. */
+    public static int seaWaterColor(int rgb) {
+        int r = rgb >> 16 & 0xFF, g = rgb >> 8 & 0xFF, b = rgb & 0xFF;
+        r = Math.round(r + (255 - r) * SEA_WATER_LIGHTEN);
+        g = Math.round(g + (255 - g) * SEA_WATER_LIGHTEN);
+        b = Math.round(b + (255 - b) * SEA_WATER_LIGHTEN);
+        return 0xFF000000 | r << 16 | g << 8 | b;
     }
 
     public static final ResourceKey<DamageType> THIRST_DAMAGE =

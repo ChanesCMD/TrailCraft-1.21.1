@@ -1,7 +1,8 @@
 """
-Креозот и танин, пропитанные палки, бумага — текстуры, модели, блокстейты, рецепты Create и переводы; превью —
-docs/textures/fluids.png. Сами жидкости, их блоки и вёдра — init/ModFluids.java (цвет жидкости там же, ARGB,
-им красится ванильная текстура воды), дубление в бочке — block/entity/WaterBarrelBlockEntity.java.
+Креозот, танин, нефть и морская вода, пропитанные палки, бумага — текстуры, модели, блокстейты, тэги, рецепты Create
+и переводы; превью — docs/textures/fluids.png. Сами жидкости, их блоки и вёдра — init/ModFluids.java (цвет жидкости
+там же, ARGB, им красится ванильная текстура воды), дубление в бочке — block/entity/WaterBarrelBlockEntity.java,
+морская вода в морях и на берегах — water/SeaWaterEvents.java.
 
 Цепочки:
 - древесный уголь в жёрнове — древесноугольная пыль; смеситель с подогревом: 1000 mB воды, 4 смолы и 10 пыли —
@@ -29,11 +30,17 @@ ROOT = os.path.join(HERE, "..", "src", "main", "resources")
 TEX = os.path.join(ROOT, "assets", NS, "textures")
 DOCS = os.path.join(HERE, "..", "docs", "textures")
 
-# Жидкость: цвета в ведре от тёмного к светлому (как ModFluids.<жидкость>.color), ru, en
+# Жидкость: цвета в ведре от тёмного к светлому (как ModFluids.<жидкость>.color), ru, en, ведро ru, ведро en
 FLUIDS = {
-    "creosote": ([(22, 14, 8), (42, 28, 16), (62, 42, 24), (86, 60, 34)], "Креозот", "Creosote"),
-    "tannin": ([(74, 40, 16), (108, 64, 28), (140, 90, 42), (170, 118, 60)], "Танин", "Tannin"),
-    "oil": ([(12, 10, 8), (24, 20, 15), (40, 33, 25), (62, 50, 38)], "Нефть", "Oil"),
+    "creosote": ([(22, 14, 8), (42, 28, 16), (62, 42, 24), (86, 60, 34)], "Креозот", "Creosote",
+                 "Ведро креозота", "Creosote Bucket"),
+    "tannin": ([(74, 40, 16), (108, 64, 28), (140, 90, 42), (170, 118, 60)], "Танин", "Tannin",
+               "Ведро танина", "Tannin Bucket"),
+    "oil": ([(12, 10, 8), (24, 20, 15), (40, 33, 25), (62, 50, 38)], "Нефть", "Oil",
+            "Ведро нефти", "Oil Bucket"),
+    # цвет морской воды 0x5E8CE8 (WATER_SEA), осветлённый на 12%: 0x719AEB
+    "sea_water": ([(86, 122, 198), (108, 144, 222), (130, 166, 238), (154, 190, 248)], "Морская вода", "Sea Water",
+                  "Ведро морской воды", "Sea Water Bucket"),
 }
 CHARCOAL_DUST = [(24, 22, 22), (40, 37, 36), (56, 52, 50), (72, 67, 64), (90, 84, 80), (110, 103, 98)]
 SAWDUST = [(118, 84, 48), (150, 110, 64), (178, 136, 84), (200, 160, 104), (220, 184, 128), (236, 206, 154)]
@@ -104,7 +111,8 @@ def bucket(water_bucket, colors):
 def textures(client):
     vanilla = lambda name: Image.open(BytesIO(client.read(f"assets/minecraft/textures/item/{name}.png")))
     stick = Image.open(os.path.join(TEX, "item", "stick_processed.png"))
-    items = {f"{fluid}_bucket": bucket(vanilla("water_bucket"), colors) for fluid, (colors, _ru, _en) in FLUIDS.items()}
+    items = {f"{fluid}_bucket": bucket(vanilla("water_bucket"), tuple(entry[0]))
+             for fluid, entry in FLUIDS.items()}
     items.update({
         "charcoal_dust": dust(CHARCOAL_DUST, seed=5),
         "sawdust": dust(SAWDUST, seed=7),
@@ -128,6 +136,13 @@ def blocks():
 
 def water(amount):
     return {"type": "neoforge:single", "amount": amount, "fluid": "minecraft:water"}
+
+
+def tags():
+    """Морская вода считается водой для ванильных проверок (существа, лодки, лёд и т. д.)."""
+    values = [f"{NS}:sea_water", f"{NS}:flowing_sea_water"]
+    write("data/minecraft/tags/fluid/water.json", {"replace": False, "values": values})
+    write(f"data/{NS}/tags/fluid/sea_water.json", {"replace": False, "values": values})
 
 
 def item(name, n=1):
@@ -168,11 +183,11 @@ def lang():
         data = read(rel, {})
         for key, texts in LANG.items():
             data[key] = texts[k]
-        for fluid, (_colors, ru, en) in FLUIDS.items():
+        for fluid, (_colors, ru, en, bucket_ru, bucket_en) in FLUIDS.items():
             name = (ru, en)[k]
             data[f"fluid_type.{NS}.{fluid}"] = name
             data[f"block.{NS}.{fluid}"] = name
-            data[f"item.{NS}.{fluid}_bucket"] = ("Ведро нефти" if fluid == "oil" else f"Ведро {ru.lower()}а", f"{en} Bucket")[k]
+            data[f"item.{NS}.{fluid}_bucket"] = (bucket_ru, bucket_en)[k]
         write(rel, data)
 
 
@@ -189,6 +204,7 @@ if __name__ == "__main__":
     client = zipfile.ZipFile(find_jar("minecraft_1.21.1_client.jar"))
     images = textures(client)
     blocks()
+    tags()
     recipes()
     lang()
     preview(images)

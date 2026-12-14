@@ -8,6 +8,7 @@
     "BiomeMixin",
     "BoilerDataMixin",
     "EncasedPipeBlockMixin",
+    "EntityWaterMixin",
     "FireBlockMixin",
     "FluidPipeBlockMixin",
     "FoodDataAccessor",

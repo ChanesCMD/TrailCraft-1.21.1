@@ -37,8 +37,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Бочка — хранилище воды или танина (WaterBarrelBlockEntity): ведро воды или танина — налить 1000 mB, пустое ведро —
- * набрать, фляга — наполнить (по 100 mB за глоток), пустой рукой — попить. В танин кладут выскобленные шкуры, готовую
+ * Бочка — хранилище воды, морской воды или танина (WaterBarrelBlockEntity): ведро воды/морской воды/танина — налить
+ * 1000 mB, пустое ведро — набрать, фляга — наполнить (по 100 mB за глоток), пустой рукой — попить. В танин кладут выскобленные шкуры, готовую
  * кожу забирают пустой рукой. Shift + пустая рука — окно бочки (BarrelMenu), в нём же кнопка запечатывания: в запечатанной
  * бочке идёт дубление, а слоты и воронки заперты до распечатывания; само окно открывается и у запечатанной бочки.
  * В тэге c:barrels/wooden (жидкостный бак, хранилище Create).
@@ -126,10 +126,23 @@ public class WaterBarrelBlock extends BaseEntityBlock {
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (stack.is(Items.BUCKET) && barrel.water() >= 1000 && !barrel.isSalty()) {
+        if (stack.is(ModFluids.SEA_WATER.bucket.get())) {
+            if (barrel.tannin() > 0 || barrel.water() + 1000 > WaterBarrelBlockEntity.CAPACITY || barrel.water() > 0 && !barrel.isSalty()) {
+                return ItemInteractionResult.FAIL;
+            }
             if (!level.isClientSide) {
+                barrel.add(ModFluids.SEA_WATER.source.get(), 1000);
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
+                level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1, 1);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (stack.is(Items.BUCKET) && barrel.water() >= 1000) {
+            if (!level.isClientSide) {
+                boolean salty = barrel.isSalty();
                 barrel.take(1000);
-                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.WATER_BUCKET)));
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(
+                        salty ? ModFluids.SEA_WATER.bucket.get() : Items.WATER_BUCKET)));
                 level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1, 1);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -143,6 +156,8 @@ public class WaterBarrelBlock extends BaseEntityBlock {
                     FlaskItem.setWater(stack, FlaskItem.water(stack) + sips);
                     if (salty) {
                         stack.set(ModComponents.SALTY.get(), true);
+                    } else {
+                        stack.remove(ModComponents.SALTY.get());
                     }
                     level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1, 1);
                 }

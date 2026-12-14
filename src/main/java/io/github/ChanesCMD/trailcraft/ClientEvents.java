@@ -1,8 +1,12 @@
 package io.github.ChanesCMD.trailcraft;
 
 import io.github.ChanesCMD.trailcraft.init.ModBlocks;
+import io.github.ChanesCMD.trailcraft.init.ModFluids;
 import io.github.ChanesCMD.trailcraft.init.ModItems;
 import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.material.FluidState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -76,6 +80,16 @@ public class ClientEvents {
 
                 @Override
                 public int getTintColor() {
+                    return liquid.color;
+                }
+
+                @Override
+                public int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+                    if (liquid == ModFluids.SEA_WATER) {
+                        // морская вода чуть светлее цвета воды биома (как и раньше выглядели моря)
+                        return io.github.ChanesCMD.trailcraft.water.Water.seaWaterColor(
+                                BiomeColors.getAverageWaterColor(getter, pos));
+                    }
                     return liquid.color;
                 }
             }, liquid.type.get());

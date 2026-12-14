@@ -457,7 +457,8 @@ def mountains():
     write(rel, data)
 
 
-# Цвет воды: пресная (реки, озёра, суша) чуть светлее ванильной 3F76E4, морская (море и его берега *_shore) — ещё светлее
+# Цвет воды: пресная (реки, озёра, суша) чуть светлее ванильной 3F76E4, морская (море и его берега *_shore) — ещё светлее;
+# в морских биомах вода — отдельная жидкость trailcraft:sea_water, её цвет на клиенте ещё на 12% светлее цвета воды биома
 WATER_FRESH, WATER_SEA = 0x4E81E6, 0x5E8CE8
 SEA_BIOMES = {"sea", "burozem_shore", "chernozem_shore", "zheltozem_shore"}
 
@@ -465,7 +466,8 @@ SEA_BIOMES = {"sea", "burozem_shore", "chernozem_shore", "zheltozem_shore"}
 def water_colors():
     """
     Меняет только число water_color, не переписывая файл (у морей и берегов своё оформление JSON).
-    Морские биомы — ещё и в тэге #trailcraft:salt_water: вода в них солёная (Water.isSalty).
+    Морские биомы — ещё и в тэге #trailcraft:salt_water: вода в них загружается как морская жидкость
+    trailcraft:sea_water (water/SeaWaterEvents), а не ванильная.
     """
     write(f"data/{NS}/tags/worldgen/biome/salt_water.json",
           {"replace": False, "values": [f"{NS}:{b}" for b in sorted(SEA_BIOMES)]})

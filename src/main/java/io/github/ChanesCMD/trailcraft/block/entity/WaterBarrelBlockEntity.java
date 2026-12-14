@@ -31,8 +31,8 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /**
- * Бочка: бак на {@link #CAPACITY} mB воды или танина (трубы Create качают из неё и в неё — FluidHandler). Вода —
- * пресная или морская (salty; воду другого вида нальёт только пустая бочка), под дождём набирается сама
+ * Бочка: бак на {@link #CAPACITY} mB воды, морской воды (ModFluids.SEA_WATER) или танина (трубы Create качают из неё
+ * и в неё — FluidHandler). Воду другого вида нальёт только пустая бочка, под дождём набирается пресная вода
  * ({@link #RAIN_MB} за {@link #RAIN_INTERVAL} тиков). В танин кладут выскобленные шкуры (до {@link #MAX_HIDES}): пока в
  * бочке не меньше {@link #TANNIN_NEEDED} mB танина, они дубятся {@link #SOAK_TICKS} тиков и становятся кожей, каждая
  * тратит {@link #HIDE_MB} mB (как дубление в бочке TerraFirmaCraft). Сломанная бочка помнит жидкость (компоненты
@@ -51,7 +51,6 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
     /** Что в баке для окна: 0 — пусто, 1 — пресная вода, 2 — морская, 3 — танин. */
     public static final int EMPTY = 0, FRESH = 1, SALTY = 2, TANNIN = 3;
 
-    private boolean salty;
     private boolean sealed;
     private int soak;
     /** Шкуры (только выскобленные, до MAX_HIDES) и готовая кожа. */
@@ -145,12 +144,10 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
             return 4;
         }
     };
-    public final FluidTank tank = new FluidTank(CAPACITY, stack -> stack.is(Fluids.WATER) || stack.is(ModFluids.TANNIN.source.get())) {
+    public final FluidTank tank = new FluidTank(CAPACITY, stack -> stack.is(Fluids.WATER)
+            || stack.is(ModFluids.SEA_WATER.source.get()) || stack.is(ModFluids.TANNIN.source.get())) {
         @Override
         protected void onContentsChanged() {
-            if (isEmpty()) {
-                salty = false;
-            }
             changed();
         }
     };
@@ -166,9 +163,9 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
         }
     }
 
-    /** Сколько воды (0, если в бочке танин). */
+    /** Сколько воды, пресной или морской (0, если в бочке танин). */
     public int water() {
-        return tank.getFluid().is(Fluids.WATER) ? tank.getFluidAmount() : 0;
+        return tank.getFluid().is(Fluids.WATER) || isSalty() ? tank.getFluidAmount() : 0;
     }
 
     /** Сколько танина (0, если в бочке вода). */
@@ -176,8 +173,9 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
         return tank.getFluid().is(ModFluids.TANNIN.source.get()) ? tank.getFluidAmount() : 0;
     }
 
+    /** В баке именно морская вода (trailcraft:sea_water). */
     public boolean isSalty() {
-        return salty;
+        return tank.getFluid().is(ModFluids.SEA_WATER.source.get());
     }
 
     /** Запечатана ли бочка: в запечатанной идёт дубление, слоты и воронки заперты. */
@@ -207,19 +205,13 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
         if (tannin() > 0) {
             return TANNIN;
         }
-        return water() > 0 ? (salty ? SALTY : FRESH) : EMPTY;
+        return water() > 0 ? (isSalty() ? SALTY : FRESH) : EMPTY;
     }
 
-    /** Налить воду этого вида; сколько вошло. */
+    /** Налить воду этого вида (пресную или морскую); сколько вошло. Воду другого вида бак не примет. */
     public int add(int mb, boolean salty) {
-        if (water() > 0 && this.salty != salty) {
-            return 0;
-        }
-        int filled = tank.fill(new FluidStack(Fluids.WATER, mb), FluidTank.FluidAction.EXECUTE);
-        if (filled > 0) {
-            this.salty = salty;
-        }
-        return filled;
+        return tank.fill(new FluidStack(salty ? ModFluids.SEA_WATER.source.get() : Fluids.WATER, mb),
+                FluidTank.FluidAction.EXECUTE);
     }
 
     /** Налить другую жидкость (танин); сколько вошло. */
@@ -284,7 +276,6 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tank.writeToNBT(registries, tag);
-        tag.putBoolean("Salty", salty);
         tag.putBoolean("Sealed", sealed);
         tag.put("Items", items.serializeNBT(registries));
         tag.putInt("Soak", soak);
@@ -294,7 +285,10 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         tank.readFromNBT(registries, tag);
-        salty = tag.getBoolean("Salty");
+        // Старые бочки хранили морскую воду как ванильную воду с флагом Salty — переводим на настоящую жидкость.
+        if (tag.getBoolean("Salty") && tank.getFluid().is(Fluids.WATER)) {
+            tank.setFluid(new FluidStack(ModFluids.SEA_WATER.source.get(), tank.getFluidAmount()));
+        }
         sealed = tag.getBoolean("Sealed");
         items.deserializeNBT(registries, tag.getCompound("Items"));
         soak = tag.getInt("Soak");
@@ -325,7 +319,7 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
         super.collectImplicitComponents(components);
         if (tank.getFluidAmount() > 0) {
             components.set(ModComponents.WATER.get(), tank.getFluidAmount());
-            if (salty) {
+            if (isSalty()) {
                 components.set(ModComponents.SALTY.get(), true);
             }
             if (tannin() > 0) {
@@ -338,8 +332,14 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
     protected void applyImplicitComponents(DataComponentInput components) {
         super.applyImplicitComponents(components);
         int amount = Math.min(components.getOrDefault(ModComponents.WATER.get(), 0), CAPACITY);
-        salty = components.getOrDefault(ModComponents.SALTY.get(), false);
-        Fluid fluid = components.getOrDefault(ModComponents.TANNIN.get(), false) ? ModFluids.TANNIN.source.get() : Fluids.WATER;
+        Fluid fluid;
+        if (components.getOrDefault(ModComponents.TANNIN.get(), false)) {
+            fluid = ModFluids.TANNIN.source.get();
+        } else if (components.getOrDefault(ModComponents.SALTY.get(), false)) {
+            fluid = ModFluids.SEA_WATER.source.get();
+        } else {
+            fluid = Fluids.WATER;
+        }
         tank.setFluid(amount > 0 ? new FluidStack(fluid, amount) : FluidStack.EMPTY);
     }
 

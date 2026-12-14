@@ -102,5 +102,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<BodyHealthData>> BODY_HEALTH = ATTACHMENT_TYPES.register("body_health",
             () -> AttachmentType.<BodyHealthData>builder(() -> new BodyHealthData()).serialize(BodyHealthData.CODEC).build());
 
+    /** Морская вода в чанке уже разложена при загрузке (water/SeaWaterEvents): один раз, воду игрока потом не трогает. */
+    public static final Supplier<AttachmentType<Boolean>> SEA_WATER_DONE = ATTACHMENT_TYPES.register("sea_water_done",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).build());
+
     private ModAttachments() {}
 }
