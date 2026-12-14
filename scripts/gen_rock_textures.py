@@ -129,9 +129,10 @@ def recolor(src, palette, contrast=1.0):
 # --- мрамор -------------------------------------------------------------------------------------------------------------
 
 def marble(seed, palette, cloud=(3, 5), octaves=((8, 0.45), (4, 0.35), (2, 0.2)), veins=(3, (20, 26)),
-           vein_shift=3, thick=0, grain=0.05, speckles=0, patches=None, jitter=0.16, halo=True):
+           vein_shift=3, thick=0, grain=0.05, speckles=0, patches=None, jitter=0.16, halo=True, vein_shade=None):
     """Мрамор: светлый фон из облаков шума, извилистые прожилки темнее на vein_shift ступеней и мягкая тень у них.
-    patches=(порог, ступеней) — крупные тёмные пятна из отдельного шума периода 8 (серия «крупные пятна»)."""
+    patches=(порог, ступеней) — крупные тёмные пятна из отдельного шума периода 8 (серия «крупные пятна»);
+    vein_shade=(светлее, темнее) — оттенок внутри прожилок: местами темнее, форма та же (маска не меняется)."""
     rnd = random.Random(seed)
     field = fbm(list(octaves), rnd)
     steps = len(palette) - 1
@@ -141,6 +142,7 @@ def marble(seed, palette, cloud=(3, 5), octaves=((8, 0.45), (4, 0.35), (2, 0.2))
     mask = curved_veins(rnd, count, length, jitter=jitter)
     if thick:
         mask = dilate(mask, rnd, thick)
+    shade_field = fbm([(4, 0.6), (2, 0.4)], random.Random(seed + 11)) if vein_shade else None
     patch_field = fbm([(2, 0.6), (4, 0.4)], random.Random(seed + 3)) if patches else None
     img = Image.new("RGBA", (SIZE, SIZE))
     for y in range(SIZE):
@@ -153,7 +155,11 @@ def marble(seed, palette, cloud=(3, 5), octaves=((8, 0.45), (4, 0.35), (2, 0.2))
             if grain and rnd.random() < grain:
                 idx += rnd.choice((-1, 1))
             if (x, y) in mask:
-                idx -= vein_shift
+                shift = vein_shift
+                if vein_shade:
+                    light, dark = vein_shade
+                    shift = light + round(shade_field[y][x] * (dark - light))
+                idx -= shift
             elif halo and any(((x + dx) % SIZE, (y + dy) % SIZE) in mask
                               for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 idx -= 1  # тень у прожилки
@@ -208,7 +214,7 @@ def marble_variants():
     """9 вариантов мрамора: 1–6 ровный светлый фон без пятен и разные прожилки, 7–9 тот же рисунок в тёплой,
     холодной и серой гамме."""
     even = dict(palette=MARBLE_SOFT, cloud=(2, 5), octaves=((8, 0.6), (4, 0.4)), veins=(3, (20, 26)), vein_shift=4,
-                grain=0.2, jitter=0.12, halo=False)
+                grain=0.2, jitter=0.12, halo=False, vein_shade=(4, 6))
     return [
         ("1. две длинные прожилки", marble(11, **{**even, "veins": (2, (28, 34)), "vein_shift": 5})),
         ("2. четыре прожилки", marble(12, **{**even, "veins": (4, (18, 24))})),
