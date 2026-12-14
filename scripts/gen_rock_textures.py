@@ -234,11 +234,11 @@ def strata(rnd, octaves):
     return [v / norm for v in total]
 
 
-def bedded(seed, palette, octaves=((2, 0.5), (4, 0.5)), cloud=(2, 4), grain=0.45, seams=0, seam_shift=2,
+def bedded(seed, palette, octaves=((2, 0.5), (4, 0.5)), cloud=(2, 4), grain=0.45, grit=0.0, seams=0, seam_shift=2,
            slants=0, warp=0, speckles=0, flecks=0):
     """Слоистая порода (песчаник, сланец): горизонтальные пласты (профиль strata, слегка волнистые — warp),
-    мелкое зерно кусками, тёмные швы между пластами, наклонные пласты (slants), вкрапления (speckles) и
-    светлые блёстки слюды (flecks)."""
+    мелкое зерно кусками (grain) и отдельными пикселями (grit), тёмные швы между пластами, наклонные пласты
+    (slants), вкрапления (speckles) и светлые блёстки слюды (flecks)."""
     rnd = random.Random(seed)
     prof = strata(rnd, list(octaves))
     field = fbm([(8, 0.6), (4, 0.4)], rnd)
@@ -258,6 +258,8 @@ def bedded(seed, palette, octaves=((2, 0.5), (4, 0.5)), cloud=(2, 4), grain=0.45
             if rnd.random() < grain:
                 d = 1 if field[y][x] > 0.58 else -1 if field[y][x] < 0.42 else 0
                 idx += d
+            if grit and rnd.random() < grit:
+                idx += rnd.choice((-1, 1))  # отдельные песчинки
             base[y][x] = max(0, min(steps, idx))
     seam_rows = set(rnd.sample(range(SIZE), min(seams, SIZE))) if seams else set()
     slant_px = set()
@@ -294,6 +296,7 @@ def sandstone_variants():
     soft = dict(palette=SAND, octaves=((2, 0.5), (4, 0.5)), cloud=(3, 5), grain=0.45, seams=1, seam_shift=1, warp=1)
     big = dict(palette=SAND_STRONG, octaves=((2, 0.7), (4, 0.3)), cloud=(1, 4), grain=0.35, seams=1, seam_shift=1,
                slants=1, warp=1)
+    patchy = {**big, "palette": SAND, "octaves": ((2, 0.6), (4, 0.4)), "speckles": 10}
     old = Image.open(os.path.join(HERE, "templates", "sandstone.png")).convert("RGBA")
     return [
         ("1. слои и зерно", bedded(31, **soft)),
@@ -302,11 +305,16 @@ def sandstone_variants():
          bedded(33, **{**soft, "seams": 0, "grain": 0.3, "warp": 0, "speckles": 6})),
         ("4. крупные пласты (TFC)", bedded(41, **big)),
         ("5. пласты, сильный контраст", bedded(42, **{**big, "cloud": (0, 4), "slants": 2})),
-        ("6. пласты и вкрапления",
-         bedded(43, **{**big, "palette": SAND, "octaves": ((2, 0.6), (4, 0.4)), "speckles": 10})),
+        ("6. пласты и вкрапления", bedded(43, **patchy)),
         ("7. прежняя: тёплый (оранжевый)", recolor(old, SAND_ORANGE)),
         ("8. прежняя: светлый", recolor(old, SAND_PALE)),
         ("9. прежняя: контрастнее", recolor(old, SAND_STRONG, contrast=1.5)),
+        ("10. чуть грубее",
+         bedded(44, **{**patchy, "grain": 0.5, "speckles": 12, "flecks": 10})),
+        ("11. заметно грубее",
+         bedded(45, **{**patchy, "grain": 0.6, "grit": 0.15, "speckles": 18, "flecks": 12})),
+        ("12. сильно грубее",
+         bedded(46, **{**patchy, "cloud": (0, 4), "grain": 0.7, "grit": 0.3, "speckles": 26})),
     ]
 
 
