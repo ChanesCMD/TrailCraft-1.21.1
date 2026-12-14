@@ -30,6 +30,7 @@ public class ThrownSpearRenderer extends EntityRenderer<ThrownSpear> {
      * на 0.05 блока перед гранью (AbstractArrow.onHitBlock отодвигает её назад), поэтому в блок входит ~0.15.
      */
     private static final float PENETRATION = 0.2f;
+    private static final float DIAGONAL = 0.70710678f;
     private final ItemRenderer items;
 
     public ThrownSpearRenderer(EntityRendererProvider.Context context) {
@@ -43,8 +44,10 @@ public class ThrownSpearRenderer extends EntityRenderer<ThrownSpear> {
         pose.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, spear.yRotO, spear.getYRot()) - 90.0f));
         pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTicks, spear.xRotO, spear.getXRot()) - 135.0f));
         if (spear.isStuck()) {
-            // +X теперь смотрит вдоль копья: сдвигаем модель назад, оставляя в блоке только остриё
-            pose.translate(PENETRATION - TIP_AHEAD, 0, 0);
+            // Сдвиг назад вдоль копья. В системе иконки остриё смотрит в (−x, +y), поэтому назад — в (+x, −y):
+            // после поворота на −135° это ровно −X, то есть против полёта.
+            float back = (TIP_AHEAD - PENETRATION) * DIAGONAL;
+            pose.translate(back, -back, 0);
         }
         pose.scale(SCALE, SCALE, SCALE);
         items.renderStatic(spear.getItem(), ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers,
