@@ -534,6 +534,35 @@ def diorite_variants():
     ]
 
 
+# --- габбро -------------------------------------------------------------------------------------------------------------
+
+GABBRO = [(34, 38, 37), (46, 51, 49), (58, 63, 61), (72, 77, 75), (88, 93, 91), (106, 111, 109), (126, 131, 129)]
+GABBRO_LIGHT = [(48, 53, 51), (62, 67, 65), (76, 81, 79), (92, 97, 95), (110, 115, 113), (130, 135, 133),
+                (152, 157, 155)]
+GABBRO_GREEN = [(34, 42, 36), (46, 55, 49), (58, 68, 61), (72, 83, 75), (88, 100, 91), (106, 119, 109),
+                (126, 140, 129)]
+GABBRO_WARM = [(40, 38, 34), (53, 51, 46), (66, 63, 58), (81, 77, 71), (98, 93, 87), (117, 111, 104),
+               (138, 131, 123)]
+
+
+def gabbro_variants():
+    """9 вариантов габбро: 1–3 мелкое, среднее и крупное зерно со светлыми вкраплениями, 4–6 больше вкраплений,
+    редкие искры и контраст, 7–9 светлее, зеленее и теплее."""
+    return [
+        ("1. мелкое зерно", granular(81, palette=GABBRO, cloud=(3, 5), grain=0.5, specks=4, light=10)),
+        ("2. среднее зерно", granular(82, palette=GABBRO, cloud=(2, 5), grain=0.55, specks=6, light=18)),
+        ("3. крупное зерно",
+         granular(83, palette=GABBRO, cloud=(1, 5), grain=0.45, clusters=4, light=16,
+                  blob_octaves=((4, 0.6), (2, 0.4)))),
+        ("4. светлые вкрапления", granular(84, palette=GABBRO, cloud=(2, 5), grain=0.5, specks=4, light=30)),
+        ("5. редкие искры", granular(85, palette=GABBRO, cloud=(1, 4), grain=0.4, light=10)),
+        ("6. контрастный", granular(86, palette=GABBRO, cloud=(0, 5), grain=0.5, clusters=3, light=26)),
+        ("7. светлее", granular(82, palette=GABBRO_LIGHT, cloud=(2, 5), grain=0.55, specks=6, light=18)),
+        ("8. зеленее", granular(82, palette=GABBRO_GREEN, cloud=(2, 5), grain=0.55, specks=6, light=18)),
+        ("9. теплее", granular(82, palette=GABBRO_WARM, cloud=(2, 5), grain=0.55, specks=6, light=18)),
+    ]
+
+
 # --- превью -------------------------------------------------------------------------------------------------------------
 
 def font(size):
@@ -572,13 +601,14 @@ def preview(variants, out, tile=5, columns=3, first=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rock", choices=("marble", "sandstone", "shale", "chalk", "diorite"), default="marble")
+    ap.add_argument("--rock", choices=("marble", "sandstone", "shale", "chalk", "diorite", "gabbro"),
+                    default="marble")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--out", default=None)
     ap.add_argument("--pick", type=int)
     args = ap.parse_args()
     variants = {"marble": marble_variants, "sandstone": sandstone_variants, "shale": shale_variants,
-                "chalk": chalk_variants, "diorite": diorite_variants}[args.rock]()
+                "chalk": chalk_variants, "diorite": diorite_variants, "gabbro": gabbro_variants}[args.rock]()
     if args.preview:
         current = Image.open(os.path.join(TEX, f"{args.rock}.png")).convert("RGBA")
         out = args.out or os.path.join(TMP, f"{args.rock}_variants.png")
