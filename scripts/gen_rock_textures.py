@@ -1,0 +1,242 @@
+"""
+Текстуры пород TrailCraft — процедурные, 16×16, в одном стиле с ванильным камнем.
+
+Порода — зерно из тайлящегося шума (2–5 оттенков палитры) плюс свой рисунок: у мрамора — извилистые прожилки,
+у песчаника будут слои, у сланца — тонкие полосы (добавляются по мере перегенерации пород).
+
+Мрамор: три серии по три варианта — 1–3 ванильный стиль (светлые облака, тонкие прожилки), 4–6 крупные пятна (TFC:
+сильный контраст облаков, прожилки толще), 7–9 перекраска текущей текстуры (её рисунок из scripts/templates/marble.png,
+меняются цвет и контраст).
+
+Смотреть варианты:  python scripts/gen_rock_textures.py --preview [--out build/tmp/....png]
+Выбранный вариант (--pick N) пишется в src/main/resources/.../textures/block/marble.png; после этого заново
+собрать производные текстуры:  python scripts/gen_cobblestone.py  и  python scripts/gen_stone_bricks.py.
+"""
+import argparse
+import math
+import os
+import random
+
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEX = os.path.join(HERE, "..", "src", "main", "resources", "assets", "trailcraft", "textures", "block")
+TMP = os.path.join(HERE, "..", "build", "tmp")
+SIZE = 16
+
+
+# --- шум -----------------------------------------------------------------------------------------------------------------
+
+def _smooth(t):
+    return t * t * (3 - 2 * t)
+
+
+def value_noise(period, rnd):
+    """Тайлящийся шум: решётка period × period, билинейно растянутая на 16×16 (period делит 16)."""
+    lat = [[rnd.random() for _ in range(period)] for _ in range(period)]
+    out = [[0.0] * SIZE for _ in range(SIZE)]
+    step = SIZE / period
+    for y in range(SIZE):
+        fy = y / step
+        iy, ty = int(fy), _smooth(fy - int(fy))
+        y0, y1 = iy % period, (iy + 1) % period
+        for x in range(SIZE):
+            fx = x / step
+            ix, tx = int(fx), _smooth(fx - int(fx))
+            x0, x1 = ix % period, (ix + 1) % period
+            top = lat[y0][x0] + (lat[y0][x1] - lat[y0][x0]) * tx
+            bot = lat[y1][x0] + (lat[y1][x1] - lat[y1][x0]) * tx
+            out[y][x] = top + (bot - top) * ty
+    return out
+
+
+def fbm(octaves, rnd):
+    """Сумма шумов с периодами 8, 4, 2… — от крупных облаков к мелкому зерну."""
+    total = [[0.0] * SIZE for _ in range(SIZE)]
+    norm = 0.0
+    for period, weight in octaves:
+        n = value_noise(period, rnd)
+        for y in range(SIZE):
+            row, add = total[y], n[y]
+            for x in range(SIZE):
+                row[x] += add[x] * weight
+        norm += weight
+    for y in range(SIZE):
+        for x in range(SIZE):
+            total[y][x] /= norm
+    return total
+
+
+# --- палитры (от тёмного к светлому) ------------------------------------------------------------------------------------
+
+MARBLE_SOFT = [(186, 188, 190), (199, 201, 201), (211, 212, 209), (222, 223, 219), (233, 233, 229), (243, 243, 239)]
+MARBLE_TFC = [(172, 176, 181), (188, 191, 194), (203, 206, 207), (217, 219, 218), (232, 232, 229), (243, 243, 239)]
+MARBLE_IVORY = [(182, 170, 144), (199, 188, 163), (215, 205, 181), (229, 221, 200), (241, 235, 217), (249, 244, 232)]
+MARBLE_BLUE = [(164, 175, 191), (183, 193, 206), (201, 209, 219), (218, 224, 232), (233, 237, 243), (245, 247, 251)]
+
+
+def lum(c):
+    return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+
+# --- прожилки -----------------------------------------------------------------------------------------------------------
+
+def curved_veins(rnd, count, length, jitter=0.18):
+    """Извилистые прожилки: точка идёт по направлению theta, оно плавно дрожит — линия без прямых углов.
+    Координаты по модулю 16, поэтому на стыке плиток прожилка продолжается."""
+    mask = set()
+    for _ in range(count):
+        x, y = rnd.uniform(0, SIZE), rnd.uniform(0, SIZE)
+        theta = rnd.uniform(0, math.tau)
+        for _ in range(rnd.randint(*length)):
+            px, py = int(x) % SIZE, int(y) % SIZE
+            mask.add((px, py))
+            theta += rnd.uniform(-jitter, jitter)
+            nx, ny = x + math.cos(theta), y + math.sin(theta)
+            # диагональный шаг даёт дырку — добить соседний пиксель, линия должна быть целой
+            if int(nx) != px and int(ny) != py:
+                mask.add((int(nx) % SIZE, py))
+            x, y = nx, ny
+    return mask
+
+
+def dilate(mask, rnd, chance=0.5):
+    """Прожилка в 2 пикселя (для крупных серий): у части пикселей закрашивается сосед."""
+    out = set(mask)
+    for x, y in mask:
+        if rnd.random() < chance:
+            out.add(((x + 1) % SIZE, y))
+    return out
+
+
+def recolor(src, palette, contrast=1.0):
+    """Тот же рисунок, другая палитра: пиксели исходника по яркости раскладываются по палитре,
+    contrast растягивает (или сжимает) разброс вокруг середины."""
+    img = src.convert("RGBA")
+    colors = sorted({p[:3] for p in img.get_flattened_data()}, key=lum)
+    rank = {c: (i / (len(colors) - 1) if len(colors) > 1 else 0.5) for i, c in enumerate(colors)}
+    steps = len(palette) - 1
+    out = img.copy()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            r = 0.5 + (rank[img.getpixel((x, y))[:3]] - 0.5) * contrast
+            out.putpixel((x, y), palette[round(max(0.0, min(1.0, r)) * steps)] + (255,))
+    return out
+
+
+# --- мрамор -------------------------------------------------------------------------------------------------------------
+
+def marble(seed, palette, cloud=(3, 5), octaves=((8, 0.45), (4, 0.35), (2, 0.2)), veins=(3, (20, 26)),
+           vein_shift=3, thick=0, grain=0.05, speckles=0, patches=None):
+    """Мрамор: светлый фон из облаков шума, извилистые прожилки темнее на vein_shift ступеней и мягкая тень у них.
+    patches=(порог, ступеней) — крупные тёмные пятна из отдельного шума периода 8 (серия «крупные пятна»)."""
+    rnd = random.Random(seed)
+    field = fbm(list(octaves), rnd)
+    steps = len(palette) - 1
+    lo, hi = cloud
+    base = [[max(0, min(steps, lo + int(round(field[y][x] * (hi - lo))))) for x in range(SIZE)] for y in range(SIZE)]
+    count, length = veins
+    mask = curved_veins(rnd, count, length)
+    if thick:
+        mask = dilate(mask, rnd, thick)
+    patch_field = fbm([(2, 0.6), (4, 0.4)], random.Random(seed + 3)) if patches else None
+    img = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            idx = base[y][x]
+            if patch_field:
+                # мягкий край пятна: сила растёт на 0.08 шума, иначе пятна выглядят телевизионным шумом
+                strength = max(0.0, min(1.0, (patch_field[y][x] - patches[0]) / 0.08))
+                idx -= round(patches[1] * strength)
+            if grain and rnd.random() < grain:
+                idx += rnd.choice((-1, 1))
+            if (x, y) in mask:
+                idx -= vein_shift
+            elif any(((x + dx) % SIZE, (y + dy) % SIZE) in mask for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                idx -= 1  # тень у прожилки
+            img.putpixel((x, y), palette[max(0, min(steps, idx))] + (255,))
+    for _ in range(speckles):
+        x, y = rnd.randrange(SIZE), rnd.randrange(SIZE)
+        img.putpixel((x, y), palette[max(0, min(steps, base[y][x] - 2))] + (255,))
+    return img
+
+
+def rot90(img):
+    """Поворот текстуры на 90° по часовой стрелке (тайлится так же: рисунок целый на стыках)."""
+    return img.transpose(Image.Transpose.ROTATE_270)
+
+
+def marble_variants():
+    """9 вариантов мрамора: 1–3 ванильный стиль, 4–6 крупные пятна (TFC; выбранный 6 повёрнут на 90°),
+    7–9 перекраска прежней текстуры (её рисунок из scripts/templates/marble.png, меняются цвет и контраст)."""
+    soft = dict(palette=MARBLE_SOFT, cloud=(3, 5), veins=(3, (20, 26)), vein_shift=3, grain=0.05)
+    patchy = dict(palette=MARBLE_SOFT, cloud=(4, 5), octaves=((2, 0.6), (4, 0.4)), veins=(2, (24, 30)),
+                  vein_shift=3, grain=0.04, patches=(0.7, 2))
+    old = Image.open(os.path.join(HERE, "templates", "marble.png")).convert("RGBA")
+    return [
+        ("1. облака + прожилки", marble(11, **soft)),
+        ("2. больше прожилок", marble(12, **{**soft, "veins": (4, (16, 22)), "vein_shift": 2})),
+        ("3. редкие длинные прожилки", marble(13, **{**soft, "veins": (2, (28, 34)), "vein_shift": 3})),
+        ("4. крупные пятна (TFC)", marble(21, **patchy)),
+        ("5. пятна, сильный контраст", marble(22, **{**patchy, "patches": (0.6, 3), "thick": 0.4})),
+        ("6. пятна и крапины, поворот 90°", rot90(marble(23, **{**patchy, "speckles": 8, "veins": (3, (18, 24))}))),
+        ("7. прежняя: тёплый (кость)", recolor(old, MARBLE_IVORY)),
+        ("8. прежняя: холодный (голубой)", recolor(old, MARBLE_BLUE)),
+        ("9. прежняя: контрастнее", recolor(old, MARBLE_SOFT, contrast=1.6)),
+    ]
+
+
+# --- превью -------------------------------------------------------------------------------------------------------------
+
+def font(size):
+    for p in ("C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/arial.ttf"):
+        if os.path.exists(p):
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default()
+
+
+def preview(variants, out, tile=5, columns=3, first=None):
+    """Превью: каждый вариант 2×2 плиткой (как стена) плюс одна плитка крупно, подпись под клеткой.
+    first=(подпись, картинка) — дополнительная клетка первой (текущая текстура «было»), на выбор не влияет."""
+    items = ([(first[0], first[1])] if first else []) + list(variants)
+    cell, small, pad, label_h = SIZE * 2 * tile, SIZE * tile, 12, 24
+    f = font(15)
+    text_w = max(f.getbbox(name)[2] for name, _ in items)
+    cell_w = max(cell + 6 + small, text_w + 8)
+    rows = (len(items) + columns - 1) // columns
+    sheet = Image.new("RGBA", (pad + columns * (cell_w + pad), pad + rows * (cell + label_h + pad)), (44, 44, 44, 255))
+    d = ImageDraw.Draw(sheet)
+    for i, (name, img) in enumerate(items):
+        cx, cy = i % columns, i // columns
+        x = pad + cx * (cell_w + pad)
+        y = pad + cy * (cell + label_h + pad)
+        wall = Image.new("RGBA", (SIZE * 2, SIZE * 2))
+        for ty in range(2):
+            for tx in range(2):
+                wall.alpha_composite(img, (tx * SIZE, ty * SIZE))
+        sheet.alpha_composite(wall.resize((cell, cell), Image.NEAREST), (x, y))
+        sheet.alpha_composite(img.resize((small, small), Image.NEAREST), (x + cell + 6, y))
+        d.text((x, y + cell + 4), name, font=f, fill=(235, 235, 235, 255))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    sheet.save(out)
+    print(out, sheet.size)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--preview", action="store_true")
+    ap.add_argument("--out", default=os.path.join(TMP, "marble_variants.png"))
+    ap.add_argument("--pick", type=int)
+    args = ap.parse_args()
+    variants = marble_variants()
+    if args.preview:
+        current = Image.open(os.path.join(TEX, "marble.png")).convert("RGBA")
+        preview(variants, args.out, first=("сейчас (в моде)", current))
+    if args.pick:
+        name, img = variants[args.pick - 1]
+        img.save(os.path.join(TEX, "marble.png"))
+        print("marble.png <-", name)
+
+
+if __name__ == "__main__":
+    main()
