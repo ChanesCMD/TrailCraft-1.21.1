@@ -166,6 +166,30 @@ def rot90(img):
     return img.transpose(Image.Transpose.ROTATE_270)
 
 
+def smooth(src, center=4, passes=1):
+    """Сглаживание готовой текстуры: среднее по соседям 3×3 с весом центра; края заворачиваются, тайлится.
+    Убирает одиночные пиксели и резкие ступеньки, оставляя общий рисунок."""
+    cur = src.convert("RGBA")
+    for _ in range(passes):
+        px = cur.load()
+        out = Image.new("RGBA", (SIZE, SIZE))
+        for y in range(SIZE):
+            for x in range(SIZE):
+                r = g = b = 0
+                weight = 0
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        w = center if dx == 0 and dy == 0 else 1
+                        c = px[(x + dx) % SIZE, (y + dy) % SIZE]
+                        r += c[0] * w
+                        g += c[1] * w
+                        b += c[2] * w
+                        weight += w
+                out.putpixel((x, y), (round(r / weight), round(g / weight), round(b / weight), 255))
+        cur = out
+    return cur
+
+
 def marble_variants():
     """9 вариантов мрамора: 1–3 ванильный стиль, 4–6 крупные пятна (TFC; выбранный 6 повёрнут на 90°),
     7–9 перекраска прежней текстуры (её рисунок из scripts/templates/marble.png, меняются цвет и контраст)."""
@@ -381,6 +405,7 @@ def shale_variants():
         ("7. прежняя: холоднее (синий)", recolor(old, SHALE_BLUE)),
         ("8. прежняя: теплее (коричневый)", recolor(old, SHALE_BROWN)),
         ("9. прежняя: контрастнее", recolor(old, SHALE_STRONG, contrast=1.5)),
+        ("10. прежняя: сглаженная", smooth(old)),
     ]
 
 
