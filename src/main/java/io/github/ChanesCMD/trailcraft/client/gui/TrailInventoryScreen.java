@@ -15,6 +15,7 @@ import io.github.ChanesCMD.trailcraft.item.CoinItem;
 import io.github.ChanesCMD.trailcraft.item.FlaskItem;
 import io.github.ChanesCMD.trailcraft.water.Water;
 import io.github.ChanesCMD.trailcraft.water.WaterEvents;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -24,6 +25,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
@@ -379,7 +381,22 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
 
     private static void command(String value) {
         if (net.minecraft.client.Minecraft.getInstance().player != null) {
+            closeInventoryMenu();
             net.minecraft.client.Minecraft.getInstance().player.connection.sendCommand(value);
+        }
+    }
+
+    /**
+     * Закрывает меню инвентаря на сервере, не трогая экран. Нужно перед переходом в другое окно
+     * (земли, креатив): setScreen не вызывает onClose, и без этого сервер считает инвентарь открытым —
+     * тогда E в выживании больше не открывает его (open() требует containerMenu == inventoryMenu).
+     * LocalPlayer.closeContainer() не подходит: он ставит пустой экран и заново захватывает мышь.
+     */
+    public static void closeInventoryMenu() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.containerMenu instanceof TrailInventoryMenu) {
+            mc.player.connection.send(new ServerboundContainerClosePacket(mc.player.containerMenu.containerId));
+            mc.player.containerMenu = mc.player.inventoryMenu;
         }
     }
 

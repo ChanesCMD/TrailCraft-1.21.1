@@ -372,6 +372,11 @@ public class InventoryEvents {
      * креативного окна (creative); предмет, который креатив держал на курсоре, остаётся на курсоре.
      */
     private static void open(ServerPlayer player, OpenInventoryPayload payload) {
+        // Застрявшее меню инвентаря (экран сменили без onClose, например окно земель) сервер держит открытым —
+        // закрываем, иначе E в выживании больше не открывает инвентарь.
+        if (player.containerMenu instanceof TrailInventoryMenu) {
+            player.doCloseContainer();
+        }
         if (player.containerMenu == player.inventoryMenu && (!player.isCreative() || payload.creative()) && !player.isSpectator()) {
             player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new TrailInventoryMenu(id, inventory),
                     Component.translatable("container.trailcraft.inventory")));

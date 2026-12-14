@@ -28,6 +28,9 @@ public class ClientInventoryEvents {
     public static void onScreenOpening(ScreenEvent.Opening event) {
         var player = Minecraft.getInstance().player;
         if (event.getNewScreen() instanceof InventoryScreen && player != null && !player.isCreative()) {
+            // Если экран сменили, не закрыв меню (окно земель, карта), сервер всё ещё считает инвентарь
+            // открытым и откажется открывать его снова — сначала закрываем застрявшее меню.
+            TrailInventoryScreen.closeInventoryMenu();
             event.setCanceled(true);
             PacketDistributor.sendToServer(OpenInventoryPayload.INSTANCE);
         }

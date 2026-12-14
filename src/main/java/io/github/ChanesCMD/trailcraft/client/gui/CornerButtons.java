@@ -51,6 +51,8 @@ public final class CornerButtons {
     private static void openLand() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
+            // Окно земель заменит экран инвентаря без onClose — меню нужно закрыть заранее.
+            TrailInventoryScreen.closeInventoryMenu();
             mc.player.connection.sendCommand("land gui claim");
         }
     }

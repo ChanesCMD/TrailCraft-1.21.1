@@ -2,6 +2,7 @@ package io.github.ChanesCMD.trailcraft.client;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
 import io.github.ChanesCMD.trailcraft.client.gui.TrailCreativeScreen;
+import io.github.ChanesCMD.trailcraft.client.gui.TrailInventoryScreen;
 import io.github.ChanesCMD.trailcraft.inventory.OpenInventoryPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -28,6 +29,8 @@ public class ClientCreativeEvents {
         if (!(event.getNewScreen() instanceof CreativeModeInventoryScreen || creativeInventory) || player == null) {
             return;
         }
+        // Застрявшее меню инвентаря (осталось от окна земель/карты) мешает серверу открыть инвентарь.
+        TrailInventoryScreen.closeInventoryMenu();
         CreativeModeTab last = TrailCreativeScreen.lastTab();
         if (last != null && last.getType() == CreativeModeTab.Type.INVENTORY) {
             event.setCanceled(true);

@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.searchtree.SearchTree;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
@@ -87,10 +86,7 @@ public class TrailCreativeScreen extends AbstractContainerScreen<TrailCreativeSc
      */
     public static void open(CreativeModeTab tab) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player.containerMenu != mc.player.inventoryMenu) {
-            mc.player.connection.send(new ServerboundContainerClosePacket(mc.player.containerMenu.containerId));
-            mc.player.containerMenu = mc.player.inventoryMenu;
-        }
+        TrailInventoryScreen.closeInventoryMenu();
         mc.setScreen(new TrailCreativeScreen(mc.player, tab));
     }
 
