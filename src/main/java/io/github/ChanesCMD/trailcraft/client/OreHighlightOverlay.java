@@ -22,6 +22,7 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -78,9 +79,12 @@ public final class OreHighlightOverlay {
         Matrix4f projection = mc.gameRenderer.getProjectionMatrix(mc.options.fov().get());
         Quaternionf view = camera.rotation().conjugate(new Quaternionf());
         int width = g.guiWidth(), height = g.guiHeight();
+        // Дальние иконки рисуем первыми, ближние — поверх: ближняя руда не должна прятаться за дальней.
+        List<Mark> ordered = new ArrayList<>(shown);
+        ordered.sort(Comparator.comparingDouble((Mark mark) -> Vec3.atCenterOf(mark.pos()).distanceToSqr(cam)).reversed());
         com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
         try {
-            for (Mark mark : shown) {
+            for (Mark mark : ordered) {
                 Vec3 rel = Vec3.atCenterOf(mark.pos()).subtract(cam);
                 Vector3f inView = rel.toVector3f().rotate(view);
                 Vector4f clip = new Vector4f(inView.x, inView.y, inView.z, 1f);

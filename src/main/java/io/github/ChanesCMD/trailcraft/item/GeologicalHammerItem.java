@@ -36,30 +36,33 @@ import java.util.Map;
  * очень много — {@link #AMOUNTS}). Железный — все руды в кубе ±{@link Tier#IRON} и направление к ближайшей жиле
  * каждой (одно из шести). Стальной — тот же список без направлений и метки на блоках руды: над блоком видна иконка
  * того, что с него выпадет (client/OreHighlightOverlay, item/OreHighlightPayload).
- * По самой руде — какая это руда и в какой породе. Тратит прочность, между ударами — {@link #COOLDOWN} тиков.
+ * По самой руде — какая это руда и в какой породе. Тратит прочность, между ударами — перерыв своего материала
+ * ({@link Tier#cooldown}).
  */
 public class GeologicalHammerItem extends Item {
-    public static final int COOLDOWN = 10;
     /** Сколько тиков стальной молоток держит метки на руде. */
-    public static final int MARK_TICKS = 200;
+    public static final int MARK_TICKS = 80;
     /** Сколько блоков руды нужно для «немного», «средне», «много», «очень много»; меньше первого — «следы». */
     private static final int[] AMOUNTS = {5, 10, 20, 40};
     private static final String[] AMOUNT_KEYS = {"traces", "small", "medium", "large", "very_large"};
     private static final String CHAT = "item.trailcraft.geological_hammer.";
 
-    /** Материал головки: радиус поиска, прочность и подсказка. */
+    /** Материал головки: радиус поиска, прочность, перерыв между ударами и подсказка. */
     public enum Tier {
-        COPPER(12, 128, CHAT + "desc"),
-        IRON(14, 250, CHAT + "desc_iron"),
-        STEEL(14, 700, CHAT + "desc_steel");
+        COPPER(12, 128, 60, CHAT + "desc"),
+        IRON(14, 250, 120, CHAT + "desc_iron"),
+        STEEL(14, 700, 180, CHAT + "desc_steel");
 
         public final int radius;
         public final int durability;
+        /** Перерыв между ударами в тиках: 3, 6 и 9 секунд. */
+        public final int cooldown;
         private final String desc;
 
-        Tier(int radius, int durability, String desc) {
+        Tier(int radius, int durability, int cooldown, String desc) {
             this.radius = radius;
             this.durability = durability;
+            this.cooldown = cooldown;
             this.desc = desc;
         }
     }
@@ -81,9 +84,12 @@ public class GeologicalHammerItem extends Item {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
+        if (player.getCooldowns().isOnCooldown(this)) {
+            return InteractionResult.FAIL;
+        }
         BlockPos pos = context.getClickedPos();
         BlockState clicked = level.getBlockState(pos);
-        player.getCooldowns().addCooldown(this, COOLDOWN);
+        player.getCooldowns().addCooldown(this, tier.cooldown);
         context.getItemInHand().hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
         level.playSound(null, pos, clicked.getSoundType(level, pos, player).getHitSound(), SoundSource.PLAYERS, 1.0f, 1.2f);
         report(player, level, pos, clicked);
