@@ -186,6 +186,101 @@ def marble_variants():
     ]
 
 
+# --- песчаник -----------------------------------------------------------------------------------------------------------
+
+SAND = [(176, 146, 106), (190, 160, 118), (203, 173, 131), (215, 185, 143), (227, 199, 157), (239, 214, 174)]
+SAND_STRONG = [(150, 120, 84), (168, 136, 96), (188, 155, 113), (207, 174, 132), (226, 196, 156), (242, 216, 180)]
+SAND_ORANGE = [(158, 106, 72), (176, 122, 84), (194, 139, 98), (212, 156, 114), (228, 174, 132), (241, 193, 155)]
+SAND_PALE = [(190, 178, 158), (202, 190, 170), (214, 202, 182), (226, 214, 194), (238, 226, 206), (248, 238, 220)]
+
+
+def strata(rnd, octaves):
+    """Профиль слоёв: сумма 1D-шумов по высоте, одна и та же для всех столбцов, — пласты ложатся горизонтально."""
+    total = [0.0] * SIZE
+    norm = 0.0
+    for period, weight in octaves:
+        lat = [rnd.random() for _ in range(period)]
+        step = SIZE / period
+        for y in range(SIZE):
+            fy = y / step
+            iy, ty = int(fy), _smooth(fy - int(fy))
+            a, b = lat[iy % period], lat[(iy + 1) % period]
+            total[y] += (a + (b - a) * ty) * weight
+        norm += weight
+    return [v / norm for v in total]
+
+
+def sandstone(seed, palette, octaves=((2, 0.5), (4, 0.5)), cloud=(2, 4), grain=0.45, seams=0, seam_shift=2,
+              slants=0, warp=0, speckles=0):
+    """Песчаник: горизонтальные пласты (профиль strata, слегка волнистые — warp), мелкое зерно кусками,
+    тёмные швы между пластами, наклонные пласты (slants) и вкрапления (speckles)."""
+    rnd = random.Random(seed)
+    prof = strata(rnd, list(octaves))
+    field = fbm([(8, 0.6), (4, 0.4)], rnd)
+    steps = len(palette) - 1
+    lo, hi = cloud
+    warp_y = [[0] * SIZE for _ in range(SIZE)]
+    if warp:
+        wobble = fbm([(2, 0.5), (4, 0.5)], random.Random(seed + 5))
+        for y in range(SIZE):
+            for x in range(SIZE):
+                warp_y[y][x] = round((wobble[y][x] - 0.5) * 2 * warp)
+    base = [[0] * SIZE for _ in range(SIZE)]
+    for y in range(SIZE):
+        for x in range(SIZE):
+            p = prof[(y + warp_y[y][x]) % SIZE]
+            idx = lo + int(round(p * (hi - lo)))
+            if rnd.random() < grain:
+                d = 1 if field[y][x] > 0.58 else -1 if field[y][x] < 0.42 else 0
+                idx += d
+            base[y][x] = max(0, min(steps, idx))
+    seam_rows = set(rnd.sample(range(SIZE), min(seams, SIZE))) if seams else set()
+    slant_px = set()
+    for _ in range(slants):
+        x0, y0 = rnd.randrange(SIZE - 4), rnd.randrange(SIZE)
+        dy = rnd.choice((-1, 1))
+        for i in range(rnd.randint(5, 9)):
+            slant_px.add(((x0 + i) % SIZE, (y0 + dy * i) % SIZE))
+    img = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            idx = base[y][x]
+            dy = warp_y[y][x]
+            if (x, y) in slant_px:
+                idx -= seam_shift  # наклонный пласт
+            elif (y - dy) % SIZE in seam_rows:
+                idx -= seam_shift
+            elif (y - dy - 1) % SIZE in seam_rows:
+                idx += 1  # светлая кромка над швом
+            img.putpixel((x, y), palette[max(0, min(steps, idx))] + (255,))
+    for _ in range(speckles):
+        x, y = rnd.randrange(SIZE), rnd.randrange(SIZE)
+        img.putpixel((x, y), palette[max(0, base[y][x] - 2)] + (255,))
+    return img
+
+
+def sandstone_variants():
+    """9 вариантов песчаника: 1–3 ванильный стиль (горизонтальные пласты и зерно), 4–6 крупные пласты (TFC),
+    7–9 перекраска прежней текстуры (её рисунок из scripts/templates/sandstone.png)."""
+    soft = dict(palette=SAND, octaves=((2, 0.5), (4, 0.5)), cloud=(3, 5), grain=0.45, seams=1, seam_shift=1, warp=1)
+    big = dict(palette=SAND_STRONG, octaves=((2, 0.7), (4, 0.3)), cloud=(1, 4), grain=0.35, seams=1, seam_shift=1,
+               slants=1, warp=1)
+    old = Image.open(os.path.join(HERE, "templates", "sandstone.png")).convert("RGBA")
+    return [
+        ("1. слои и зерно", sandstone(31, **soft)),
+        ("2. тонкие слои", sandstone(32, **{**soft, "octaves": ((4, 0.6), (8, 0.4)), "seams": 2, "grain": 0.5})),
+        ("3. ровный, как ванильный",
+         sandstone(33, **{**soft, "seams": 0, "grain": 0.3, "warp": 0, "speckles": 6})),
+        ("4. крупные пласты (TFC)", sandstone(41, **big)),
+        ("5. пласты, сильный контраст", sandstone(42, **{**big, "cloud": (0, 4), "slants": 2})),
+        ("6. пласты и вкрапления",
+         sandstone(43, **{**big, "palette": SAND, "octaves": ((2, 0.6), (4, 0.4)), "speckles": 10})),
+        ("7. прежняя: тёплый (оранжевый)", recolor(old, SAND_ORANGE)),
+        ("8. прежняя: светлый", recolor(old, SAND_PALE)),
+        ("9. прежняя: контрастнее", recolor(old, SAND_STRONG, contrast=1.5)),
+    ]
+
+
 # --- превью -------------------------------------------------------------------------------------------------------------
 
 def font(size):
@@ -224,18 +319,20 @@ def preview(variants, out, tile=5, columns=3, first=None):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--rock", choices=("marble", "sandstone"), default="marble")
     ap.add_argument("--preview", action="store_true")
-    ap.add_argument("--out", default=os.path.join(TMP, "marble_variants.png"))
+    ap.add_argument("--out", default=None)
     ap.add_argument("--pick", type=int)
     args = ap.parse_args()
-    variants = marble_variants()
+    variants = {"marble": marble_variants, "sandstone": sandstone_variants}[args.rock]()
     if args.preview:
-        current = Image.open(os.path.join(TEX, "marble.png")).convert("RGBA")
-        preview(variants, args.out, first=("сейчас (в моде)", current))
+        current = Image.open(os.path.join(TEX, f"{args.rock}.png")).convert("RGBA")
+        out = args.out or os.path.join(TMP, f"{args.rock}_variants.png")
+        preview(variants, out, first=("сейчас (в моде)", current))
     if args.pick:
         name, img = variants[args.pick - 1]
-        img.save(os.path.join(TEX, "marble.png"))
-        print("marble.png <-", name)
+        img.save(os.path.join(TEX, f"{args.rock}.png"))
+        print(f"{args.rock}.png <-", name)
 
 
 if __name__ == "__main__":
