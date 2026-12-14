@@ -275,6 +275,9 @@ def count(lo, hi):
     return {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}
 
 
+SHEARS = {"condition": "minecraft:match_tool", "predicate": {"items": f"#{NS}:shears"}}
+
+
 def pool(item, functions=(), conditions=()):
     entry = {"type": "minecraft:item", "name": item}
     if functions:
@@ -306,7 +309,16 @@ def loot():
             loot_table("cattail", [pool(f"{NS}:cattail", [count(1, 2)], [cut])])
         else:
             if plant == "plantain":
-                loot_table("plantain", [pool(f"{NS}:plantain"), pool(f"{NS}:plantain_leaf")])
+                # ножницами — сам подорожник (для пересадки), без ножниц — только лист
+                loot_table("plantain", [{
+                    "rolls": 1.0, "bonus_rolls": 0.0,
+                    "conditions": [{"condition": "minecraft:survives_explosion"}],
+                    "entries": [{"type": "minecraft:alternatives", "children": [
+                        {"type": "minecraft:item", "name": f"{NS}:plantain", "conditions": [SHEARS]},
+                        {"type": "minecraft:item", "name": f"{NS}:plantain_leaf",
+                         "conditions": [{"condition": "minecraft:inverted", "term": SHEARS}]},
+                    ]}],
+                }])
             else:
                 loot_table(plant, [pool(f"{NS}:{plant}")])
     # двойные растения — только с нижней половины (верхнюю ломают — нижняя ломается следом и даёт лут)
@@ -328,6 +340,7 @@ def tags():
     tag("item", "minecraft:hoes", hoes)
     for t in ("minecraft:enchantable/durability", "minecraft:enchantable/mining", "minecraft:enchantable/mining_loot"):
         tag("item", t, hoes)
+    tag("item", f"{NS}:shears", ["minecraft:shears", f"{NS}:flint_shears"])
     tag("block", "minecraft:mineable/shovel", [f"{NS}:{soil}_farmland" for soil, *_ in FARMLANDS])
     tag("block", "minecraft:maintains_farmland", [f"{NS}:jute_crop"])
     tag("block", "minecraft:crops", [f"{NS}:jute_crop"])
