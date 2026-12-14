@@ -29,12 +29,20 @@ public class WaterEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isCreative() || player.isSpectator()
+                || !player.isAlive()) {
             return;
         }
         Water.Tracker tracker = player.getData(ModAttachments.WATER_TRACKER);
         if (tracker.drinkCooldown > 0) {
             tracker.drinkCooldown--;
+        }
+        // Урон, отложенный с прошлого тика: глоток, пришедший между тиками, его отменяет
+        if (tracker.pendingDamage) {
+            tracker.pendingDamage = false;
+            if (get(player) <= 0) {
+                thirstDamage(player);
+            }
         }
         if (player.isInWater()) {
             BeltHandler.of(player).fillFlask(Water.isSalty(player.level(), player.blockPosition()));
@@ -52,17 +60,23 @@ public class WaterEvents {
                 water--;
             }
         }
-        if (water <= 0 && ++tracker.damageTimer >= Water.DAMAGE_INTERVAL) {
+        if (water <= 0 && !tracker.pendingDamage && ++tracker.damageTimer >= Water.DAMAGE_INTERVAL) {
             tracker.damageTimer = 0;
-            float health = player.getHealth();
-            if (health > 10 || difficulty == Difficulty.HARD || health > 1 && difficulty == Difficulty.NORMAL) {
-                player.hurt(new DamageSource(player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
-                        .getHolderOrThrow(Water.THIRST_DAMAGE)), 1);
-            }
+            tracker.pendingDamage = true;
         } else if (water > 0) {
             tracker.damageTimer = 0;
         }
         set(player, water);
+    }
+
+    /** Урон от жажды: как от голода — на сложности и при здоровье ниже порогов не бьёт. */
+    private static void thirstDamage(ServerPlayer player) {
+        float health = player.getHealth();
+        if (health > 10 || player.level().getDifficulty() == Difficulty.HARD
+                || health > 1 && player.level().getDifficulty() == Difficulty.NORMAL) {
+            player.hurt(new DamageSource(player.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+                    .getHolderOrThrow(Water.THIRST_DAMAGE)), 1);
+        }
     }
 
     /**

@@ -56,6 +56,8 @@ public final class Water {
         public float thirst;
         public int damageTimer;
         public int drinkCooldown;
+        /** Урон от жажды отложен на следующий тик: глоток успевает примениться (иначе «выпил и умер»). */
+        public boolean pendingDamage;
         public int lastSent = -1;
     }
 
