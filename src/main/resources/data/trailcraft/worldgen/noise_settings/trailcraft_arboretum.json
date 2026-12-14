@@ -197,10 +197,7 @@
         "then_run": {
           "type": "minecraft:block",
           "result_state": {
-            "Name": "minecraft:deepslate",
-            "Properties": {
-              "axis": "y"
-            }
+            "Name": "trailcraft:shale"
           }
         }
       },
@@ -7961,7 +7958,7 @@
                   "then_run": {
                     "type": "minecraft:block",
                     "result_state": {
-                      "Name": "minecraft:granite"
+                      "Name": "trailcraft:granite"
                     }
                   }
                 },
@@ -7976,7 +7973,7 @@
                   "then_run": {
                     "type": "minecraft:block",
                     "result_state": {
-                      "Name": "minecraft:diorite"
+                      "Name": "trailcraft:diorite"
                     }
                   }
                 },
@@ -7991,7 +7988,7 @@
                   "then_run": {
                     "type": "minecraft:block",
                     "result_state": {
-                      "Name": "minecraft:andesite"
+                      "Name": "trailcraft:andesite"
                     }
                   }
                 }
