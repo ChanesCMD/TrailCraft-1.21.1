@@ -508,8 +508,10 @@ public class ModBlocks {
     }
 
     private static BlockBehaviour.Properties wildPlantProps() {
+        // дикие растения (просо, крапива, подорожник, полынь, дикие морковь/картофель, джут, водосбор, рогоз)
+        // замедляют движение на 10 %; у густой травы свой speedFactor перекрывает этот
         return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.GRASS)
-                .pushReaction(PushReaction.DESTROY);
+                .pushReaction(PushReaction.DESTROY).speedFactor(0.9f);
     }
 
     private static DeferredBlock<Block> registerFarmland(String name, DeferredBlock<Block> soil, float growthSpeed, MapColor color) {
