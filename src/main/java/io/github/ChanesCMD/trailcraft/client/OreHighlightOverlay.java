@@ -78,27 +78,38 @@ public final class OreHighlightOverlay {
         Matrix4f projection = mc.gameRenderer.getProjectionMatrix(mc.options.fov().get());
         Quaternionf view = camera.rotation().conjugate(new Quaternionf());
         int width = g.guiWidth(), height = g.guiHeight();
-        for (Mark mark : shown) {
-            Vec3 rel = Vec3.atCenterOf(mark.pos()).subtract(cam);
-            Vector3f inView = rel.toVector3f().rotate(view);
-            Vector4f clip = new Vector4f(inView.x, inView.y, inView.z, 1f);
-            projection.transform(clip);
-            if (clip.w <= 0.1f) {
-                continue;
+        com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
+        try {
+            for (Mark mark : shown) {
+                Vec3 rel = Vec3.atCenterOf(mark.pos()).subtract(cam);
+                Vector3f inView = rel.toVector3f().rotate(view);
+                Vector4f clip = new Vector4f(inView.x, inView.y, inView.z, 1f);
+                projection.transform(clip);
+                if (clip.w <= 0.1f) {
+                    continue;
+                }
+                float ndcX = clip.x / clip.w, ndcY = clip.y / clip.w;
+                if (ndcX < -1f || ndcX > 1f || ndcY < -1f || ndcY > 1f) {
+                    continue;
+                }
+                int x = Math.round((ndcX * 0.5f + 0.5f) * width);
+                int y = Math.round((1f - (ndcY * 0.5f + 0.5f)) * height);
+                // Иконка примерно с видимую грань блока: её экранный размер ~ высота_экрана / (2·d·tg(fov/2)).
+                // Вблизи — до 8× (блок в паре шагов крупный), вдали — не мельче 0,5×.
+                double distance = Math.max(0.5, rel.length());
+                double fov = Math.toRadians(mc.options.fov().get());
+                double blockPixels = mc.getWindow().getGuiScaledHeight() / (2.0 * distance * Math.tan(fov / 2.0));
+                float scale = (float) Math.max(0.5, Math.min(8.0, blockPixels / 16.0 * 1.25));
+                g.pose().pushPose();
+                g.pose().translate(x, y, 0);
+                g.pose().scale(scale, scale, 1f);
+                g.renderItem(mark.stack(), -8, -8);
+                g.pose().popPose();
             }
-            float ndcX = clip.x / clip.w, ndcY = clip.y / clip.w;
-            if (ndcX < -1f || ndcX > 1f || ndcY < -1f || ndcY > 1f) {
-                continue;
-            }
-            int x = Math.round((ndcX * 0.5f + 0.5f) * width);
-            int y = Math.round((1f - (ndcY * 0.5f + 0.5f)) * height);
-            // Чем ближе руда, тем крупнее иконка: на 8 блоках — обычная, вблизи до 2×, вдали до 0,5×.
-            float scale = (float) Math.max(0.5, Math.min(2.0, 8.0 / Math.max(1.0, rel.length())));
-            g.pose().pushPose();
-            g.pose().translate(x, y, 0);
-            g.pose().scale(scale, scale, 1f);
-            g.renderItem(mark.stack(), -8, -8);
-            g.pose().popPose();
+            // Сквозь стены: иконки — часть HUD, мировая глубина их не перекрывает.
+            g.flush();
+        } finally {
+            com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
         }
     }
 
