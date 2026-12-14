@@ -2,14 +2,14 @@
 Текстуры пород TrailCraft — процедурные, 16×16, в одном стиле с ванильным камнем.
 
 Порода — зерно из тайлящегося шума (2–5 оттенков палитры) плюс свой рисунок: у мрамора — извилистые прожилки,
-у песчаника будут слои, у сланца — тонкие полосы (добавляются по мере перегенерации пород).
+у песчаника и сланца — горизонтальные слои (bedded), у сланца ещё блёстки слюды.
 
-Мрамор: три серии по три варианта — 1–3 ванильный стиль (светлые облака, тонкие прожилки), 4–6 крупные пятна (TFC:
-сильный контраст облаков, прожилки толще), 7–9 перекраска текущей текстуры (её рисунок из scripts/templates/marble.png,
+Порода выбирается --rock: marble, sandstone, shale. У каждой три серии по три варианта — 1–3 ванильный стиль,
+4–6 крупные пятна/пласты в духе TFC, 7–9 перекраска прежней текстуры (её рисунок из scripts/templates/<порода>.png,
 меняются цвет и контраст).
 
-Смотреть варианты:  python scripts/gen_rock_textures.py --preview [--out build/tmp/....png]
-Выбранный вариант (--pick N) пишется в src/main/resources/.../textures/block/marble.png; после этого заново
+Смотреть варианты:  python scripts/gen_rock_textures.py --rock <порода> --preview [--out build/tmp/....png]
+Выбранный вариант (--pick N) пишется в src/main/resources/.../textures/block/<порода>.png; после этого заново
 собрать производные текстуры:  python scripts/gen_cobblestone.py  и  python scripts/gen_stone_bricks.py.
 """
 import argparse
@@ -210,10 +210,11 @@ def strata(rnd, octaves):
     return [v / norm for v in total]
 
 
-def sandstone(seed, palette, octaves=((2, 0.5), (4, 0.5)), cloud=(2, 4), grain=0.45, seams=0, seam_shift=2,
-              slants=0, warp=0, speckles=0):
-    """Песчаник: горизонтальные пласты (профиль strata, слегка волнистые — warp), мелкое зерно кусками,
-    тёмные швы между пластами, наклонные пласты (slants) и вкрапления (speckles)."""
+def bedded(seed, palette, octaves=((2, 0.5), (4, 0.5)), cloud=(2, 4), grain=0.45, seams=0, seam_shift=2,
+           slants=0, warp=0, speckles=0, flecks=0):
+    """Слоистая порода (песчаник, сланец): горизонтальные пласты (профиль strata, слегка волнистые — warp),
+    мелкое зерно кусками, тёмные швы между пластами, наклонные пласты (slants), вкрапления (speckles) и
+    светлые блёстки слюды (flecks)."""
     rnd = random.Random(seed)
     prof = strata(rnd, list(octaves))
     field = fbm([(8, 0.6), (4, 0.4)], rnd)
@@ -256,6 +257,10 @@ def sandstone(seed, palette, octaves=((2, 0.5), (4, 0.5)), cloud=(2, 4), grain=0
     for _ in range(speckles):
         x, y = rnd.randrange(SIZE), rnd.randrange(SIZE)
         img.putpixel((x, y), palette[max(0, base[y][x] - 2)] + (255,))
+    for _ in range(flecks):
+        x, y = rnd.randrange(SIZE), rnd.randrange(SIZE)
+        for i in range(rnd.randint(1, 3)):
+            img.putpixel(((x + i) % SIZE, y), palette[min(steps, base[y][(x + i) % SIZE] + 2)] + (255,))
     return img
 
 
@@ -267,17 +272,115 @@ def sandstone_variants():
                slants=1, warp=1)
     old = Image.open(os.path.join(HERE, "templates", "sandstone.png")).convert("RGBA")
     return [
-        ("1. слои и зерно", sandstone(31, **soft)),
-        ("2. тонкие слои", sandstone(32, **{**soft, "octaves": ((4, 0.6), (8, 0.4)), "seams": 2, "grain": 0.5})),
+        ("1. слои и зерно", bedded(31, **soft)),
+        ("2. тонкие слои", bedded(32, **{**soft, "octaves": ((4, 0.6), (8, 0.4)), "seams": 2, "grain": 0.5})),
         ("3. ровный, как ванильный",
-         sandstone(33, **{**soft, "seams": 0, "grain": 0.3, "warp": 0, "speckles": 6})),
-        ("4. крупные пласты (TFC)", sandstone(41, **big)),
-        ("5. пласты, сильный контраст", sandstone(42, **{**big, "cloud": (0, 4), "slants": 2})),
+         bedded(33, **{**soft, "seams": 0, "grain": 0.3, "warp": 0, "speckles": 6})),
+        ("4. крупные пласты (TFC)", bedded(41, **big)),
+        ("5. пласты, сильный контраст", bedded(42, **{**big, "cloud": (0, 4), "slants": 2})),
         ("6. пласты и вкрапления",
-         sandstone(43, **{**big, "palette": SAND, "octaves": ((2, 0.6), (4, 0.4)), "speckles": 10})),
+         bedded(43, **{**big, "palette": SAND, "octaves": ((2, 0.6), (4, 0.4)), "speckles": 10})),
         ("7. прежняя: тёплый (оранжевый)", recolor(old, SAND_ORANGE)),
         ("8. прежняя: светлый", recolor(old, SAND_PALE)),
         ("9. прежняя: контрастнее", recolor(old, SAND_STRONG, contrast=1.5)),
+    ]
+
+
+# --- сланец -------------------------------------------------------------------------------------------------------------
+
+SHALE = [(56, 60, 68), (70, 74, 82), (84, 88, 96), (98, 102, 110), (112, 116, 124), (126, 130, 138)]
+SHALE_STRONG = [(44, 48, 54), (58, 62, 69), (72, 76, 84), (90, 94, 102), (110, 114, 122), (134, 138, 146)]
+SHALE_BLUE = [(44, 52, 68), (56, 64, 82), (70, 78, 96), (86, 94, 112), (104, 112, 130), (124, 132, 150)]
+SHALE_BROWN = [(56, 50, 46), (70, 62, 56), (86, 76, 68), (102, 92, 82), (120, 108, 96), (140, 126, 112)]
+
+
+def aniso_noise(period_x, period_y, rnd):
+    """Тайлящийся шум с разными периодами по осям: period_x < period_y растягивает пятна по горизонтали."""
+    lat = [[rnd.random() for _ in range(period_x)] for _ in range(period_y)]
+    out = [[0.0] * SIZE for _ in range(SIZE)]
+    sx, sy = SIZE / period_x, SIZE / period_y
+    for y in range(SIZE):
+        fy = y / sy
+        iy, ty = int(fy), _smooth(fy - int(fy))
+        y0, y1 = iy % period_y, (iy + 1) % period_y
+        for x in range(SIZE):
+            fx = x / sx
+            ix, tx = int(fx), _smooth(fx - int(fx))
+            x0, x1 = ix % period_x, (ix + 1) % period_x
+            top = lat[y0][x0] + (lat[y0][x1] - lat[y0][x0]) * tx
+            bot = lat[y1][x0] + (lat[y1][x1] - lat[y1][x0]) * tx
+            out[y][x] = top + (bot - top) * ty
+    return out
+
+
+def aniso_fbm(octaves, rnd):
+    total = [[0.0] * SIZE for _ in range(SIZE)]
+    norm = 0.0
+    for (px, py), weight in octaves:
+        n = aniso_noise(px, py, rnd)
+        for y in range(SIZE):
+            row, add = total[y], n[y]
+            for x in range(SIZE):
+                row[x] += add[x] * weight
+        norm += weight
+    for y in range(SIZE):
+        for x in range(SIZE):
+            total[y][x] /= norm
+    return total
+
+
+def shale(seed, palette, octaves=(((4, 8), 0.6), ((2, 4), 0.4)), cloud=(2, 4), grain=0.4, seams=2, seam_shift=2,
+          flecks=0, speckles=0):
+    """Сланец: пятна, вытянутые вдоль слоёв (анизотропный шум), редкие тонкие швы, блёстки слюды и сколы."""
+    rnd = random.Random(seed)
+    field = aniso_fbm(list(octaves), rnd)
+    steps = len(palette) - 1
+    lo, hi = cloud
+    base = [[0] * SIZE for _ in range(SIZE)]
+    for y in range(SIZE):
+        for x in range(SIZE):
+            idx = lo + int(round(field[y][x] * (hi - lo)))
+            if rnd.random() < grain:
+                idx += rnd.choice((-1, 1))
+            base[y][x] = max(0, min(steps, idx))
+    seam_rows = set(rnd.sample(range(SIZE), min(seams, SIZE))) if seams else set()
+    img = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            idx = base[y][x]
+            if y in seam_rows:
+                idx -= seam_shift
+            elif (y - 1) % SIZE in seam_rows:
+                idx += 1  # светлая кромка над швом
+            img.putpixel((x, y), palette[max(0, min(steps, idx))] + (255,))
+    for _ in range(speckles):
+        x, y = rnd.randrange(SIZE), rnd.randrange(SIZE)
+        img.putpixel((x, y), palette[max(0, base[y][x] - 2)] + (255,))
+    for _ in range(flecks):
+        x, y = rnd.randrange(SIZE), rnd.randrange(SIZE)
+        for i in range(rnd.randint(1, 3)):
+            xi = (x + i) % SIZE
+            img.putpixel((xi, y), palette[min(steps, base[y][xi] + 2)] + (255,))
+    return img
+
+
+def shale_variants():
+    """9 вариантов сланца: 1–3 ванильный стиль (вытянутые вдоль слоёв пятна, блёстки слюды), 4–6 крупные слойки
+    (TFC), 7–9 перекраска прежней текстуры (её рисунок из scripts/templates/shale.png)."""
+    soft = dict(palette=SHALE, octaves=(((4, 8), 0.6), ((2, 4), 0.4)), cloud=(2, 4), grain=0.25, seams=2, flecks=4)
+    big = dict(palette=SHALE_STRONG, octaves=(((2, 4), 0.6), ((4, 8), 0.4)), cloud=(1, 4), grain=0.25, seams=1,
+               flecks=4)
+    old = Image.open(os.path.join(HERE, "templates", "shale.png")).convert("RGBA")
+    return [
+        ("1. слоистая рябь", shale(51, **soft)),
+        ("2. слюда", shale(52, **{**soft, "flecks": 12, "grain": 0.35})),
+        ("3. ровный сланец", shale(53, **{**soft, "cloud": (3, 4), "seams": 0, "flecks": 2})),
+        ("4. крупные слойки (TFC)", shale(61, **big)),
+        ("5. контрастные слойки", shale(62, **{**big, "cloud": (0, 4), "seams": 2, "flecks": 6})),
+        ("6. слойки и сколы", shale(63, **{**big, "palette": SHALE, "speckles": 8, "flecks": 10})),
+        ("7. прежняя: холоднее (синий)", recolor(old, SHALE_BLUE)),
+        ("8. прежняя: теплее (коричневый)", recolor(old, SHALE_BROWN)),
+        ("9. прежняя: контрастнее", recolor(old, SHALE_STRONG, contrast=1.5)),
     ]
 
 
@@ -319,12 +422,12 @@ def preview(variants, out, tile=5, columns=3, first=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rock", choices=("marble", "sandstone"), default="marble")
+    ap.add_argument("--rock", choices=("marble", "sandstone", "shale"), default="marble")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--out", default=None)
     ap.add_argument("--pick", type=int)
     args = ap.parse_args()
-    variants = {"marble": marble_variants, "sandstone": sandstone_variants}[args.rock]()
+    variants = {"marble": marble_variants, "sandstone": sandstone_variants, "shale": shale_variants}[args.rock]()
     if args.preview:
         current = Image.open(os.path.join(TEX, f"{args.rock}.png")).convert("RGBA")
         out = args.out or os.path.join(TMP, f"{args.rock}_variants.png")
