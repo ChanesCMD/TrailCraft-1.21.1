@@ -459,6 +459,81 @@ def chalk_variants():
     ]
 
 
+# --- диорит -------------------------------------------------------------------------------------------------------------
+
+DIORITE = [(140, 140, 141), (156, 156, 156), (170, 170, 170), (184, 184, 184), (197, 197, 196), (210, 210, 209),
+           (224, 224, 223), (236, 236, 235)]
+DIORITE_LIGHT = [(160, 160, 161), (174, 174, 175), (188, 188, 188), (200, 200, 200), (212, 212, 211), (223, 223, 222),
+                 (234, 234, 233), (244, 244, 243)]
+DIORITE_DARK = [(118, 118, 119), (132, 132, 133), (148, 148, 148), (163, 163, 163), (178, 178, 177), (192, 192, 191),
+                (206, 206, 205), (220, 220, 219)]
+DIORITE_WARM = [(146, 142, 136), (161, 157, 150), (176, 171, 163), (190, 185, 176), (203, 198, 189), (216, 211, 202),
+                (229, 224, 215), (240, 236, 228)]
+
+
+def granular(seed, palette, cloud=(2, 5), octaves=((8, 0.5), (4, 0.5)), grain=0.5, specks=0, light=0, clusters=0,
+             speck_shift=2, blob_octaves=((8, 0.5), (4, 0.5))):
+    """Зернистая порода (диорит, габбро): фон из облаков шума, зерно кусками (размер — blob_octaves), тёмные крапины
+    (specks), светлые вкрапления (light) и редкие тёмные сгустки по 2–3 пикселя (clusters)."""
+    rnd = random.Random(seed)
+    field = fbm(list(octaves), rnd)
+    fine = fbm(list(blob_octaves), random.Random(seed + 9))
+    steps = len(palette) - 1
+    lo, hi = cloud
+    base = [[0] * SIZE for _ in range(SIZE)]
+    for y in range(SIZE):
+        for x in range(SIZE):
+            idx = lo + int(round(field[y][x] * (hi - lo)))
+            if rnd.random() < grain:
+                # зерно кусками, а не соль-перец: направление задаёт мелкий шум
+                idx += 1 if fine[y][x] > 0.6 else -1 if fine[y][x] < 0.4 else 0
+            base[y][x] = max(0, min(steps, idx))
+    img = Image.new("RGBA", (SIZE, SIZE))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            img.putpixel((x, y), palette[base[y][x]] + (255,))
+
+    def put(x, y, idx):
+        img.putpixel((x % SIZE, y % SIZE), palette[max(0, min(steps, idx))] + (255,))
+
+    for _ in range(clusters):
+        x, y = rnd.randrange(SIZE), rnd.randrange(SIZE)
+        size = rnd.choice((2, 2, 3))
+        for dy in range(size):
+            for dx in range(size):
+                if rnd.random() < 0.7:
+                    put(x + dx, y + dy, base[y % SIZE][x % SIZE] - speck_shift)
+    for _ in range(specks):
+        x, y = rnd.randrange(SIZE), rnd.randrange(SIZE)
+        put(x, y, base[y][x] - speck_shift)
+    for _ in range(light):
+        x, y = rnd.randrange(SIZE), rnd.randrange(SIZE)
+        put(x, y, base[y][x] + speck_shift)
+    return img
+
+
+def diorite_variants():
+    """9 вариантов диорита: 1–3 мелкое, среднее и крупное зерно, 4–6 тёмные крапины, белые вкрапления и контраст,
+    7–9 светлее, темнее и тёплый оттенок."""
+    return [
+        ("1. мелкое зерно",
+         granular(71, palette=DIORITE, cloud=(3, 5), grain=0.5, specks=8, light=6)),
+        ("2. среднее зерно",
+         granular(72, palette=DIORITE, cloud=(2, 5), grain=0.5, specks=16, light=12)),
+        ("3. крупное зерно",
+         granular(73, palette=DIORITE, cloud=(1, 5), grain=0.45, clusters=6,
+                  blob_octaves=((4, 0.6), (2, 0.4)))),
+        ("4. тёмные крапины", granular(74, palette=DIORITE, cloud=(2, 5), grain=0.45, specks=28, light=6)),
+        ("5. белые вкрапления", granular(75, palette=DIORITE, cloud=(2, 5), grain=0.45, specks=8, light=26)),
+        ("6. контрастный",
+         granular(76, palette=DIORITE, cloud=(0, 5), grain=0.55, specks=20, light=18, clusters=4)),
+        ("7. светлее", granular(72, palette=DIORITE_LIGHT, cloud=(2, 5), grain=0.5, specks=16, light=12)),
+        ("8. темнее", granular(72, palette=DIORITE_DARK, cloud=(2, 5), grain=0.5, specks=16, light=12)),
+        ("9. тёплый оттенок",
+         granular(72, palette=DIORITE_WARM, cloud=(2, 5), grain=0.5, specks=16, light=12)),
+    ]
+
+
 # --- превью -------------------------------------------------------------------------------------------------------------
 
 def font(size):
@@ -497,13 +572,13 @@ def preview(variants, out, tile=5, columns=3, first=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rock", choices=("marble", "sandstone", "shale", "chalk"), default="marble")
+    ap.add_argument("--rock", choices=("marble", "sandstone", "shale", "chalk", "diorite"), default="marble")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--out", default=None)
     ap.add_argument("--pick", type=int)
     args = ap.parse_args()
     variants = {"marble": marble_variants, "sandstone": sandstone_variants, "shale": shale_variants,
-                "chalk": chalk_variants}[args.rock]()
+                "chalk": chalk_variants, "diorite": diorite_variants}[args.rock]()
     if args.preview:
         current = Image.open(os.path.join(TEX, f"{args.rock}.png")).convert("RGBA")
         out = args.out or os.path.join(TMP, f"{args.rock}_variants.png")
