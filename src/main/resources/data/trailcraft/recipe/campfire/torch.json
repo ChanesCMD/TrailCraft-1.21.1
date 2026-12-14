@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "misc",
+  "cookingtime": 600,
+  "experience": 0.15,
+  "ingredient": {
+    "item": "trailcraft:stick_processed"
+  },
+  "result": {
+    "id": "trailcraft:torch",
+    "count": 2
+  }
+}

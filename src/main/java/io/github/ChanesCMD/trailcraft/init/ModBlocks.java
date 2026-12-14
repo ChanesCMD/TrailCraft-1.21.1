@@ -363,7 +363,7 @@ public class ModBlocks {
             BLOCKS.registerBlock("tall_seaweed_plant", TallSeaweedPlantBlock::new,
                     BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable().noCollission().instabreak()
                             .sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY));
-    /** Наш факел: горит слабее ванильного, получается из палки в костре. */
+    /** Наш факел: горит слабее ванильного, получается из обработанной палки в костре. */
     public static final DeferredBlock<Block> TORCH = BLOCKS.registerBlock("torch",
             io.github.ChanesCMD.trailcraft.block.TrailTorchBlock::new,
             net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()

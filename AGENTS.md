@@ -408,7 +408,9 @@
   с ними (`TrailCampfireBlock.slotPosition`), под ней — глиняная тарелочка (`client/TrailCampfireRenderer.java`).
   Модели, текстуры, блокстейт — `scripts/gen_campfire.py` (превью текстур — `docs/textures/campfire.png`). Ванильный
   костёр огнивом только зажигается; с него без шёлкового касания падает свой древесный уголь
-  (`data/minecraft/loot_table/blocks/campfire.json`).
+  (`data/minecraft/loot_table/blocks/campfire.json`). Факел (`trailcraft:torch`) получается только на этом костре:
+  обработанная палка в слоте, 30 с, 2 факела (`recipe/campfire/torch.json`, пишет `gen_campfire.py`); рецепта на
+  верстаке с углём и ПКМ-палки по костру больше нет.
 - Блок соломы (`straw_block`, ванильный `HayBlock`: по осям, гасит урон от падения) — 4 соломы 2×2, обратно — 4 соломы.
   Кровать из соломы (`block/StrawBedBlock.java`, 2 блока соломы рядом): тюфяк 4 пикселя высотой в два блока (изножье и
   изголовье, как ванильная кровать: `facing`, `part`; выпадает из изголовья); только точка возрождения, спать нельзя;

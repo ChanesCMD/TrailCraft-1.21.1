@@ -1,6 +1,6 @@
 """
 Костёр TrailCraft (block/TrailCampfireBlock.java): текстуры, модели, блокстейт, модели предметов (костёр, зола),
-переводы и превью текстур docs/textures/campfire.png.
+переводы, рецепт факела (обработанная палка на костре — 2 факела) и превью текстур docs/textures/campfire.png.
 
 Запуск из корня проекта:  python scripts/gen_campfire.py   (нужен Pillow)
 
@@ -286,6 +286,15 @@ def lang():
         write(rel, data)
 
 
+def recipes():
+    """Факел — обработанная палка в костре: 30 с, два факела."""
+    write(f"data/{NS}/recipe/campfire/torch.json", {
+        "type": "minecraft:campfire_cooking", "category": "misc", "cookingtime": 600, "experience": 0.15,
+        "ingredient": {"item": f"{NS}:stick_processed"},
+        "result": {"id": f"{NS}:torch", "count": 2},
+    })
+
+
 def preview():
     """Лист текстур: бревно, горящее бревно, зола, тлеющая зола, тарелочка, зола-предмет."""
     names = ["block/campfire_log", "block/campfire_log_lit", "block/campfire_ash", "block/campfire_ash_lit",
@@ -303,5 +312,6 @@ if __name__ == "__main__":
     textures()
     models()
     lang()
+    recipes()
     preview()
     print("ok")
