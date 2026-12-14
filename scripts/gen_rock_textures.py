@@ -208,7 +208,7 @@ def marble_variants():
     """9 вариантов мрамора: 1–6 ровный светлый фон без пятен и разные прожилки, 7–9 тот же рисунок в тёплой,
     холодной и серой гамме."""
     even = dict(palette=MARBLE_SOFT, cloud=(2, 5), octaves=((8, 0.6), (4, 0.4)), veins=(3, (20, 26)), vein_shift=4,
-                grain=0.06, jitter=0.12, halo=False)
+                grain=0.2, jitter=0.12, halo=False)
     return [
         ("1. две длинные прожилки", marble(11, **{**even, "veins": (2, (28, 34)), "vein_shift": 5})),
         ("2. четыре прожилки", marble(12, **{**even, "veins": (4, (18, 24))})),
