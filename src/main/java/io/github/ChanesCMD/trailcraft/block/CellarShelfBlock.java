@@ -123,8 +123,9 @@ public class CellarShelfBlock extends BaseEntityBlock {
         double u = switch (state.getValue(FACING)) {
             case NORTH -> local.x;
             case SOUTH -> 1.0 - local.x;
-            case EAST -> 1.0 - local.z;
-            default -> local.z;
+            // у восточной и западной полки столбцы идут по Z (как их расставляет CellarShelfRenderer)
+            case EAST -> local.z;
+            default -> 1.0 - local.z;
         };
         int col = Math.max(0, Math.min(2, (int) (u * 3.0)));
         int row = Math.max(0, Math.min(1, (int) ((1.0 - local.y) * 2.0)));
