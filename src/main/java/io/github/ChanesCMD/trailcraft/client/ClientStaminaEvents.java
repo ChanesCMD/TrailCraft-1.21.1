@@ -19,7 +19,8 @@ public class ClientStaminaEvents {
     public static void onClientTick(ClientTickEvent.Pre event) {
         Minecraft minecraft = Minecraft.getInstance();
         var player = minecraft.player;
-        if (player != null && !player.isCreative() && !player.isSpectator() && StaminaEvents.get(player) <= 0) {
+        if (player != null && !player.isCreative() && !player.isSpectator()
+                && StaminaEvents.get(player) <= 0 && !StaminaEvents.isFreezing(player)) {
             minecraft.options.keySprint.setDown(false);
             player.setSprinting(false);
         }

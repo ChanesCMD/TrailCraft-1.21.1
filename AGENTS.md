@@ -516,6 +516,8 @@
 - Дёрнорез (железный слиток над длинной палкой) — одна длинная текстура 32×32, как у копья в руке (древко копья и лопатка), она же в инвентаре; модели
   в руке — как у копья. Пишет `scripts/gen_turf_cutter.py`.
 - Выносливость: `stamina/Stamina.java` (числа), `stamina/StaminaEvents.java`, `client/ClientStaminaEvents.java`.
+  Пока игрок мёрзнет (`getTicksFrozen() > 0`), бег и спринт-прыжки не тратят выносливость и не сбрасываются
+  (`StaminaEvents.isFreezing`): заморозка замедляет, но спринт не выключает, и спринт-прыжками можно греться.
 - Копья — бэкпорт 1.21.11: `item/SpearItem.java`, бой на сервере — `spear/SpearCombat.java`, клиент —
   `client/ClientSpearEvents.java`, `client/SpearArmPose.java` (поза руки, enum-расширение в
   `META-INF/enumextensions.json`), `client/SpearJabAnim.java`. Числа — `ModTiers.SpearStats`.
