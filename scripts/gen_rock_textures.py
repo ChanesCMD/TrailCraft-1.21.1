@@ -166,6 +166,17 @@ def rot90(img):
     return img.transpose(Image.Transpose.ROTATE_270)
 
 
+def mix(a, b, t):
+    """Смесь двух текстур: t — доля второй (0 — первая, 1 — вторая)."""
+    a, b = a.convert("RGBA"), b.convert("RGBA")
+    out = a.copy()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            ca, cb = a.getpixel((x, y)), b.getpixel((x, y))
+            out.putpixel((x, y), tuple(round(ca[i] * (1 - t) + cb[i] * t) for i in range(3)) + (255,))
+    return out
+
+
 def smooth(src, center=4, passes=1):
     """Сглаживание готовой текстуры: среднее по соседям 3×3 с весом центра; края заворачиваются, тайлится.
     Убирает одиночные пиксели и резкие ступеньки, оставляя общий рисунок."""
@@ -413,7 +424,7 @@ def shale_variants():
         ("7. прежняя: холоднее (синий)", recolor(old, SHALE_BLUE)),
         ("8. прежняя: теплее (коричневый)", recolor(old, SHALE_BROWN)),
         ("9. прежняя: контрастнее", recolor(old, SHALE_STRONG, contrast=1.5)),
-        ("10. прежняя: сглаженная", smooth(old)),
+        ("10. прежняя: сглаженная мягче", mix(old, smooth(old), 0.65)),
     ]
 
 
