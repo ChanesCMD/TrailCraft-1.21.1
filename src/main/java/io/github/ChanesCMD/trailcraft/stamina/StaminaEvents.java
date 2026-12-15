@@ -17,7 +17,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 /**
  * Выносливость считается на сервере и отправляется клиенту (полоска в окне рюкзака, запрет бега на нуле).
  * Пока игрок замерзает, бег и спринт-прыжки не тратят выносливость и не сбрасываются: ими можно греться,
- * не упираясь в ноль (сама заморозка скорость уменьшает, но спринт не выключает).
+ * не упираясь в ноль. Заморозка замедляет шаг, но не спринт (mixin/LivingEntityFrostMixin).
  */
 @EventBusSubscriber(modid = TrailCraft.MODID)
 public class StaminaEvents {

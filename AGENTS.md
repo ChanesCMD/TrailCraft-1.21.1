@@ -356,7 +356,8 @@
   замедляет и гасит падение (`makeStuckInBlock`); листва у тонких брёвен (`#trailcraft:thin_logs`, их нет
   в `#minecraft:logs`) не опадает. `FoodDataAccessor` — истощение для HUD. `TreeFertilizerItemMixin` — удобрение
   для деревьев Create не роняет саженцы (дерево ставится через `destroyBlock` с дропом: саженец и заменяемое деревом —
-  без дропа).
+  без дропа). `LivingEntityFrostMixin` — заморозка не добавляет штраф скорости, пока игрок спринтует (иначе падает
+  FOV и кажется, что бег сбросился); шаг и стояние замедляются как раньше.
 - Лава с водой даёт серый гранит вместо булыжника (`block/FluidMixEvents.java`, `BlockEvent.FluidPlaceBlockEvent`).
 - Глина и плавка — `init/ModSmelting.java`, пакет `smelting/`; JSON и текстуры пишет `scripts/gen_smelting.py`.
   Кирпич `brick_<глина>` — комок глины на костре (форма и светотень — пиксель в пиксель ванильный кирпич, `BRICK_SHAPE`), блок `bricks_<глина>` — 4 кирпича. Солома — трава (`#trailcraft:straw_grass`),
@@ -526,7 +527,9 @@
   в руке — как у копья. Пишет `scripts/gen_turf_cutter.py`.
 - Выносливость: `stamina/Stamina.java` (числа), `stamina/StaminaEvents.java`, `client/ClientStaminaEvents.java`.
   Пока игрок мёрзнет (`getTicksFrozen() > 0`), бег и спринт-прыжки не тратят выносливость и не сбрасываются
-  (`StaminaEvents.isFreezing`): заморозка замедляет, но спринт не выключает, и спринт-прыжками можно греться.
+  (`StaminaEvents.isFreezing`): спринт-прыжками можно греться. Заморозка не замедляет спринт: `mixin/LivingEntityFrostMixin`
+  не даёт наложить её штраф скорости, пока игрок спринтует (этот штраф заодно ронял FOV — казалось, что бег сбросился);
+  шаг и стояние замедляются как раньше.
 - Копья — бэкпорт 1.21.11: `item/SpearItem.java`, бой на сервере — `spear/SpearCombat.java`, клиент —
   `client/ClientSpearEvents.java`, `client/SpearArmPose.java` (поза руки, enum-расширение в
   `META-INF/enumextensions.json`), `client/SpearJabAnim.java`. Числа — `ModTiers.SpearStats`.

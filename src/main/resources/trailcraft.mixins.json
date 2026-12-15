@@ -15,6 +15,7 @@
     "FluidTransportBehaviourMixin",
     "IceBlockMixin",
     "LeavesBlockMixin",
+    "LivingEntityFrostMixin",
     "LocateCommandMixin",
     "ResourceOrTagArgumentMixin",
     "RuinedPortalStructureMixin",
