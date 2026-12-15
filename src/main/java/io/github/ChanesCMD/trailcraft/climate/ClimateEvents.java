@@ -6,6 +6,7 @@ import io.github.ChanesCMD.trailcraft.inventory.PlayerSlots;
 import io.github.ChanesCMD.trailcraft.item.WarmClothingItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -28,6 +29,8 @@ import java.util.WeakHashMap;
 public final class ClimateEvents {
     /** Ниже этой ощущаемой температуры (°C) игрок мёрзнет. */
     public static final float COLD_LIMIT = 0f;
+    /** Выше этой ощущаемой температуры (°C) начинается тепловой удар. */
+    public static final float HEAT_LIMIT = 40f;
     /** Тепло вещи из тэга #trailcraft:warm_clothing, если это не наша одежда (WarmClothingItem). */
     public static final int OTHER_CLOTHING_WARMTH = 3;
     /** На сколько градусов недостатка тепла замерзание идёт на 1 тик быстрее. */
@@ -79,8 +82,9 @@ public final class ClimateEvents {
             int max = player.getTicksRequiredToFreeze() + 2;
             player.setTicksFrozen(Math.min(max, player.getTicksFrozen() + 2 + rate));
         }
-        // Тепловой урон начинается уже при 40 °C (ощущаемая температура, с одеждой и огнём).
-        if (player.tickCount % 40 == 0 && felt(player) > 40f) {
+        // Тепловой удар начинается при 40 °C (ощущаемая температура, с одеждой и огнём). Огнестойкость от него защищает.
+        if (player.tickCount % 40 == 0 && felt(player) > HEAT_LIMIT
+                && !player.hasEffect(MobEffects.FIRE_RESISTANCE)) {
             player.hurt(player.damageSources().hotFloor(), 1f);
         }
     }

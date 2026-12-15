@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,9 +21,22 @@ import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** Срок годности еды: абсолютные игровые дни, ленивые проверки, три стадии. */
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Срок годности еды: абсолютные игровые дни, ленивые проверки, три стадии.
+ * Залежалая еда даёт половину питания с шансом тошноты, испорченную всё же можно съесть — она оставляет
+ * только четверть питания и может отравить или вызвать тошноту.
+ */
 @EventBusSubscriber(modid = TrailCraft.MODID)
 public final class FoodSpoilageEvents {
+    /** Питание и сытость до того, как обычный проход еды уже добавил своё (нужно, чтобы испорченная еда не отняла лишнего). */
+    private record FoodSnapshot(int foodLevel, float saturation) {}
+
+    private static final Map<UUID, FoodSnapshot> SPOILED_USE = new HashMap<>();
+
     @SubscribeEvent
     public static void onCrafted(PlayerEvent.ItemCraftedEvent event) {
         if (!event.getEntity().level().isClientSide) {
@@ -102,8 +115,17 @@ public final class FoodSpoilageEvents {
         FoodShelfLife.ensure(stack, player.serverLevel());
         FoodAge age = stack.get(ModComponents.FOOD_AGE.get());
         if (age != null && age.stage(FoodShelfLife.day(player.serverLevel())) == FoodAge.Stage.SPOILED) {
-            event.setCanceled(true);
-            player.displayClientMessage(Component.translatable("message.trailcraft.food.spoiled"), true);
+            SPOILED_USE.put(player.getUUID(), new FoodSnapshot(
+                    player.getFoodData().getFoodLevel(), player.getFoodData().getSaturationLevel()));
+        } else {
+            SPOILED_USE.remove(player.getUUID());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onUseStop(LivingEntityUseItemEvent.Stop event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            SPOILED_USE.remove(player.getUUID());
         }
     }
 
@@ -118,10 +140,17 @@ public final class FoodSpoilageEvents {
         }
         FoodAge age = stack.get(ModComponents.FOOD_AGE.get());
         if (age == null) {
+            SPOILED_USE.remove(player.getUUID());
             return;
         }
         int day = FoodShelfLife.day(player.serverLevel());
-        if (age.stage(day) != FoodAge.Stage.STALE) {
+        FoodAge.Stage stage = age.stage(day);
+        FoodSnapshot snapshot = SPOILED_USE.remove(player.getUUID());
+        if (stage == FoodAge.Stage.SPOILED) {
+            finishSpoiled(player, stack, snapshot);
+            return;
+        }
+        if (stage != FoodAge.Stage.STALE) {
             return;
         }
         FoodProperties food = stack.get(DataComponents.FOOD);
@@ -132,6 +161,31 @@ public final class FoodSpoilageEvents {
             player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0));
         }
         player.displayClientMessage(Component.translatable("message.trailcraft.food.stale"), true);
+    }
+
+    /** Обычный проход уже добавил питание; откатываем его до четверти и добавляем последствия. */
+    private static void finishSpoiled(ServerPlayer player, ItemStack stack, FoodSnapshot snapshot) {
+        FoodProperties food = stack.get(DataComponents.FOOD);
+        if (food != null) {
+            if (snapshot == null) {
+                snapshot = new FoodSnapshot(
+                        Math.max(0, player.getFoodData().getFoodLevel() - food.nutrition()),
+                        Math.max(0f, player.getFoodData().getSaturationLevel()
+                                - FoodConstants.saturationByModifier(food.nutrition(), food.saturation())));
+            }
+            int kept = Math.min(food.nutrition(), Math.max(1, food.nutrition() / 4));
+            int level = Math.min(FoodConstants.MAX_FOOD, snapshot.foodLevel() + kept);
+            player.getFoodData().setFoodLevel(level);
+            player.getFoodData().setSaturation(Math.min(level,
+                    snapshot.saturation() + FoodConstants.saturationByModifier(kept, food.saturation())));
+        }
+        if (player.getRandom().nextFloat() < 0.5f) {
+            player.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
+        }
+        if (player.getRandom().nextFloat() < 0.5f) {
+            player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
+        }
+        player.displayClientMessage(Component.translatable("message.trailcraft.food.spoiled"), true);
     }
 
     private FoodSpoilageEvents() {}

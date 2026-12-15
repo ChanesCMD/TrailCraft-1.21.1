@@ -20,7 +20,7 @@ public class ClientStaminaEvents {
         Minecraft minecraft = Minecraft.getInstance();
         var player = minecraft.player;
         if (player != null && !player.isCreative() && !player.isSpectator()
-                && StaminaEvents.get(player) <= 0 && !StaminaEvents.isFreezing(player)) {
+                && StaminaEvents.get(player) <= 0) {
             minecraft.options.keySprint.setDown(false);
             player.setSprinting(false);
         }

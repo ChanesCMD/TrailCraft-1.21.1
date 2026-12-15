@@ -16,13 +16,13 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
  * Выносливость считается на сервере и отправляется клиенту (полоска в окне рюкзака, запрет бега на нуле).
- * Пока игрок замерзает, бег и спринт-прыжки не тратят выносливость и не сбрасываются: ими можно греться,
- * не упираясь в ноль. Заморозка замедляет шаг, но не спринт (mixin/LivingEntityFrostMixin).
+ * Пока игрок замерзает, бег и спринт-прыжки тратят выносливость на 25% медленнее. Заморозка замедляет шаг,
+ * но не спринт (mixin/LivingEntityFrostMixin).
  */
 @EventBusSubscriber(modid = TrailCraft.MODID)
 public class StaminaEvents {
 
-    /** Замерзает ли игрок: заморозка даёт замедление, но не должна сбрасывать бег. */
+    /** Замерзает ли игрок: в холод выносливость тратится медленнее, а заморозка не сбрасывает бег штрафом скорости. */
     public static boolean isFreezing(Player player) {
         return player.getTicksFrozen() > 0;
     }
@@ -34,19 +34,18 @@ public class StaminaEvents {
         }
         Stamina.Tracker tracker = player.getData(ModAttachments.STAMINA_TRACKER);
         float stamina = player.getData(ModAttachments.STAMINA);
-        boolean freezing = isFreezing(player);
+        float costFactor = isFreezing(player) ? Stamina.COLD_COST_FACTOR : 1f;
         if (player.isSprinting()) {
-            if (!freezing) {
-                stamina -= WaterEvents.get(player) > Water.WELL_WATERED ? Stamina.SPRINT_COST_WATERED : Stamina.SPRINT_COST;
-                tracker.cooldown = Stamina.REGEN_DELAY;
-            }
+            stamina -= (WaterEvents.get(player) > Water.WELL_WATERED ? Stamina.SPRINT_COST_WATERED : Stamina.SPRINT_COST)
+                    * costFactor;
+            tracker.cooldown = Stamina.REGEN_DELAY;
         } else if (tracker.cooldown > 0) {
             tracker.cooldown--;
         } else {
             stamina += Stamina.REGEN;
         }
         set(player, stamina);
-        if (!freezing && player.getData(ModAttachments.STAMINA) <= 0) {
+        if (player.getData(ModAttachments.STAMINA) <= 0) {
             player.setSprinting(false);
         }
     }
@@ -55,12 +54,9 @@ public class StaminaEvents {
     @SubscribeEvent
     public static void onJump(LivingEvent.LivingJumpEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()) {
-            // спринт-прыжок в холоде бесплатен — им можно согреваться (ClimateEvents.felt)
-            if (isFreezing(player) && player.isSprinting()) {
-                return;
-            }
+            float cost = Stamina.JUMP_COST * (isFreezing(player) ? Stamina.COLD_COST_FACTOR : 1f);
             player.getData(ModAttachments.STAMINA_TRACKER).cooldown = Stamina.REGEN_DELAY;
-            set(player, player.getData(ModAttachments.STAMINA) - Stamina.JUMP_COST);
+            set(player, player.getData(ModAttachments.STAMINA) - cost);
         }
     }
 
