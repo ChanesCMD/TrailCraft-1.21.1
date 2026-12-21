@@ -81,6 +81,8 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
 
     private final Inventory playerInventory;
     private float landAnim;
+    /** Подменю земель открыто (флажок наведён); держится, пока курсор на «Государства»/«Города». */
+    private boolean landOpen;
     private Button calendarButton;
     /** Вкладки креатива над панелью (только в креативе). */
     private CreativeTabs creativeTabs;
@@ -367,16 +369,27 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
         boolean subHover = mouseX >= 36 && mouseX <= 108
                 && ((mouseY >= baseY && mouseY <= baseY + 13)
                 || (mouseY >= baseY + 16 && mouseY <= baseY + 29));
-        landAnim += ((claimsHover || subHover ? 1f : 0f) - landAnim) * 0.25f;
+        // Открываем только с флажка. На пустое место под ним наводиться бесполезно; если подменю уже открыто,
+        // пункты держат его, пока курсор на них. Немного плавного закрытия нужно, чтобы перескочить зазор.
+        if (claimsHover) {
+            landOpen = true;
+        }
+        boolean targetOpen = claimsHover || (landOpen && subHover);
+        landAnim += ((targetOpen ? 1f : 0f) - landAnim) * 0.25f;
+        if (!targetOpen && landAnim < 0.25f) {
+            landOpen = false;
+        }
         if (landAnim < 0.02f) {
             return;
         }
         baseY = landSubmenuY();
         g.fill(35, baseY - 1, 109, baseY + 30, 0xCC101010);
         UiDraw.frame(g, 36, baseY, 72, 13, 0xFF000000, 0xFF777777, 0xFF444444);
-        g.drawString(font, "Государства", 39, baseY + 3, 0xFFFFFFFF, false);
+        g.drawString(font, Component.translatable("gui.trailcraft.land.title.states"),
+                39, baseY + 3, 0xFFFFFFFF, false);
         UiDraw.frame(g, 36, baseY + 16, 72, 13, 0xFF000000, 0xFF777777, 0xFF444444);
-        g.drawString(font, "Города", 39, baseY + 19, 0xFFFFFFFF, false);
+        g.drawString(font, Component.translatable("gui.trailcraft.land.title.cities"),
+                39, baseY + 19, 0xFFFFFFFF, false);
     }
 
     private static void command(String value) {

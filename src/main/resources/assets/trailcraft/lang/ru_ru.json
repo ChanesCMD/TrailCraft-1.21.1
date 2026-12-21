@@ -1495,6 +1495,8 @@
   "tooltip.trailcraft.claim_wand.second": "ПКМ — второй угол",
   "commands.trailcraft.land.flag": "Флаг %s = %s",
   "gui.trailcraft.land.title": "Земли",
+  "gui.trailcraft.land.title.states": "Государства",
+  "gui.trailcraft.land.title.cities": "Города",
   "gui.trailcraft.land.tab.state": "Государство",
   "gui.trailcraft.land.tab.city": "Город",
   "gui.trailcraft.land.tab.claim": "Приват",

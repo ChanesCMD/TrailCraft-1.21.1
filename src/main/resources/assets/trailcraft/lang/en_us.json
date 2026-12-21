@@ -1495,6 +1495,8 @@
   "tooltip.trailcraft.claim_wand.second": "RMB — second corner",
   "commands.trailcraft.land.flag": "Flag %s = %s",
   "gui.trailcraft.land.title": "Lands",
+  "gui.trailcraft.land.title.states": "States",
+  "gui.trailcraft.land.title.cities": "Cities",
   "gui.trailcraft.land.tab.state": "State",
   "gui.trailcraft.land.tab.city": "City",
   "gui.trailcraft.land.tab.claim": "Claim",

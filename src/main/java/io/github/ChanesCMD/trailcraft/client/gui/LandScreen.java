@@ -3,10 +3,8 @@ package io.github.ChanesCMD.trailcraft.client.gui;
 import io.github.ChanesCMD.trailcraft.land.City;
 import io.github.ChanesCMD.trailcraft.land.Claim;
 import io.github.ChanesCMD.trailcraft.land.LandData;
-import io.github.ChanesCMD.trailcraft.land.LandFlags;
 import io.github.ChanesCMD.trailcraft.land.Room;
 import io.github.ChanesCMD.trailcraft.land.State;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -17,21 +15,53 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Списки своих государств, городов, приватов и комнат. */
+/**
+ * Списки своих государств, городов, приватов и комнат.
+ * С флажка открываются только приваты и комнаты (заголовок «Земли»), а пункты «Государства»/«Города»
+ * открывают отдельные экраны без ряда вкладок и со своим заголовком.
+ */
 public class LandScreen extends Screen {
-    private static final String[] TABS = {"state", "city", "claim", "room"};
-    private int tab;
+    private enum Mode {
+        PERSONAL("gui.trailcraft.land.title"),
+        STATE("gui.trailcraft.land.title.states"),
+        CITY("gui.trailcraft.land.title.cities");
+
+        final String titleKey;
+
+        Mode(String titleKey) {
+            this.titleKey = titleKey;
+        }
+    }
+
+    private static final String[] PERSONAL_TABS = {"claim", "room"};
+    private final Mode mode;
+    private String tab;
     private final List<Row> rows = new ArrayList<>();
 
     private record Row(String label, Claim claim, Room room) {}
 
     public LandScreen(String tab, String claimId) {
-        super(Component.translatable("gui.trailcraft.land.title"));
-        for (int i = 0; i < TABS.length; i++) {
-            if (TABS[i].equals(tab)) {
-                this.tab = i;
-            }
+        this(modeFor(tab), tab);
+    }
+
+    private LandScreen(Mode mode, String tab) {
+        super(Component.translatable(mode.titleKey));
+        this.mode = mode;
+        if (mode == Mode.PERSONAL) {
+            this.tab = "room".equals(tab) ? "room" : "claim";
+        } else {
+            this.tab = mode == Mode.STATE ? "state" : "city";
         }
+    }
+
+    private static Mode modeFor(String tab) {
+        if ("state".equals(tab)) {
+            return Mode.STATE;
+        }
+        if ("city".equals(tab)) {
+            return Mode.CITY;
+        }
+        return Mode.PERSONAL;
     }
 
     @Override
@@ -40,49 +70,48 @@ public class LandScreen extends Screen {
         LandData data = ClientLandData.data;
         UUID player = Minecraft.getInstance().player == null ? null : Minecraft.getInstance().player.getUUID();
         if (player != null) {
-            switch (tab) {
-                case 0 -> {
-                    for (State state : data.states) {
-                        if (state.members.contains(player)) {
-                            rows.add(new Row(state.name + "  (" + state.cells.size() + " клеток)", null, null));
-                        }
-                    }
-                }
-                case 1 -> {
-                    for (City city : data.cities) {
-                        if (city.mayor.equals(player) || city.deputies.contains(player)
-                                || city.builders.contains(player) || city.residents.contains(player)) {
-                            rows.add(new Row(city.name + "  (" + city.chunks.size() + " чанков)", null, null));
-                        }
-                    }
-                }
-                case 2 -> {
-                    for (Claim claim : data.claimsOf(player)) {
-                        rows.add(new Row("Приват [" + claim.minX + ", " + claim.minZ + "]", claim, null));
-                    }
-                }
-                default -> {
+            if (mode == Mode.PERSONAL) {
+                if ("room".equals(tab)) {
                     for (Claim claim : data.claimsOf(player)) {
                         for (Room room : data.roomsOf(claim.id)) {
                             rows.add(new Row((room.name.isEmpty() ? "Комната" : room.name)
                                     + "  [" + room.minX + ", " + room.minY + ", " + room.minZ + "]", null, room));
                         }
                     }
+                } else {
+                    for (Claim claim : data.claimsOf(player)) {
+                        rows.add(new Row("Приват [" + claim.minX + ", " + claim.minZ + "]", claim, null));
+                    }
+                }
+            } else if (mode == Mode.STATE) {
+                for (State state : data.states) {
+                    if (state.members.contains(player)) {
+                        rows.add(new Row(state.name + "  (" + state.cells.size() + " клеток)", null, null));
+                    }
+                }
+            } else {
+                for (City city : data.cities) {
+                    if (city.mayor.equals(player) || city.deputies.contains(player)
+                            || city.builders.contains(player) || city.residents.contains(player)) {
+                        rows.add(new Row(city.name + "  (" + city.chunks.size() + " чанков)", null, null));
+                    }
                 }
             }
         }
 
-        for (int i = 0; i < TABS.length; i++) {
-            int index = i;
-            addRenderableWidget(Button.builder(Component.translatable("gui.trailcraft.land.tab." + TABS[i]),
-                    b -> {
-                        tab = index;
-                        rebuildWidgets();
-                    }).bounds(10 + i * 85, 30, 80, 18).build());
-        }
-        if (tab == 0 || tab == 1) {
+        if (mode == Mode.PERSONAL) {
+            // Только приват и комната; они сдвигаются влево на места бывших «Государства»/«Города».
+            for (int i = 0; i < PERSONAL_TABS.length; i++) {
+                String id = PERSONAL_TABS[i];
+                addRenderableWidget(Button.builder(Component.translatable("gui.trailcraft.land.tab." + id),
+                        b -> {
+                            tab = id;
+                            rebuildWidgets();
+                        }).bounds(10 + i * 85, 30, 80, 18).build());
+            }
+        } else {
             addRenderableWidget(Button.builder(Component.translatable("gui.trailcraft.land.create"),
-                    b -> Minecraft.getInstance().setScreen(new LandCreateScreen(tab == 1)))
+                    b -> Minecraft.getInstance().setScreen(new LandCreateScreen(mode == Mode.CITY)))
                     .bounds(width - 100, 30, 90, 18).build());
         }
         addRenderableWidget(Button.builder(Component.translatable("gui.trailcraft.land.close"),
