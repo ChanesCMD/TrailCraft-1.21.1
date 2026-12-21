@@ -33,8 +33,10 @@ public final class SeaWaterEvents {
         if (chunk.getData(ModAttachments.SEA_WATER_DONE)) {
             return;
         }
-        boolean changed = convert(chunk);
+        // Ставим флаг до конвертации: защита водорослей должна видеть, что чанк уже морской, даже если
+        // предметы попытаются выпасть прямо во время замены воды.
         chunk.setData(ModAttachments.SEA_WATER_DONE, true);
+        boolean changed = convert(chunk);
         if (changed) {
             chunk.setUnsaved(true);
         }

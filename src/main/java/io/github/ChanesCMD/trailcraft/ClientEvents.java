@@ -86,9 +86,9 @@ public class ClientEvents {
                 @Override
                 public int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
                     if (liquid == ModFluids.SEA_WATER) {
-                        // морская вода чуть светлее цвета воды биома (как и раньше выглядели моря)
-                        return io.github.ChanesCMD.trailcraft.water.Water.seaWaterColor(
-                                BiomeColors.getAverageWaterColor(getter, pos));
+                        // Цвет воды биома; осветление морской воды и плавное смешивание делает WaterColorMixin.
+                        // Ванильная вода идёт через тот же BiomeColors, поэтому получается общий градиент.
+                        return BiomeColors.getAverageWaterColor(getter, pos) | 0xFF000000;
                     }
                     return liquid.color;
                 }

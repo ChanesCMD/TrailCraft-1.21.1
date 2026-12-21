@@ -32,7 +32,8 @@
     "LevelRendererMixin",
     "LeavesBlockClientMixin",
     "SkyColorMixin",
-    "LightTextureMixin"
+    "LightTextureMixin",
+    "WaterColorMixin"
   ],
   "injectors": {
     "defaultRequire": 1

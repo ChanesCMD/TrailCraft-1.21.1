@@ -47,6 +47,12 @@ public final class Water {
             ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "sea_water"));
     /** На сколько морская вода светлее цвета воды биома (доля белого, 0..1). */
     public static final float SEA_WATER_LIGHTEN = 0.12f;
+    /**
+     * Ширина смешивания цвета воды на границе биомов, блоков. Ваниль смешивает воду в радиусе настройки
+     * biomeBlendRadius (обычно 2, то есть 5×5 блоков); для воды берём не меньше этого значения, чтобы море и
+     * река переходили друг в друга плавно, а не ступенькой по границе биома.
+     */
+    public static final int WATER_BLEND_RADIUS = 8;
     /** Выше этого запаса воды бег тратит вдвое меньше выносливости (Stamina.SPRINT_COST_WATERED). */
     public static final int WELL_WATERED = MAX * 7 / 10;
     /** Фляга на поясе: сколько в ней глотков (каждый — DRINK_AMOUNT воды). */
@@ -69,6 +75,7 @@ public final class Water {
 
     /** Осветлить цвет воды (RGB) для морской воды: чуть светлее цвета воды биома. */
     public static int seaWaterColor(int rgb) {
+        // Возвращает цвет с непрозрачной альфой; для смешивания в WaterColorMixin берётся только RGB.
         int r = rgb >> 16 & 0xFF, g = rgb >> 8 & 0xFF, b = rgb & 0xFF;
         r = Math.round(r + (255 - r) * SEA_WATER_LIGHTEN);
         g = Math.round(g + (255 - g) * SEA_WATER_LIGHTEN);
