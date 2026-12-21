@@ -1,7 +1,8 @@
 """
 Литьё (как в TerraFirmaCraft; smelting/Mold.java, MoldItem, Molten, init/ModSmelting.java): сырые формы из слепка,
 обжиг на костре в формы, головки инструментов из форм (медь и бронза), инструменты из головки и черенка; вид кувшина
-с жидким металлом; свои перо и кость (вместо ванильных: лут — loot/ReplaceItemModifier).
+с жидким металлом; щипцы для горячих форм/заготовок (две обработанные палки столбиком в сетке 2×2); свои перо и кость
+(вместо ванильных: лут — loot/ReplaceItemModifier).
 
 Пишет: модели, рецепты (крафт инструментов из головок заменяет прежний крафт из слитков у меди и бронзы), обжиг
 на костре, переводы, текстуры (нужен Pillow): головки — текстура инструмента без черенка; формы — глиняная плитка
@@ -14,7 +15,7 @@ docs/textures/casting.png.
 import json
 import os
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RES = os.path.join(ROOT, "src", "main", "resources")
@@ -92,8 +93,17 @@ LANG = {
     "tooltip.trailcraft.mold.cast": ("Залито: %s", "Cast: %s"),
     "tooltip.trailcraft.mold.take": ("ПКМ — достать отливку; форма уцелеет с шансом 10%",
                                      "Right-click to take the casting out; the mold survives with a 10% chance"),
+    "gui.trailcraft.jug.mold_mismatch": ("Эта форма не принимает этот металл", "This mold doesn't accept this metal"),
     "tooltip.trailcraft.mold.empty": ("Положить в слот формы в окне кувшина с жидким металлом",
                                       "Put into the mold slot of a jug with molten metal"),
+    "item.trailcraft.tongs": ("Щипцы", "Tongs"),
+    "tooltip.trailcraft.tongs": ("Держите в другой руке, чтобы брать горячие формы и заготовки; хватает на 5 минут",
+                                 "Hold in the other hand to handle hot molds and blanks; lasts 5 minutes"),
+    "tooltip.trailcraft.item_heat": ("Температура: %s °C", "Temperature: %s °C"),
+    "tooltip.trailcraft.item_hot": ("Горячее — держать только щипцами", "Hot — handle with tongs only"),
+    "gui.trailcraft.hot_tongs": ("Горячо! Нужны щипцы", "Too hot! Use tongs"),
+    "gui.trailcraft.inventory_full": ("Инвентарь полон — отливка выпала на землю",
+                                      "Inventory full — the casting dropped on the ground"),
     "item.trailcraft.feather": ("Перо", "Feather"),
     "item.trailcraft.bone": ("Кость", "Bone"),
     "gui.trailcraft.flint_knapping": ("Оббивка кремня", "Flint Knapping"),
@@ -279,6 +289,27 @@ def molten_jug():
     return img
 
 
+def tongs():
+    """Щипцы: две деревянные ручки сходятся к шарниру, внизу — прихваты для горячей формы/заготовки."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    outline, wood, light, bright = (38, 25, 14, 255), (107, 76, 40, 255), (143, 106, 58, 255), (184, 148, 90, 255)
+    draw.line([(6, 2), (3, 13)], fill=outline, width=4)
+    draw.line([(9, 2), (12, 13)], fill=outline, width=4)
+    draw.line([(6, 2), (3, 13)], fill=wood, width=2)
+    draw.line([(9, 2), (12, 13)], fill=wood, width=2)
+    draw.line([(5, 4), (4, 9)], fill=light, width=1)
+    draw.line([(10, 4), (11, 9)], fill=light, width=1)
+    # шарнир и загнутые внутрь прихваты
+    draw.rectangle((6, 1, 9, 3), fill=outline)
+    draw.rectangle((7, 2, 8, 2), fill=bright)
+    draw.line([(3, 13), (5, 12)], fill=wood, width=2)
+    draw.line([(12, 13), (10, 12)], fill=wood, width=2)
+    draw.point((3, 14), fill=bright)
+    draw.point((12, 14), fill=bright)
+    return img
+
+
 def textures():
     out = {}
     for material in MATERIALS:
@@ -291,6 +322,7 @@ def textures():
     out["jug_molten"] = molten_jug()
     for name, img in out.items():
         img.save(os.path.join(TEX, name + ".png"))
+    tongs().save(os.path.join(TEX, "tongs.png"))
     preview(out)
 
 
@@ -340,6 +372,7 @@ def assets():
             item_model(f"{material}_{tool}_head")
     item_model("jug_molten")
     item_model("jug", overrides=[{"predicate": {f"{NS}:molten": 1}, "model": f"{NS}:item/jug_molten"}])
+    item_model("tongs")
 
 
 def data():
@@ -365,6 +398,11 @@ def data():
         "type": "minecraft:crafting_shaped", "category": "equipment",
         "key": {"#": {"item": f"{NS}:stick_processed"}, "X": {"item": f"{NS}:flint"}, "Y": {"tag": "c:feathers"}},
         "pattern": ["X", "#", "Y"], "result": {"id": "minecraft:arrow", "count": 4}})
+    # Две обработанные палки столбиком в сетке 2×2 (диагональ уже занята длинной палкой)
+    write(f"data/{NS}/recipe/tongs.json", {
+        "type": "minecraft:crafting_shaped", "category": "equipment",
+        "key": {"S": {"item": f"{NS}:stick_processed"}}, "pattern": ["S ", "S "],
+        "result": {"id": f"{NS}:tongs", "count": 1}})
     write("data/minecraft/recipe/bone_meal.json", {
         "type": "minecraft:crafting_shapeless", "category": "misc", "group": "bonemeal",
         "ingredients": [{"tag": "c:bones"}], "result": {"id": "minecraft:bone_meal", "count": 3}})

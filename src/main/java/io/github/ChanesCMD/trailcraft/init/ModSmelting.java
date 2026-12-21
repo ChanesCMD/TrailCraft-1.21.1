@@ -12,6 +12,7 @@ import io.github.ChanesCMD.trailcraft.smelting.JugItem;
 import io.github.ChanesCMD.trailcraft.smelting.JugMenu;
 import io.github.ChanesCMD.trailcraft.smelting.Mold;
 import io.github.ChanesCMD.trailcraft.smelting.MoldItem;
+import io.github.ChanesCMD.trailcraft.smelting.TongsItem;
 import io.github.ChanesCMD.trailcraft.ore.Rock;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -92,6 +93,9 @@ public final class ModSmelting {
     public static final DeferredItem<Item> UNFIRED_JUG = ModItems.ITEMS.registerItem("unfired_jug", p -> new Item(p.stacksTo(1)));
     /** Кувшин: в него кладут металлы и плавят в малой сыродутной печи. */
     public static final DeferredItem<JugItem> JUG = ModItems.ITEMS.registerItem("jug", p -> new JugItem(p.stacksTo(1)));
+    /** Щипцы: без них горячие формы и заготовки нельзя держать в руке. */
+    public static final DeferredItem<TongsItem> TONGS =
+            ModItems.ITEMS.registerItem("tongs", p -> new TongsItem(p.durability(TongsItem.DURABILITY)));
 
     /** Формы для литья (Mold): сырая (из слепка) обжигается на костре в форму. */
     public static final Map<Mold, DeferredItem<Item>> UNFIRED_MOLDS = new EnumMap<>(Mold.class);

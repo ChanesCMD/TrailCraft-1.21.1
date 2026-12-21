@@ -2,6 +2,7 @@ package io.github.ChanesCMD.trailcraft.smelting;
 
 import io.github.ChanesCMD.trailcraft.init.ModComponents;
 import io.github.ChanesCMD.trailcraft.init.ModSmelting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -26,6 +27,7 @@ public class JugMenu extends AbstractContainerMenu {
     public static final int MOLD = JugItem.SLOTS, HOTBAR = MOLD + 1;
     private final Inventory inventory;
     private final Container mold = new SimpleContainer(1);
+    private long lastCoolTick = -1;
 
     public JugMenu(int id, Inventory inventory) {
         super(ModSmelting.JUG_MENU.get(), id);
@@ -79,12 +81,18 @@ public class JugMenu extends AbstractContainerMenu {
             return;
         }
         Molten molten = JugItem.molten(jug);
-        if (molten == null || molten.amount() < Smelting.UNIT || item.mold.result(molten.metal()).isEmpty()
-                || !JugItem.canPour(jug)) {
+        if (molten == null || molten.amount() < Smelting.UNIT || !JugItem.canPour(jug)) {
+            return;
+        }
+        if (item.mold.result(molten.metal()).isEmpty()) {
+            // В эту форму такой металл не льётся: для него нет слитка/головки этой формы.
+            player.displayClientMessage(Component.translatable("gui.trailcraft.jug.mold_mismatch"), true);
             return;
         }
         ItemStack filled = form.copyWithCount(1);
         filled.set(ModComponents.CAST.get(), molten.metal());
+        // форма забирает жар металла из кувшина; заготовка получит его же при выемке
+        JugItem.setHeat(filled, JugItem.heat(jug));
         JugItem.setMolten(jug, new Molten(molten.metal(), molten.amount() - Smelting.UNIT));
         mold.setItem(0, filled);
         player.level().playSound(null, player.blockPosition(), SoundEvents.LAVA_EXTINGUISH, SoundSource.PLAYERS, 0.4f, 1.6f);
@@ -155,6 +163,20 @@ public class JugMenu extends AbstractContainerMenu {
     public void removed(Player player) {
         super.removed(player);
         clearContainer(player, mold);
+    }
+
+    /** Форма в слоте окна тоже остывает, пока окно открыто. */
+    @Override
+    public void broadcastChanges() {
+        long now = inventory.player.level().getGameTime();
+        if (!inventory.player.level().isClientSide && now != lastCoolTick && now % JugItem.COOL_EVERY == 0) {
+            lastCoolTick = now;
+            ItemStack form = mold.getItem(0);
+            if (JugItem.cool(form)) {
+                mold.setItem(0, form);
+            }
+        }
+        super.broadcastChanges();
     }
 
     @Override

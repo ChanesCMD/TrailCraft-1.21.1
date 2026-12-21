@@ -318,6 +318,7 @@ public class ModCreativeTabs {
                         ModSmelting.HEADS.values().forEach(output::accept);
                         output.accept(ModSmelting.UNFIRED_JUG);
                         output.accept(ModSmelting.JUG);
+                        output.accept(ModSmelting.TONGS);
                         output.accept(ModItems.CLOTH_BLANK);
                         output.accept(ModItems.PAPER_BLANK);
                     }).build());

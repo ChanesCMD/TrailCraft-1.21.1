@@ -1608,5 +1608,12 @@
   "block.trailcraft.chickweed": "Мокрица",
   "block.trailcraft.pearlwort": "Мшанка",
   "block.trailcraft.spurge": "Молочай",
-  "block.trailcraft.hydrilla": "Гидралла"
+  "block.trailcraft.hydrilla": "Гидралла",
+  "item.trailcraft.tongs": "Щипцы",
+  "tooltip.trailcraft.tongs": "Держите в другой руке, чтобы брать горячие формы и заготовки; хватает на 5 минут",
+  "tooltip.trailcraft.item_heat": "Температура: %s °C",
+  "tooltip.trailcraft.item_hot": "Горячее — держать только щипцами",
+  "gui.trailcraft.hot_tongs": "Горячо! Нужны щипцы",
+  "gui.trailcraft.jug.mold_mismatch": "Эта форма не принимает этот металл",
+  "gui.trailcraft.inventory_full": "Инвентарь полон — отливка выпала на землю"
 }

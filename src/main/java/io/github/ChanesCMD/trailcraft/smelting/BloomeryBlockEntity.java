@@ -23,7 +23,8 @@ import org.jetbrains.annotations.Nullable;
  * Малая сыродутная печь. Слоты: 0 — кувшин, 1 — топливо (#trailcraft:bloomery_fuels: древесный и каменный уголь, торф).
  * Выхода у печи нет: пока горит топливо, она просто греет кувшин (компонент trailcraft:heat, 1 % за HEAT_EVERY тиков
  * до MAX_HEAT). Как только нагрев дошёл до MELT_HEAT, металл в кувшине становится жидким (Molten) — дальше его льют
- * по формам в окне кувшина, пока он не остыл. Без огня кувшин в печи остывает сам.
+ * по формам в окне кувшина, пока он не остыл. Без огня кувшин в печи остывает сам (на {@link JugItem#COOL_AMOUNT} °C
+ * в секунду).
  */
 public class BloomeryBlockEntity extends BlockEntity implements MenuProvider {
     public static final int JUG = 0, FUEL = 1, SLOTS = 2;
@@ -112,7 +113,7 @@ public class BloomeryBlockEntity extends BlockEntity implements MenuProvider {
             boolean heating = burning && heat < JugItem.MAX_HEAT && level.getGameTime() % JugItem.HEAT_EVERY == 0;
             boolean cooling = !burning && heat > 0 && level.getGameTime() % JugItem.COOL_EVERY == 0;
             if (heating || cooling) {
-                JugItem.setHeat(jugStack, heat + (heating ? 1 : -1));
+                JugItem.setHeat(jugStack, heat + (heating ? 1 : -JugItem.COOL_AMOUNT));
                 changed = true;
             }
             // выше 150 °C всё неметаллическое сгорает

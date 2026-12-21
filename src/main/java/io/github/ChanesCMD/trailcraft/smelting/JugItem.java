@@ -21,6 +21,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Кувшин (как малый сосуд в TerraFirmaCraft): ПКМ в правой руке — окно на 4 слота, туда кладут куски руды, шихту и
@@ -31,9 +32,11 @@ import java.util.List;
  */
 public class JugItem extends Item {
     public static final int SLOTS = 4, SLOT_LIMIT = 16, SMALL_LIMIT = 64;
-    /** Нагрев: 0..MAX_HEAT °C; печь греет на 1 °C за HEAT_EVERY тиков, кувшин остывает на 1 °C за COOL_EVERY. */
+    /** Нагрев: 0..MAX_HEAT °C; печь греет на 1 °C за HEAT_EVERY тиков, остывание — на COOL_AMOUNT °C за COOL_EVERY. */
     public static final int MAX_HEAT = Smelting.MAX_TEMPERATURE;
-    public static final int HEAT_EVERY = 1, COOL_EVERY = 20;
+    public static final int HEAT_EVERY = 1, COOL_EVERY = 20, COOL_AMOUNT = 3;
+    /** Выше этой температуры формы и заготовки считаются горячими: их держат только щипцами. */
+    public static final int HOT_TEMPERATURE = 40;
     /** Выше этой температуры всё неметаллическое в кувшине сгорает. */
     public static final int BURN_TEMPERATURE = 150;
     public static final TagKey<Item> JUG_ITEMS = TagKey.create(Registries.ITEM,
@@ -119,7 +122,7 @@ public class JugItem extends Item {
         }
     }
 
-    /** Нагрев кувшина в процентах, 0 — холодный. */
+    /** Нагрев предмета (кувшина, формы или заготовки) в °C, 0 — холодный. */
     public static int heat(ItemStack jug) {
         Integer heat = jug.get(ModComponents.HEAT.get());
         return heat == null ? 0 : heat;
@@ -132,6 +135,21 @@ public class JugItem extends Item {
         } else {
             jug.set(ModComponents.HEAT.get(), heat);
         }
+    }
+
+    /** Остужает предмет на COOL_AMOUNT °C; true, если температура изменилась. */
+    public static boolean cool(ItemStack stack) {
+        int heat = heat(stack);
+        if (heat <= 0) {
+            return false;
+        }
+        setHeat(stack, heat - COOL_AMOUNT);
+        return true;
+    }
+
+    /** Настолько ли предмет горячий, что его нельзя держать без щипцов. */
+    public static boolean isHot(ItemStack stack) {
+        return heat(stack) > HOT_TEMPERATURE;
     }
 
     /** Достаточно ли кувшин горячий, чтобы лить уже расплавленный металл. */
@@ -149,7 +167,7 @@ public class JugItem extends Item {
         return Smelting.requiredTemperature(contents(jug));
     }
 
-    /** Без печи кувшин остывает сам: 1 % в секунду. */
+    /** Без печи кувшин остывает сам: COOL_AMOUNT °C в секунду. */
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         int heat = heat(stack);
@@ -159,7 +177,7 @@ public class JugItem extends Item {
         if (heat <= 0 || level.isClientSide || level.getGameTime() % COOL_EVERY != 0) {
             return;
         }
-        setHeat(stack, heat - 1);
+        setHeat(stack, heat - COOL_AMOUNT);
     }
 
     @Override
@@ -167,6 +185,19 @@ public class JugItem extends Item {
         Molten molten = molten(stack);
         if (molten != null) {
             tooltip.add(molten.describe().withStyle(ChatFormatting.GOLD));
+        } else {
+            List<ItemStack> items = contents(stack);
+            if (items.stream().anyMatch(Smelting::melts)) {
+                if (Smelting.hasForeign(items)) {
+                    tooltip.add(Component.translatable("tooltip.trailcraft.jug.foreign").withStyle(ChatFormatting.GRAY));
+                } else {
+                    Optional<Molten> result = Smelting.melt(items);
+                    tooltip.add(result.map(m -> Component.translatable("tooltip.trailcraft.jug.result", m.describe())
+                                    .withStyle(ChatFormatting.GOLD))
+                            .orElseGet(() -> Component.translatable("tooltip.trailcraft.jug.no_alloy")
+                                    .withStyle(ChatFormatting.GRAY)));
+                }
+            }
         }
         int heat = heat(stack);
         if (heat > 0) {

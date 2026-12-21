@@ -51,7 +51,7 @@ public final class ModComponents {
             COMPONENTS.registerComponentType("molten", builder -> builder.persistent(Molten.CODEC)
                     .networkSynchronized(Molten.STREAM_CODEC));
 
-    /** Нагрев кувшина в процентах (0..JugItem.MAX_HEAT); нет компонента — кувшин холодный. */
+    /** Нагрев кувшина, формы или заготовки (0..JugItem.MAX_HEAT), °C; нет компонента — предмет холодный. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> HEAT =
             COMPONENTS.registerComponentType("heat", builder -> builder.persistent(Codec.INT)
                     .networkSynchronized(ByteBufCodecs.VAR_INT));

@@ -1608,5 +1608,12 @@
   "block.trailcraft.chickweed": "Chickweed",
   "block.trailcraft.pearlwort": "Pearlwort",
   "block.trailcraft.spurge": "Spurge",
-  "block.trailcraft.hydrilla": "Hydrilla"
+  "block.trailcraft.hydrilla": "Hydrilla",
+  "item.trailcraft.tongs": "Tongs",
+  "tooltip.trailcraft.tongs": "Hold in the other hand to handle hot molds and blanks; lasts 5 minutes",
+  "tooltip.trailcraft.item_heat": "Temperature: %s °C",
+  "tooltip.trailcraft.item_hot": "Hot — handle with tongs only",
+  "gui.trailcraft.hot_tongs": "Too hot! Use tongs",
+  "gui.trailcraft.jug.mold_mismatch": "This mold doesn't accept this metal",
+  "gui.trailcraft.inventory_full": "Inventory full — the casting dropped on the ground"
 }
