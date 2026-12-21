@@ -8,7 +8,10 @@
     "trailcraft:blackberry_bush_patch",
     "trailcraft:wild_jute_patch",
     "trailcraft:nettle_patch",
-    "trailcraft:cattail_patch"
+    "trailcraft:cattail_patch",
+    "trailcraft:coltsfoot_patch",
+    "trailcraft:chickweed_patch",
+    "trailcraft:pearlwort_patch"
   ],
   "step": "vegetal_decoration"
 }

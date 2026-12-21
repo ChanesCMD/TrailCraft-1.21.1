@@ -1594,5 +1594,19 @@
   "gui.trailcraft.hide_scraping.done": "Done — LMB or Space",
   "fluid_type.trailcraft.sea_water": "Sea Water",
   "block.trailcraft.sea_water": "Sea Water",
-  "item.trailcraft.sea_water_bucket": "Sea Water Bucket"
+  "item.trailcraft.sea_water_bucket": "Sea Water Bucket",
+  "block.trailcraft.quackgrass": "Quackgrass",
+  "block.trailcraft.annual_bluegrass": "Annual bluegrass",
+  "block.trailcraft.coltsfoot": "Coltsfoot",
+  "block.trailcraft.ragweed": "Ragweed",
+  "block.trailcraft.mugwort": "Mugwort",
+  "block.trailcraft.amaranth": "Amaranth",
+  "block.trailcraft.horseweed": "Horseweed",
+  "block.trailcraft.sandbur": "Sandbur",
+  "block.trailcraft.puncturevine": "Puncturevine",
+  "block.trailcraft.yarrow": "Yarrow",
+  "block.trailcraft.chickweed": "Chickweed",
+  "block.trailcraft.pearlwort": "Pearlwort",
+  "block.trailcraft.spurge": "Spurge",
+  "block.trailcraft.hydrilla": "Hydrilla"
 }

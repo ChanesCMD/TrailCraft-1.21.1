@@ -121,6 +121,23 @@ public class ModItems {
     public static final DeferredItem<BlockItem> COLUMBINE = ITEMS.registerSimpleBlockItem("columbine", ModBlocks.COLUMBINE);
     public static final DeferredItem<DoubleHighBlockItem> CATTAIL = ITEMS.registerItem("cattail",
             props -> new DoubleHighBlockItem(ModBlocks.CATTAIL.get(), props));
+
+    // === СОРНЯКИ ИЗ АРХИВА ===
+    public static final DeferredItem<BlockItem> QUACKGRASS = ITEMS.registerSimpleBlockItem("quackgrass", ModBlocks.QUACKGRASS);
+    public static final DeferredItem<BlockItem> ANNUAL_BLUEGRASS = ITEMS.registerSimpleBlockItem("annual_bluegrass", ModBlocks.ANNUAL_BLUEGRASS);
+    public static final DeferredItem<BlockItem> COLTSFOOT = ITEMS.registerSimpleBlockItem("coltsfoot", ModBlocks.COLTSFOOT);
+    public static final DeferredItem<BlockItem> RAGWEED = ITEMS.registerSimpleBlockItem("ragweed", ModBlocks.RAGWEED);
+    public static final DeferredItem<BlockItem> MUGWORT = ITEMS.registerSimpleBlockItem("mugwort", ModBlocks.MUGWORT);
+    public static final DeferredItem<BlockItem> AMARANTH = ITEMS.registerSimpleBlockItem("amaranth", ModBlocks.AMARANTH);
+    public static final DeferredItem<BlockItem> HORSEWEED = ITEMS.registerSimpleBlockItem("horseweed", ModBlocks.HORSEWEED);
+    public static final DeferredItem<BlockItem> SANDBUR = ITEMS.registerSimpleBlockItem("sandbur", ModBlocks.SANDBUR);
+    public static final DeferredItem<BlockItem> PUNCTUREVINE = ITEMS.registerSimpleBlockItem("puncturevine", ModBlocks.PUNCTUREVINE);
+    public static final DeferredItem<BlockItem> YARROW = ITEMS.registerSimpleBlockItem("yarrow", ModBlocks.YARROW);
+    public static final DeferredItem<BlockItem> CHICKWEED = ITEMS.registerSimpleBlockItem("chickweed", ModBlocks.CHICKWEED);
+    public static final DeferredItem<BlockItem> PEARLWORT = ITEMS.registerSimpleBlockItem("pearlwort", ModBlocks.PEARLWORT);
+    public static final DeferredItem<BlockItem> SPURGE = ITEMS.registerSimpleBlockItem("spurge", ModBlocks.SPURGE);
+    public static final DeferredItem<BlockItem> HYDRALLA = ITEMS.registerSimpleBlockItem("hydrilla", ModBlocks.HYDRALLA);
+
     public static final DeferredItem<BlockItem> STONE_ANVIL = ITEMS.registerSimpleBlockItem("stone_anvil", ModBlocks.STONE_ANVIL);
 
     // === ЯГОДЫ (еда, Farm.BERRY_FOOD) ===

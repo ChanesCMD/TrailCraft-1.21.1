@@ -41,6 +41,8 @@ import net.minecraft.world.level.material.PushReaction;
 import io.github.ChanesCMD.trailcraft.block.GrassPlantBlock;
 import io.github.ChanesCMD.trailcraft.block.CattailBlock;
 import io.github.ChanesCMD.trailcraft.block.ColumbineBlock;
+import io.github.ChanesCMD.trailcraft.block.HydrillaBlock;
+import io.github.ChanesCMD.trailcraft.block.PlantPetalsBlock;
 import io.github.ChanesCMD.trailcraft.block.StoneAnvilBlock;
 import io.github.ChanesCMD.trailcraft.block.CellarShelfBlock;
 import net.minecraft.world.level.block.DoorBlock;
@@ -486,6 +488,41 @@ public class ModBlocks {
 
     /** Рогоз — два блока из пресной воды. */
     public static final DeferredBlock<Block> CATTAIL = BLOCKS.registerBlock("cattail", CattailBlock::new, wildPlantProps());
+
+    // === СОРНЯКИ ИЗ АРХИВА WEEDS_TEXTURES_16X16 ===
+    /** Обычные травы: серая основа красится травой биома, цветки/колоски — overlay. */
+    public static final DeferredBlock<Block> QUACKGRASS = BLOCKS.registerBlock("quackgrass",
+            props -> new GrassPlantBlock(props, 12), wildPlantProps());
+    public static final DeferredBlock<Block> ANNUAL_BLUEGRASS = BLOCKS.registerBlock("annual_bluegrass",
+            props -> new GrassPlantBlock(props, 8), wildPlantProps());
+    public static final DeferredBlock<Block> COLTSFOOT = BLOCKS.registerBlock("coltsfoot",
+            props -> new GrassPlantBlock(props, 8), wildPlantProps());
+    public static final DeferredBlock<Block> RAGWEED = BLOCKS.registerBlock("ragweed",
+            props -> new GrassPlantBlock(props, 14), wildPlantProps());
+    public static final DeferredBlock<Block> MUGWORT = BLOCKS.registerBlock("mugwort",
+            props -> new GrassPlantBlock(props, 14), wildPlantProps());
+    public static final DeferredBlock<Block> AMARANTH = BLOCKS.registerBlock("amaranth",
+            props -> new GrassPlantBlock(props, 14), wildPlantProps());
+    public static final DeferredBlock<Block> HORSEWEED = BLOCKS.registerBlock("horseweed",
+            props -> new GrassPlantBlock(props, 14), wildPlantProps());
+    public static final DeferredBlock<Block> SANDBUR = BLOCKS.registerBlock("sandbur",
+            props -> new GrassPlantBlock(props, 6), wildPlantProps());
+    public static final DeferredBlock<Block> PUNCTUREVINE = BLOCKS.registerBlock("puncturevine",
+            props -> new GrassPlantBlock(props, 5), wildPlantProps());
+    public static final DeferredBlock<Block> YARROW = BLOCKS.registerBlock("yarrow",
+            props -> new GrassPlantBlock(props, 8), wildPlantProps());
+
+    /** Ковровые растения по модели розовых лепестков (1–4 пучка). */
+    public static final DeferredBlock<Block> CHICKWEED = BLOCKS.registerBlock("chickweed",
+            PlantPetalsBlock::new, wildPlantProps().sound(SoundType.PINK_PETALS));
+    public static final DeferredBlock<Block> PEARLWORT = BLOCKS.registerBlock("pearlwort",
+            PlantPetalsBlock::new, wildPlantProps().sound(SoundType.PINK_PETALS));
+    public static final DeferredBlock<Block> SPURGE = BLOCKS.registerBlock("spurge",
+            PlantPetalsBlock::new, wildPlantProps().sound(SoundType.PINK_PETALS));
+
+    /** Гидралла — подводное растение пресных водоёмов. */
+    public static final DeferredBlock<Block> HYDRALLA = BLOCKS.registerBlock("hydrilla", HydrillaBlock::new,
+            wildPlantProps().sound(SoundType.WET_GRASS));
 
     /** Каменная наковальня: получается ударом каменного молотка по породе. */
     public static final DeferredBlock<Block> STONE_ANVIL = BLOCKS.registerBlock("stone_anvil", StoneAnvilBlock::new,

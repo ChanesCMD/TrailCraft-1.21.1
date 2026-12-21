@@ -1,0 +1,8 @@
+{
+  "parent": "trailcraft:block/cross_tinted_overlay_snow",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "tinted": "trailcraft:block/horseweed_snow",
+    "overlay": "trailcraft:block/horseweed_overlay_snow"
+  }
+}

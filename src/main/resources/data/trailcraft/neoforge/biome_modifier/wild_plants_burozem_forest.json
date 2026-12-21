@@ -8,7 +8,12 @@
     "trailcraft:gooseberry_bush_patch",
     "trailcraft:blackberry_bush_patch",
     "trailcraft:nettle_patch",
-    "trailcraft:plantain_patch"
+    "trailcraft:plantain_patch",
+    "trailcraft:quackgrass_patch",
+    "trailcraft:annual_bluegrass_patch",
+    "trailcraft:mugwort_patch",
+    "trailcraft:chickweed_patch",
+    "trailcraft:pearlwort_patch"
   ],
   "step": "vegetal_decoration"
 }

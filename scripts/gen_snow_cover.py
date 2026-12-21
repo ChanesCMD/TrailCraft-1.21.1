@@ -151,8 +151,10 @@ def plants():
         write(f"{ASSETS}/blockstates/{name}.json", {"multipart": [
             {"when": {"snow": "0"}, "apply": {"model": model}},
             {"when": {"snow": SNOWY}, "apply": {"model": snow_model(name)}}] + layer_parts()})
-    # травы с одним блоком: просо, крапива, подорожник, полынь, водосбор
-    for name in ["millet", "nettle", "plantain", "wormwood", "columbine"]:
+    # травы с одним блоком: просо, крапива, подорожник, полынь, водосбор и сорняки из архива
+    for name in ["millet", "nettle", "plantain", "wormwood", "columbine",
+                 "quackgrass", "annual_bluegrass", "coltsfoot", "ragweed", "mugwort", "amaranth",
+                 "horseweed", "sandbur", "puncturevine", "yarrow"]:
         write(f"{ASSETS}/blockstates/{name}.json", {"multipart": [
             {"when": {"snow": "0"}, "apply": {"model": f"trailcraft:block/{name}"}},
             {"when": {"snow": SNOWY}, "apply": {"model": snow_model(name)}}] + layer_parts()})

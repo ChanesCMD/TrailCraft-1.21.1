@@ -45,25 +45,49 @@ PLANTS = [
     ("millet", "Просо", "Millet"),
     ("nettle", "Крапива", "Nettle"),
     ("plantain", "Подорожник", "Plantain"),
-    ("wormwood", "Полынь", "Wormwood"),
+    ("wormwood", "Полынь горькая", "Wormwood"),
     ("columbine", "Водосбор", "Columbine"),
     ("cattail", "Рогоз", "Cattail"),
+    # Сорняки из архива weeds_textures_16x16.
+    ("quackgrass", "Пырей ползучий", "Quackgrass"),
+    ("annual_bluegrass", "Мятлик однолетний", "Annual bluegrass"),
+    ("coltsfoot", "Мать-и-мачеха", "Coltsfoot"),
+    ("ragweed", "Амброзия", "Ragweed"),
+    ("mugwort", "Полынь обыкновенная", "Mugwort"),
+    ("amaranth", "Амарант", "Amaranth"),
+    ("horseweed", "Мелколепестник канадский", "Horseweed"),
+    ("sandbur", "Ценхрус", "Sandbur"),
+    ("puncturevine", "Якорцы стелющиеся", "Puncturevine"),
+    ("yarrow", "Тысячелистник", "Yarrow"),
+    ("chickweed", "Мокрица", "Chickweed"),
+    ("pearlwort", "Мшанка", "Pearlwort"),
+    ("spurge", "Молочай", "Spurge"),
+    ("hydrilla", "Гидралла", "Hydrilla"),
 ]
+# Мокрица, мшанка и молочай — ковровые растения по модели розовых лепестков; гидралла — подводная.
+PETAL_PLANTS = {"chickweed", "pearlwort", "spurge"}
+WATER_PLANTS = {"hydrilla"}
 PLANT_BIOMES = {
-    "burozem_plains": ["millet", "plantain"],
-    "chernozem_plains": ["millet", "plantain", "wormwood"],
-    "zheltozem_plains": ["millet", "plantain", "wormwood"],
-    "chernozem_forest_steppe": ["millet", "nettle", "wormwood"],
-    "burozem_forest": ["nettle", "plantain"],
-    "birch_forest": ["nettle", "plantain"],
-    "maple_forest": ["nettle"],
-    "alder_forest": ["nettle"],
-    "burozem_willow_forest": ["nettle", "cattail"],
-    "chernozem_willow_forest": ["cattail"],
-    "savanna": ["millet", "plantain", "wormwood"],
-    "burozem_river": ["cattail"],
-    "chernozem_river": ["cattail"],
-    "zheltozem_river": ["cattail"],
+    "burozem_plains": ["millet", "plantain", "quackgrass", "annual_bluegrass", "ragweed", "mugwort",
+                       "amaranth", "horseweed", "yarrow", "chickweed", "pearlwort", "hydrilla"],
+    "chernozem_plains": ["millet", "plantain", "wormwood", "quackgrass", "annual_bluegrass", "ragweed",
+                         "mugwort", "amaranth", "horseweed", "yarrow", "chickweed", "pearlwort", "hydrilla"],
+    "zheltozem_plains": ["millet", "plantain", "wormwood", "quackgrass", "annual_bluegrass", "ragweed",
+                         "mugwort", "amaranth", "horseweed", "yarrow", "chickweed", "pearlwort",
+                         "spurge", "puncturevine", "hydrilla"],
+    "chernozem_forest_steppe": ["millet", "nettle", "wormwood", "quackgrass", "annual_bluegrass", "ragweed",
+                                "mugwort", "amaranth", "horseweed", "yarrow", "chickweed", "pearlwort"],
+    "burozem_forest": ["nettle", "plantain", "quackgrass", "annual_bluegrass", "mugwort", "chickweed", "pearlwort"],
+    "birch_forest": ["nettle", "plantain", "quackgrass", "annual_bluegrass", "mugwort", "chickweed", "pearlwort"],
+    "maple_forest": ["nettle", "annual_bluegrass", "chickweed", "pearlwort"],
+    "alder_forest": ["nettle", "annual_bluegrass", "chickweed", "pearlwort"],
+    "burozem_willow_forest": ["nettle", "cattail", "coltsfoot", "chickweed", "pearlwort"],
+    "chernozem_willow_forest": ["cattail", "coltsfoot", "chickweed", "pearlwort"],
+    "savanna": ["millet", "plantain", "wormwood", "quackgrass", "annual_bluegrass", "ragweed", "mugwort",
+                "amaranth", "horseweed", "yarrow", "sandbur", "puncturevine", "spurge"],
+    "burozem_river": ["cattail", "coltsfoot", "chickweed", "pearlwort", "hydrilla"],
+    "chernozem_river": ["cattail", "coltsfoot", "chickweed", "pearlwort", "hydrilla"],
+    "zheltozem_river": ["cattail", "coltsfoot", "chickweed", "pearlwort", "hydrilla"],
 }
 
 # Где растут дикие растения: биом -> что в нём растёт (леса — scripts/gen_forests.py). TODO: уточнить биомы.
@@ -107,10 +131,29 @@ PATCHES = {
     "plantain": (8, 2, 6),
     "wormwood": (6, 2, 8),
     "cattail": (12, 3, 6),
+    "quackgrass": (10, 2, 5),
+    "annual_bluegrass": (10, 2, 4),
+    "coltsfoot": (7, 2, 7),
+    "ragweed": (8, 2, 6),
+    "mugwort": (7, 2, 6),
+    "amaranth": (7, 2, 7),
+    "horseweed": (7, 2, 7),
+    "sandbur": (5, 2, 8),
+    "puncturevine": (6, 2, 8),
+    "yarrow": (7, 2, 6),
+    "chickweed": (10, 2, 5),
+    "pearlwort": (10, 2, 5),
+    "spurge": (8, 2, 7),
+    "hydrilla": (12, 3, 6),
 }
 
 for _biome, _plants in PLANT_BIOMES.items():
     WILD_BY_BIOME.setdefault(_biome, []).extend(_plants)
+
+# Фичи, которые добавляет не gen_farm: при перезаписи модификатора их нельзя потерять.
+EXTRA_BIOME_FEATURES = {
+    "palm_shore": [f"{NS}:dense_grass_palm_patch"],
+}
 
 LANG = {
     "block.trailcraft.wild_carrot": ("Дикая морковь", "Wild Carrot"),
@@ -206,6 +249,21 @@ def blockstate(name, variants):
           {"variants": {k: {"model": f"{NS}:block/{v}"} for k, v in variants.items()}})
 
 
+def petal_models(plant):
+    """Ковёр как у розовых лепестков: 4 модели flowerbed 1–4 и multipart-блокстейт."""
+    for amount in range(1, 5):
+        block_model(f"{plant}_{amount}", f"minecraft:block/flowerbed_{amount}",
+                    {"flowerbed": f"{NS}:block/{plant}", "stem": f"{NS}:block/{plant}_stem"}, cutout=True)
+    multipart = []
+    for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        for amount, when in ((1, "1|2|3|4"), (2, "2|3|4"), (3, "3|4"), (4, "4")):
+            apply = {"model": f"{NS}:block/{plant}_{amount}"}
+            if y:
+                apply["y"] = y
+            multipart.append({"apply": apply, "when": {"facing": facing, "flower_amount": when}})
+    write(f"assets/{NS}/blockstates/{plant}.json", {"multipart": multipart})
+
+
 def models():
     for m, *_ in HOES:
         item_model(f"{m}_hoe", parent="minecraft:item/handheld")
@@ -232,7 +290,14 @@ def models():
         item_model(plant, f"{NS}:item/{plant}")
 
     for plant, *_ in PLANTS:
-        if plant == "cattail":
+        if plant in PETAL_PLANTS:
+            petal_models(plant)
+            item_model(plant, f"{NS}:item/{plant}")
+        elif plant in WATER_PLANTS:
+            cross(plant)
+            blockstate(plant, {"waterlogged=false": plant, "waterlogged=true": plant})
+            item_model(plant, f"{NS}:item/{plant}")
+        elif plant == "cattail":
             tinted_cross("cattail_bottom", overlay=False)
             tinted_cross("cattail_top")
             blockstate("cattail", {
@@ -295,6 +360,21 @@ def loot_table(block, pools):
           {"type": "minecraft:block", "pools": pools, "random_sequence": f"{NS}:blocks/{block}"})
 
 
+def petal_loot(plant):
+    """Дроп 1–4 по числу пучков, как у розовых лепестков."""
+    functions = []
+    for amount in (1, 2, 3, 4):
+        functions.append({
+            "function": "minecraft:set_count",
+            "add": False,
+            "conditions": [state_is(plant, flower_amount=str(amount))],
+            "count": float(amount),
+        })
+    functions.append({"function": "minecraft:explosion_decay"})
+    return [{"rolls": 1.0, "bonus_rolls": 0.0,
+             "entries": [{"type": "minecraft:item", "name": f"{NS}:{plant}", "functions": functions}]}]
+
+
 def loot():
     for soil, *_ in FARMLANDS:
         loot_table(f"{soil}_farmland", [pool(f"{NS}:{soil}")])
@@ -304,7 +384,9 @@ def loot():
     loot_table("wild_carrot", [pool("minecraft:carrot", [count(1, 2)])])
     loot_table("wild_potato", [pool("minecraft:potato", [count(1, 2)])])
     for plant, *_ in PLANTS:
-        if plant == "cattail":
+        if plant in PETAL_PLANTS:
+            loot_table(plant, petal_loot(plant))
+        elif plant == "cattail":
             cut = state_is("cattail", half="lower")
             loot_table("cattail", [pool(f"{NS}:cattail", [count(1, 2)], [cut])])
         else:
@@ -382,23 +464,30 @@ def patch_state(plant):
         return {"type": "minecraft:weighted_state_provider", "entries": [
             {"weight": w, "data": {"Name": f"{NS}:{plant}", "Properties": {"age": str(age)}}}
             for age, w in ((1, 1), (2, 1), (3, 2))]}
+    if plant in PETAL_PLANTS:
+        return {"type": "minecraft:weighted_state_provider", "entries": [
+            {"weight": weight, "data": {"Name": f"{NS}:{plant}",
+                                         "Properties": {"flower_amount": str(amount), "facing": facing}}}
+            for amount, weight in ((1, 2), (2, 2), (3, 1), (4, 1))
+            for facing in ("north", "east", "south", "west")]}
     return {"type": "minecraft:simple_state_provider", "state": {"Name": f"{NS}:{plant}"}}
 
 
 def worldgen():
     for plant, (tries, spread, rarity) in PATCHES.items():
         name = f"{plant}_patch"
-        if plant == "cattail":
-            # Рогоз ставится над водой: heightmap MOTION_BLOCKING даёт поверхность воды,
-            # CattailBlock сам проверяет, что снизу пресная вода.
+        if plant == "cattail" or plant in WATER_PLANTS:
+            # Рогоз ставится у поверхности, гидралла — на дно; оба только в пресной воде.
+            state = ({"Name": f"{NS}:cattail", "Properties": {"half": "lower", "waterlogged": "true"}}
+                     if plant == "cattail" else
+                     {"Name": f"{NS}:{plant}", "Properties": {"waterlogged": "true"}})
             configured = {
                 "type": "minecraft:random_patch",
                 "config": {
                     "tries": tries, "xz_spread": spread, "y_spread": 1,
                     "feature": {
                         "feature": {"type": "minecraft:simple_block", "config": {
-                            "to_place": {"type": "minecraft:simple_state_provider", "state": {
-                                "Name": f"{NS}:cattail", "Properties": {"half": "lower", "waterlogged": "true"}}}}},
+                            "to_place": {"type": "minecraft:simple_state_provider", "state": state}}},
                         "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {
                             "type": "minecraft:matching_blocks", "blocks": "minecraft:water"}}],
                     },
@@ -441,7 +530,8 @@ def worldgen():
             "type": "neoforge:add_features",
             "biomes": [f"{NS}:{biome}"],
             # во всех биомах в одном порядке (как в PATCHES), иначе игра падает с «Feature order cycle»
-            "features": [f"{NS}:{p}_patch" for p in PATCHES if p in plants],
+            "features": [f"{NS}:{p}_patch" for p in PATCHES if p in plants]
+                        + EXTRA_BIOME_FEATURES.get(biome, []),
             "step": "vegetal_decoration",
         })
     # Водосбор — своим фичером: 66% чанков с глиной получают кучку 3–6 цветков.

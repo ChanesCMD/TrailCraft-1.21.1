@@ -4,7 +4,11 @@
     "trailcraft:chernozem_river"
   ],
   "features": [
-    "trailcraft:cattail_patch"
+    "trailcraft:cattail_patch",
+    "trailcraft:coltsfoot_patch",
+    "trailcraft:chickweed_patch",
+    "trailcraft:pearlwort_patch",
+    "trailcraft:hydrilla_patch"
   ],
   "step": "vegetal_decoration"
 }

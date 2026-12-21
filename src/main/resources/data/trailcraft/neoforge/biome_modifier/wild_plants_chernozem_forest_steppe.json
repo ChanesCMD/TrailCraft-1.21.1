@@ -11,7 +11,16 @@
     "trailcraft:wild_jute_patch",
     "trailcraft:millet_patch",
     "trailcraft:nettle_patch",
-    "trailcraft:wormwood_patch"
+    "trailcraft:wormwood_patch",
+    "trailcraft:quackgrass_patch",
+    "trailcraft:annual_bluegrass_patch",
+    "trailcraft:ragweed_patch",
+    "trailcraft:mugwort_patch",
+    "trailcraft:amaranth_patch",
+    "trailcraft:horseweed_patch",
+    "trailcraft:yarrow_patch",
+    "trailcraft:chickweed_patch",
+    "trailcraft:pearlwort_patch"
   ],
   "step": "vegetal_decoration"
 }
