@@ -65,7 +65,11 @@ public final class Minimap {
      * Стрелка игрока 3×3 в чёрной обводке (всего 5×5), смотрит в одно из 8 направлений по взгляду;
      * (cx, cy) — точка игрока на экране, yaw — поворот игрока в градусах.
      */
-    public static void playerMarker(GuiGraphics g, int cx, int cy, float yaw) {
+    public static void playerMarker(GuiGraphics g, float cx, float cy, float yaw) {
+        // Дробная часть переносится позой, как у границ государства: стрелка едет плавно, а не по пикселям.
+        int ix = (int) Math.floor(cx), iy = (int) Math.floor(cy);
+        g.pose().pushPose();
+        g.pose().translate(cx - ix, cy - iy, 0);
         int dir = Math.floorMod(Math.round((yaw + 180) / 45f), 8); // 0 — север, дальше по часовой
         boolean[][] arrow = new boolean[3][3];
         String[] base = dir % 2 == 0 ? ARROW_N : ARROW_NE;
@@ -87,7 +91,7 @@ public final class Minimap {
             for (int r = 0; r < 3; r++) {
                 for (int c = 0; c < 3; c++) {
                     if (arrow[r][c]) {
-                        int px = cx - 1 + c, py = cy - 1 + r;
+                        int px = ix - 1 + c, py = iy - 1 + r;
                         if (pass == 0) {
                             g.fill(px - 1, py - 1, px + 2, py + 2, 0xFF000000);
                         } else {
@@ -97,6 +101,7 @@ public final class Minimap {
                 }
             }
         }
+        g.pose().popPose();
     }
 
     private Minimap() {}

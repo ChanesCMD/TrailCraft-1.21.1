@@ -169,8 +169,9 @@ public final class ClientLandOverlay {
             lz = (nearest.minZ() + nearest.maxZ() + 1) / 2.0;
         }
         Label label = labelForArea(component.get(0), centerX, centerZ, sx, sy, w, h, zoom);
-        return new Label(label.text, (int) Math.round(sx + w / 2.0 + (lx - centerX) * zoom),
-                (int) Math.round(sy + h / 2.0 + (lz - centerZ) * zoom),
+        // Дробные координаты, как у границ: иначе подписи прыгают по пикселям при сдвиге и масштабе карты.
+        return new Label(label.text, (float) (sx + w / 2.0 + (lx - centerX) * zoom),
+                (float) (sy + h / 2.0 + (lz - centerZ) * zoom),
                 component.get(0).enclave(), component.get(0).kind());
     }
 
@@ -178,8 +179,8 @@ public final class ClientLandOverlay {
                                       int sx, int sy, int w, int h, float zoom) {
         double lx = (area.minX() + area.maxX() + 1) / 2.0;
         double lz = (area.minZ() + area.maxZ() + 1) / 2.0;
-        return new Label(area.label(), (int) Math.round(sx + w / 2.0 + (lx - centerX) * zoom),
-                (int) Math.round(sy + h / 2.0 + (lz - centerZ) * zoom), area.enclave(), area.kind());
+        return new Label(area.label(), (float) (sx + w / 2.0 + (lx - centerX) * zoom),
+                (float) (sy + h / 2.0 + (lz - centerZ) * zoom), area.enclave(), area.kind());
     }
 
     private static void drawLabel(GuiGraphics g, Label label, int x, int y, int w, int h, float zoom, int color) {
@@ -218,7 +219,7 @@ public final class ClientLandOverlay {
         return ((long) x << 32) ^ (z & 0xFFFFFFFFL);
     }
 
-    private record Label(String text, int x, int y, boolean enclave, int kind) {}
+    private record Label(String text, float x, float y, boolean enclave, int kind) {}
 
     private ClientLandOverlay() {}
 }

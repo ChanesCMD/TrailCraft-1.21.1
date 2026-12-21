@@ -124,7 +124,7 @@ public class MapScreen extends Screen {
             }
         }
         g.disableScissor();
-        int px = (int) Math.round(midX + (pos.x - centerX) * zoom), py = (int) Math.round(midY + (pos.z - centerZ) * zoom);
+        float px = (float) (midX + (pos.x - centerX) * zoom), py = (float) (midY + (pos.z - centerZ) * zoom);
         if (py >= BAR_H) {
             Minimap.playerMarker(g, px, py, player.getViewYRot(partialTick));
         }
