@@ -1,19 +1,15 @@
 package io.github.ChanesCMD.trailcraft.init;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
+import io.github.ChanesCMD.trailcraft.block.ExperimentalTreeSaplingBlock;
 import io.github.ChanesCMD.trailcraft.block.TaperedLogBlock;
 import io.github.ChanesCMD.trailcraft.block.ThinLogBlock;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -28,12 +24,12 @@ import java.util.function.Function;
  * ветви двух толщин и собственная листва. Обычные породы и их саженцы не меняются.
  */
 public final class ModTestTree {
-    /** Саженец растит configured_feature trailcraft:experimental_tree. */
-    private static final ResourceKey<ConfiguredFeature<?, ?>> TREE_FEATURE =
-            ResourceKey.create(Registries.CONFIGURED_FEATURE,
-                    ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "experimental_tree"));
-    private static final TreeGrower GROWER = new TreeGrower(TrailCraft.MODID + ":experimental_tree",
-            Optional.empty(), Optional.of(TREE_FEATURE), Optional.empty());
+    /**
+     * Обычный TreeGrower саженцу нужен только для кодека; рост идёт напрямую через
+     * {@link ExperimentalTreeSaplingBlock} → {@link io.github.ChanesCMD.trailcraft.worldgen.ExperimentalTree}.
+     */
+    private static final TreeGrower GROWER = new TreeGrower(TrailCraft.MODID + ":experimental_tree_direct",
+            Optional.empty(), Optional.empty(), Optional.empty());
 
     public static final DeferredBlock<Block> TRUNK = reg("experimental_tree_trunk", TaperedLogBlock::new,
             wood(MapColor.WOOD, 2.0f, 2.0f).noOcclusion().requiresCorrectToolForDrops());
@@ -43,7 +39,7 @@ public final class ModTestTree {
             wood(MapColor.WOOD, 2.0f, 2.0f).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> LEAVES = reg("experimental_tree_leaves", LeavesBlock::new, leafProperties());
     public static final DeferredBlock<Block> SAPLING = reg("experimental_tree_sapling",
-            p -> new SaplingBlock(GROWER, p), saplingProperties());
+            p -> new ExperimentalTreeSaplingBlock(GROWER, p), saplingProperties());
 
     public static final DeferredItem<BlockItem> TRUNK_ITEM =
             ModItems.ITEMS.registerSimpleBlockItem("experimental_tree_trunk", TRUNK);

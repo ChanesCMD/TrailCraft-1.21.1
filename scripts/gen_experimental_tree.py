@@ -1,9 +1,11 @@
 """
-Экспериментальное дерево (init/ModTestTree.java, worldgen/ExperimentalTreeFeature.java):
+Экспериментальное дерево (init/ModTestTree.java, block/ExperimentalTreeSaplingBlock.java,
+worldgen/ExperimentalTree.java):
 одно тестовое дерево с сужающимся стволом (16→4 пикселя) и ветвями 6→4 пикселя. Обычные породы,
 их саженцы и текстуры не меняются: дерево использует текстуры дуба, но свои блоки и геометрию.
 
-Пишет модели, блокстейты, лут, теги, переводы и configured_feature. Текстуры не создаёт.
+Пишет модели, блокстейты, лут, теги и переводы. Текстуры не создаёт; configured_feature нет —
+саженец вызывает ExperimentalTree напрямую.
 Запуск из корня проекта: python scripts/gen_experimental_tree.py
 """
 import json
@@ -244,9 +246,6 @@ def data():
                 }],
                 "random_sequence": f"{NS}:blocks/{name}",
             })
-
-    write(f"data/{NS}/worldgen/configured_feature/experimental_tree.json",
-          {"type": f"{NS}:experimental_tree", "config": {}})
 
     trunk, branch, twig, leaves, sapling = (
         f"{NS}:experimental_tree_trunk", f"{NS}:experimental_tree_branch", f"{NS}:experimental_tree_twig",

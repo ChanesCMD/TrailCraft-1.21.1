@@ -28,6 +28,7 @@
   ],
   "client": [
     "CommandSuggestionsMixin",
+    "ItemInHandRendererMixin",
     "LevelRendererMixin",
     "LeavesBlockClientMixin",
     "SkyColorMixin",

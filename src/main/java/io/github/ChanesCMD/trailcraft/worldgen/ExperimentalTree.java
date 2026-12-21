@@ -12,9 +12,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -27,29 +24,26 @@ import java.util.Set;
 
 /**
  * Одно экспериментальное дерево: ствол из 14 блоков с толщиной 16→4 пикселя, десять сужающихся ветвей
- * (6→4 пикселя) и листва. Растёт сразу из своего саженца, без постепенных стадий. Обычные деревья не затрагивает.
+ * (6→4 пикселя) и листва. Растёт сразу из своего саженца, без постепенных стадий и без data-driven
+ * configured_feature: саженец вызывает этот класс напрямую. Обычные деревья не затрагивает.
  */
-public class ExperimentalTreeFeature extends Feature<NoneFeatureConfiguration> {
+public final class ExperimentalTree {
     private static final int TRUNK_HEIGHT = 14;
 
-    public ExperimentalTreeFeature() {
-        super(NoneFeatureConfiguration.CODEC);
-    }
-
-    @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
-        WorldGenLevel level = ctx.level();
-        BlockPos base = ctx.origin();
+    /** Сервер: пытается вырастить дерево в этой точке; при нехватке места ничего не меняет. */
+    public static boolean grow(WorldGenLevel level, BlockPos base, RandomSource random) {
         if (!level.getBlockState(base.below()).is(BlockTags.DIRT)) {
             return false;
         }
-        Builder builder = new Builder(level, ctx.random(), base);
+        Builder builder = new Builder(level, random, base);
         if (!builder.grow()) {
             return false;
         }
         builder.commit();
         return true;
     }
+
+    private ExperimentalTree() {}
 
     private static final class Builder {
         final WorldGenLevel level;
