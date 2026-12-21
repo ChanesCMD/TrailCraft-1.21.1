@@ -107,7 +107,7 @@ public final class MapTiles {
                 budget--;
             }
             if (tile.painted) {
-                blitTile(matrix, tile.location, tx, tz, centerX, centerZ, alpha);
+                blitTile(matrix, tile.location, tx, tz, centerX, centerZ, alpha, scale);
             }
         }
         g.pose().popPose();
@@ -120,9 +120,12 @@ public final class MapTiles {
      * прозрачность: GuiGraphics.blit цвет не применяет). Общий угол двух соседних плиток вычисляется одним и тем же
      * выражением и даёт одинаковое число, поэтому между плитками не остаётся щелей, как бы ни был сдвинут масштаб.
      */
-    private static void blitTile(Matrix4f matrix, ResourceLocation texture, int tx, int tz, double centerX, double centerZ, float alpha) {
-        float x0 = (float) (tx * SIZE - centerX), x1 = (float) ((tx + 1) * SIZE - centerX);
-        float z0 = (float) (tz * SIZE - centerZ), z1 = (float) ((tz + 1) * SIZE - centerZ);
+    private static void blitTile(Matrix4f matrix, ResourceLocation texture, int tx, int tz,
+                                 double centerX, double centerZ, float alpha, float scale) {
+        // Полпикселя внахлёст убирают щель между соседними плитками при дробном масштабе.
+        float pad = 0.5f / Math.max(scale, 1e-4f);
+        float x0 = (float) (tx * SIZE - centerX) - pad, x1 = (float) ((tx + 1) * SIZE - centerX) + pad;
+        float z0 = (float) (tz * SIZE - centerZ) - pad, z1 = (float) ((tz + 1) * SIZE - centerZ) + pad;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
@@ -150,7 +153,9 @@ public final class MapTiles {
                 }
             }
         }
-        tile.texture.upload();
+        tile.texture.bind();
+        // nearest + clamp: иначе на краю плитки текстура заворачивается и даёт полоску.
+        image.upload(0, 0, 0, 0, 0, SIZE, SIZE, false, true, false, false);
         tile.dirty = false;
         tile.painted = true;
     }

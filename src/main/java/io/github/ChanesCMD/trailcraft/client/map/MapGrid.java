@@ -4,6 +4,7 @@ import com.mojang.math.Axis;
 import io.github.ChanesCMD.trailcraft.client.ClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 
@@ -13,8 +14,8 @@ import java.util.Random;
 public final class MapGrid {
     private static final int CHUNK = 16;
 
-    public static void draw(GuiGraphics g, int x, int y, int w, int h, double centerX, double centerZ,
-                            float scale, float rotation, long seed, boolean minimap) {
+    public static void draw(GuiGraphics g, ResourceLocation dimension, int x, int y, int w, int h,
+                            double centerX, double centerZ, float scale, float rotation, long seed, boolean minimap) {
         boolean grid = minimap ? ClientConfig.minimapChunkGrid() : ClientConfig.mapChunkGrid();
         if (!grid && !ClientConfig.mapSlimeChunks()) {
             return;
@@ -31,16 +32,15 @@ public final class MapGrid {
         double half = Math.hypot(w, h) / 2.0 / scale + CHUNK;
         int minX = Mth.floor(centerX - half), maxX = Mth.ceil(centerX + half);
         int minZ = Mth.floor(centerZ - half), maxZ = Mth.ceil(centerZ + half);
-        int left = Mth.floor(minX - centerX), right = Mth.ceil(maxX - centerX);
-        int top = Mth.floor(minZ - centerZ), bottom = Mth.ceil(maxZ - centerZ);
+        int floorCenterX = Mth.floor(centerX), floorCenterZ = Mth.floor(centerZ);
+        int c0x = Math.floorDiv(minX, CHUNK), c1x = Math.floorDiv(maxX, CHUNK);
+        int c0z = Math.floorDiv(minZ, CHUNK), c1z = Math.floorDiv(maxZ, CHUNK);
         if (ClientConfig.mapSlimeChunks() && hasSeed()) {
-            int c0x = Math.floorDiv(minX, CHUNK), c1x = Math.floorDiv(maxX, CHUNK);
-            int c0z = Math.floorDiv(minZ, CHUNK), c1z = Math.floorDiv(maxZ, CHUNK);
             int color = 0x5500E000;
             for (int cx = c0x; cx <= c1x; cx++) {
                 for (int cz = c0z; cz <= c1z; cz++) {
                     if (isSlime(seed, cx, cz)) {
-                        int x0 = cx * CHUNK - Mth.floor(centerX), z0 = cz * CHUNK - Mth.floor(centerZ);
+                        int x0 = cx * CHUNK - floorCenterX, z0 = cz * CHUNK - floorCenterZ;
                         g.fill(x0, z0, x0 + CHUNK, z0 + CHUNK, color);
                     }
                 }
@@ -53,13 +53,63 @@ public final class MapGrid {
             int t = Math.max(1, Math.round(1f / scale));
             int firstX = Math.floorDiv(minX, step) * step;
             int firstZ = Math.floorDiv(minZ, step) * step;
+
+            // Линии рисуем только по уже известным чанкам карты и не вылезаем на пустоту.
             for (int wx = firstX; wx <= maxX; wx += step) {
-                int lineX = wx - Mth.floor(centerX);
-                g.fill(lineX, top, lineX + t, bottom, color);
+                int cx = Math.floorDiv(wx, CHUNK);
+                int lineX = wx - floorCenterX;
+                int runStart = 0, runSide = 0;
+                for (int cz = c0z; cz <= c1z + 1; cz++) {
+                    int side = 0;
+                    if (cz <= c1z) {
+                        if (MapCache.hasChunkData(dimension, cx, cz)) {
+                            side = 1;
+                        } else if (MapCache.hasChunkData(dimension, cx - 1, cz)) {
+                            side = -1;
+                        }
+                    }
+                    if (side != runSide) {
+                        if (runSide != 0) {
+                            int z0 = runStart * CHUNK - floorCenterZ;
+                            int z1 = cz * CHUNK - floorCenterZ;
+                            if (runSide > 0) {
+                                g.fill(lineX, z0, lineX + t, z1, color);
+                            } else {
+                                g.fill(lineX - t, z0, lineX, z1, color);
+                            }
+                        }
+                        runStart = cz;
+                        runSide = side;
+                    }
+                }
             }
             for (int wz = firstZ; wz <= maxZ; wz += step) {
-                int z = wz - Mth.floor(centerZ);
-                g.fill(left, z, right, z + t, color);
+                int cz = Math.floorDiv(wz, CHUNK);
+                int lineZ = wz - floorCenterZ;
+                int runStart = 0, runSide = 0;
+                for (int cx = c0x; cx <= c1x + 1; cx++) {
+                    int side = 0;
+                    if (cx <= c1x) {
+                        if (MapCache.hasChunkData(dimension, cx, cz)) {
+                            side = 1;
+                        } else if (MapCache.hasChunkData(dimension, cx, cz - 1)) {
+                            side = -1;
+                        }
+                    }
+                    if (side != runSide) {
+                        if (runSide != 0) {
+                            int x0 = runStart * CHUNK - floorCenterX;
+                            int x1 = cx * CHUNK - floorCenterX;
+                            if (runSide > 0) {
+                                g.fill(x0, lineZ, x1, lineZ + t, color);
+                            } else {
+                                g.fill(x0, lineZ - t, x1, lineZ, color);
+                            }
+                        }
+                        runStart = cx;
+                        runSide = side;
+                    }
+                }
             }
         }
         g.pose().popPose();

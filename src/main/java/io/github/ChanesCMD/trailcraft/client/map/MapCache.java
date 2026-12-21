@@ -8,6 +8,8 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
 
@@ -18,13 +20,19 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -42,6 +50,8 @@ public final class MapCache {
     private static final Logger LOGGER = LogUtils.getLogger();
     /** Формат 1 — полные цвета (int на точку), формат 2 — палитра региона и номера в ней (char на точку). */
     private static final int REGION = 32, FORMAT = 2, MAX_PALETTE = 1 << 16;
+    private static final int META_VERSION = 1;
+    private static final String META_FILE = "world.meta";
     private static final Map<ResourceLocation, Map<Long, Region>> DIMENSIONS = new HashMap<>();
     /** Регионы, которые ещё читаются с диска. */
     private static final List<Region> LOADING = new ArrayList<>();
@@ -55,6 +65,9 @@ public final class MapCache {
 
     /** Прочитанное с диска: палитра и чанки (номера в палитре). */
     private record Data(int[] palette, Int2ObjectMap<char[]> chunks) {}
+
+    /** С каким миром/сервером связан кэш карты: seed и время создания папки мира. */
+    private record Meta(int version, long seed, long created) {}
 
     private static final class Region {
         final ResourceLocation dimension;
@@ -161,7 +174,21 @@ public final class MapCache {
     /** Вход в мир: память этого мира или сервера. */
     public static void open() {
         close();
-        root = Minecraft.getInstance().gameDirectory.toPath().resolve("trailcraft").resolve("maps").resolve(worldId());
+        Minecraft mc = Minecraft.getInstance();
+        MinecraftServer server = mc.getSingleplayerServer();
+        long seed = 0L, worldCreated = 0L;
+        if (server != null) {
+            ServerLevel overworld = server.overworld();
+            seed = overworld == null ? 0L : overworld.getSeed();
+            worldCreated = creationMillis(server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize());
+        }
+        root = mc.gameDirectory.toPath().resolve("trailcraft").resolve("maps").resolve(worldId());
+        // Папка сохранения может достаться от удалённого мира с тем же названием. Не показываем его карту.
+        if (server != null && resetIfWorldChanged(seed, worldCreated)) {
+            clearCache();
+            LOGGER.info("Map cache reset for {}", root);
+        }
+        writeMeta(seed, worldCreated);
     }
 
     /** Выход из мира: дочитать начатое, сохранить изменения и забыть. */
@@ -196,6 +223,12 @@ public final class MapCache {
         return region != null && (region.loading || region.chunks.containsKey(index(cx, cz)));
     }
 
+    /** Есть ли у чанка уже прочитанные данные карты (нужно, чтобы не рисовать сетку на пустых местах). */
+    public static boolean hasChunkData(ResourceLocation dimension, int cx, int cz) {
+        Region region = region(dimension, Math.floorDiv(cx, REGION), Math.floorDiv(cz, REGION));
+        return region != null && !region.loading && region.chunks.containsKey(index(cx, cz));
+    }
+
     /** Цвета чанка (256, по строкам с севера) или null, если чанк не исследован (или регион ещё читается). */
     public static int[] chunk(ResourceLocation dimension, int cx, int cz) {
         Region region = region(dimension, Math.floorDiv(cx, REGION), Math.floorDiv(cz, REGION));
@@ -228,6 +261,105 @@ public final class MapCache {
                     IO.execute(() -> write(file, palette, chunks));
                 }
             }
+        }
+    }
+
+    /**
+     * Мир с тем же именем папки мог быть удалён и создан заново. Тогда старые region-файлы карты
+     * надо выбросить, а не показывать вместо нового мира. Для старых кэшей без метаданных
+     * проверяем время создания папки кэша: у пересозданного мира она новее кэша.
+     */
+    private static boolean resetIfWorldChanged(long seed, long worldCreated) {
+        if (root == null || !Files.isDirectory(root)) {
+            return false;
+        }
+        Meta meta = readMeta();
+        if (meta != null && meta.version == META_VERSION) {
+            if (meta.seed != seed) {
+                return true;
+            }
+            return worldCreated > 0 && meta.created > 0 && Math.abs(meta.created - worldCreated) > 2000L;
+        }
+        if (worldCreated <= 0) {
+            return false;
+        }
+        long rootCreated = creationMillis(root);
+        return rootCreated > 0 && rootCreated + 2000L < worldCreated;
+    }
+
+    private static Meta readMeta() {
+        Path file = root == null ? null : root.resolve(META_FILE);
+        if (file == null || !Files.isRegularFile(file)) {
+            return null;
+        }
+        Properties properties = new Properties();
+        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            properties.load(reader);
+            return new Meta(
+                    Integer.parseInt(properties.getProperty("version", "0")),
+                    Long.parseLong(properties.getProperty("seed", "0")),
+                    Long.parseLong(properties.getProperty("created", "0")));
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static void writeMeta(long seed, long created) {
+        if (root == null) {
+            return;
+        }
+        try {
+            Files.createDirectories(root);
+            Properties properties = new Properties();
+            properties.setProperty("version", Integer.toString(META_VERSION));
+            properties.setProperty("seed", Long.toString(seed));
+            properties.setProperty("created", Long.toString(created));
+            try (Writer writer = Files.newBufferedWriter(root.resolve(META_FILE), StandardCharsets.UTF_8)) {
+                properties.store(writer, "TrailCraft map cache identity");
+            }
+        } catch (IOException e) {
+            LOGGER.warn("Can't write map meta {}", root, e);
+        }
+    }
+
+    private static long creationMillis(Path path) {
+        try {
+            return Files.readAttributes(path, BasicFileAttributes.class).creationTime().toMillis();
+        } catch (IOException e) {
+            return 0L;
+        }
+    }
+
+    private static void clearCache() {
+        DIMENSIONS.clear();
+        LOADING.clear();
+        if (root != null) {
+            try (DirectoryStream<Path> children = Files.newDirectoryStream(root)) {
+                for (Path child : children) {
+                    if (child.getFileName().toString().equals("waypoints.json")) {
+                        continue;
+                    }
+                    deleteRecursively(child);
+                }
+            } catch (IOException e) {
+                LOGGER.warn("Can't clear map cache {}", root, e);
+            }
+        }
+        MapTiles.clear();
+    }
+
+    private static void deleteRecursively(Path path) {
+        try {
+            if (Files.isDirectory(path)) {
+                try (DirectoryStream<Path> children = Files.newDirectoryStream(path)) {
+                    for (Path child : children) {
+                        deleteRecursively(child);
+                    }
+                }
+            }
+            Files.deleteIfExists(path);
+        } catch (IOException e) {
+            LOGGER.warn("Can't delete map cache file {}", path, e);
         }
     }
 
