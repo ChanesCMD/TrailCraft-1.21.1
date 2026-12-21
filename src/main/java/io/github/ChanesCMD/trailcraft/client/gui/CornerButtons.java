@@ -87,11 +87,7 @@ public final class CornerButtons {
         for (int i = 0; i < entries.size(); i++) {
             int x = x(i);
             boolean lit = i == hover || i == active;
-            // Выпуклая кнопка: светлая сверху-слева, тёмная снизу-справа
-            UiDraw.frame(g, x, Y, SIZE, SIZE, 0xFF000000, 0xFF000000, 0xFF000000);
-            g.fill(x + 1, Y + 1, x + SIZE - 1, Y + SIZE - 1, lit ? 0xFFE0E0E0 : 0xFFFFFFFF);
-            g.fill(x + 2, Y + 2, x + SIZE - 1, Y + SIZE - 1, 0xFF555555);
-            g.fill(x + 2, Y + 2, x + SIZE - 2, Y + SIZE - 2, lit ? 0xFFB0B0D8 : UiDraw.PANEL);
+            UiDraw.tabBackground(g, x, Y, SIZE, SIZE, lit);
             icon(g, x + 2, Y + 2, entries.get(i).icon());
         }
         if (hover >= 0) {
@@ -103,7 +99,7 @@ public final class CornerButtons {
         for (int row = 0; row < pattern.length; row++) {
             for (int col = 0; col < pattern[row].length(); col++) {
                 if (pattern[row].charAt(col) == '#') {
-                    g.fill(x + col, y + row, x + col + 1, y + row + 1, 0xFF3A3A3A);
+                    g.fill(x + col, y + row, x + col + 1, y + row + 1, 0xFFFFFFFF);
                 }
             }
         }

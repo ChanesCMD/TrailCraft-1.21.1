@@ -386,10 +386,12 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
         }
         baseY = landSubmenuY();
         g.fill(35, baseY - 1, 109, baseY + 30, 0xCC101010);
-        UiDraw.frame(g, 36, baseY, 72, 13, 0xFF000000, 0xFF777777, 0xFF444444);
+        boolean statesHover = mouseX >= 36 && mouseX <= 108 && mouseY >= baseY && mouseY < baseY + 13;
+        boolean citiesHover = mouseX >= 36 && mouseX <= 108 && mouseY >= baseY + 16 && mouseY < baseY + 29;
+        UiDraw.tabBackground(g, 36, baseY, 72, 13, statesHover);
         g.drawString(font, Component.translatable("gui.trailcraft.land.title.states"),
                 39, baseY + 3, 0xFFFFFFFF, false);
-        UiDraw.frame(g, 36, baseY + 16, 72, 13, 0xFF000000, 0xFF777777, 0xFF444444);
+        UiDraw.tabBackground(g, 36, baseY + 16, 72, 13, citiesHover);
         g.drawString(font, Component.translatable("gui.trailcraft.land.title.cities"),
                 39, baseY + 19, 0xFFFFFFFF, false);
     }

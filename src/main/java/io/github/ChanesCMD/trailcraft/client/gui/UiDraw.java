@@ -1,15 +1,42 @@
 package io.github.ChanesCMD.trailcraft.client.gui;
 
+import io.github.ChanesCMD.trailcraft.TrailCraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-/** Рисование в ванильном стиле без текстур: панели, рамки слотов, кружки-кнопки. */
+/** Рисование в ванильном стиле: панели, рамки слотов, кружки-кнопки и nine-slice-фон вкладок. */
 public final class UiDraw {
     public static final int PANEL = 0xFFC6C6C6;
     public static final int LABEL = 0xFF404040;
     public static final int AMBER = 0xFFF2B233;
     public static final int GREEN = 0xFF55D655;
     public static final int GREY = 0xFF8B8B8B;
+
+    private static final ResourceLocation TAB_NORMAL =
+            ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/tab_normal.png");
+    private static final ResourceLocation TAB_HOVER =
+            ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "textures/gui/tab_hover.png");
+    private static final int TAB_TEXTURE_SIZE = 16, TAB_BORDER = 2;
+
+    /**
+     * Фон вкладки/плашки: nine-slice из 16×16 текстуры с рамкой 2 px.
+     * Обычный — тёмно-серый с чёрной рамкой, наведение — чуть светлее с белой рамкой.
+     */
+    public static void tabBackground(GuiGraphics g, int x, int y, int w, int h, boolean hover) {
+        ResourceLocation tex = hover ? TAB_HOVER : TAB_NORMAL;
+        int b = TAB_BORDER;
+        int t = TAB_TEXTURE_SIZE;
+        g.blit(tex, x, y, 0, 0, b, b, t, t);
+        g.blit(tex, x + b, y, b, 0, w - 2 * b, b, t, t);
+        g.blit(tex, x + w - b, y, t - b, 0, b, b, t, t);
+        g.blit(tex, x, y + b, 0, b, b, h - 2 * b, t, t);
+        g.blit(tex, x + b, y + b, b, b, w - 2 * b, h - 2 * b, t, t);
+        g.blit(tex, x + w - b, y + b, t - b, b, b, h - 2 * b, t, t);
+        g.blit(tex, x, y + h - b, 0, t - b, b, b, t, t);
+        g.blit(tex, x + b, y + h - b, b, t - b, w - 2 * b, b, t, t);
+        g.blit(tex, x + w - b, y + h - b, t - b, t - b, b, b, t, t);
+    }
 
     /** Панель: чёрный контур, белый блик сверху-слева, #555555 снизу-справа. */
     public static void panel(GuiGraphics g, int x, int y, int w, int h) {
