@@ -1,6 +1,7 @@
 package io.github.ChanesCMD.trailcraft.water;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
+import io.github.ChanesCMD.trailcraft.climate.ClimateEvents;
 import io.github.ChanesCMD.trailcraft.init.ModAttachments;
 import io.github.ChanesCMD.trailcraft.init.ModEffects;
 import io.github.ChanesCMD.trailcraft.inventory.BeltHandler;
@@ -107,6 +108,7 @@ public class WaterEvents {
             if (salty) {
                 saltThirst(player);
             }
+            refresh(player);
         } else {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL,
                     player.getSoundSource(), 1f, 1f);
@@ -129,7 +131,14 @@ public class WaterEvents {
         if (salty) {
             saltThirst(player);
         }
+        refresh(player);
         return true;
+    }
+
+    private static void refresh(ServerPlayer player) {
+        if (ClimateEvents.felt(player) > ClimateEvents.REFRESHMENT_THRESHOLD) {
+            player.addEffect(new MobEffectInstance(ModEffects.REFRESHMENT, ClimateEvents.REFRESHMENT_DURATION));
+        }
     }
 
     private static void saltThirst(ServerPlayer player) {
@@ -155,6 +164,7 @@ public class WaterEvents {
         if (salty) {
             saltThirst(player);
         }
+        refresh(player);
     }
 
     /** Вылить всю воду из фляги на поясе (в никуда). */

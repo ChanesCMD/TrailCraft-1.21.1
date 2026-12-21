@@ -140,11 +140,11 @@ public class TrailHud {
                 lines.add(Component.literal(date.time()));
             }
         }
-        // температура воздуха с огнём рядом (без одежды) — раз в секунду; переход плавный
+        // температура воздуха с огнём рядом (без одежды) и с учётом охлаждения — раз в секунду; переход плавный
         if (temperatureTick < 0 || Math.abs(player.tickCount - temperatureTick) >= 20) {
             temperatureTick = player.tickCount;
             temperatureTarget = Climate.air(player.level(), player.blockPosition())
-                    + Climate.heat(player.level(), player.blockPosition());
+                    + Climate.heat(player.level(), player.blockPosition()) - ClimateEvents.cooling(player);
             if (Float.isNaN(shownTemperature)) {
                 shownTemperature = temperatureTarget;
             }

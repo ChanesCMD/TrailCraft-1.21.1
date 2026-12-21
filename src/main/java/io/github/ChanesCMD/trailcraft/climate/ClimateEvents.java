@@ -2,6 +2,7 @@ package io.github.ChanesCMD.trailcraft.climate;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
 import io.github.ChanesCMD.trailcraft.init.ModAttachments;
+import io.github.ChanesCMD.trailcraft.init.ModEffects;
 import io.github.ChanesCMD.trailcraft.inventory.PlayerSlots;
 import io.github.ChanesCMD.trailcraft.item.WarmClothingItem;
 import net.minecraft.ChatFormatting;
@@ -37,18 +38,35 @@ public final class ClimateEvents {
     public static final float DEGREES_PER_RATE = 8f;
     /** Прыжок во время спринта греет на 2 °C. */
     public static final float SPRINT_JUMP_HEAT = 2f;
+    /** Погружение в воду снижает ощущаемую температуру на 10 °C. */
+    public static final float WATER_COOLING = 10f;
+    /** «Освежение» после глотка воды снижает ощущаемую температуру ещё на 5 °C. */
+    public static final float REFRESHMENT_COOLING = 5f;
+    /** Освежение даётся, только если ощущаемая температура выше этого порога. */
+    public static final float REFRESHMENT_THRESHOLD = 28f;
+    /** Длительность эффекта освежения: 2 минуты. */
+    public static final int REFRESHMENT_DURATION = 2400;
 
     /** Недостаток тепла у игрока (°C), пересчитывается раз в секунду. */
     private static final Map<Player, Float> DEFICIT = new WeakHashMap<>();
 
     private ClimateEvents() {}
 
-    /** Ощущаемая игроком температура: воздух, огонь рядом, одежда. */
+    /** Ощущаемая игроком температура: воздух, огонь рядом, одежда, минус охлаждение водой и освежением. */
     public static float felt(Player player) {
         Level level = player.level();
         float activity = player.isSprinting() && !player.onGround() ? SPRINT_JUMP_HEAT : 0f;
         return Climate.air(level, player.blockPosition()) + Climate.heat(level, player.blockPosition())
-                + insulation(player) + activity;
+                + insulation(player) + activity - cooling(player);
+    }
+
+    /** На сколько градусов сейчас охлаждают вода и эффект освежения. */
+    public static float cooling(Player player) {
+        float cooling = player.isInWater() ? WATER_COOLING : 0f;
+        if (player.hasEffect(ModEffects.REFRESHMENT)) {
+            cooling += REFRESHMENT_COOLING;
+        }
+        return cooling;
     }
 
     /** Сколько градусов тепла даёт одежда в слотах «Тепло». */
