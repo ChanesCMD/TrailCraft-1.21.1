@@ -1615,5 +1615,10 @@
   "tooltip.trailcraft.item_hot": "Hot — handle with tongs only",
   "gui.trailcraft.hot_tongs": "Too hot! Use tongs",
   "gui.trailcraft.jug.mold_mismatch": "This mold doesn't accept this metal",
-  "gui.trailcraft.inventory_full": "Inventory full — the casting dropped on the ground"
+  "gui.trailcraft.inventory_full": "Inventory full — the casting dropped on the ground",
+  "block.trailcraft.experimental_tree_trunk": "Experimental Trunk",
+  "block.trailcraft.experimental_tree_branch": "Experimental Branch",
+  "block.trailcraft.experimental_tree_twig": "Experimental Twig",
+  "block.trailcraft.experimental_tree_leaves": "Experimental Tree Leaves",
+  "block.trailcraft.experimental_tree_sapling": "Experimental Tree Sapling"
 }

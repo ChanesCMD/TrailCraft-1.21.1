@@ -24,6 +24,7 @@ import io.github.ChanesCMD.trailcraft.init.ModParticles;
 import io.github.ChanesCMD.trailcraft.init.ModSmelting;
 import io.github.ChanesCMD.trailcraft.init.ModBees;
 import io.github.ChanesCMD.trailcraft.init.ModFluids;
+import io.github.ChanesCMD.trailcraft.init.ModTestTree;
 import io.github.ChanesCMD.trailcraft.init.ModTools;
 import io.github.ChanesCMD.trailcraft.init.ModWood;
 import io.github.ChanesCMD.trailcraft.loot.ReplaceItemModifier;
@@ -38,6 +39,8 @@ public class TrailCraft {
         ModWood.init();
         // Сундуки по породам — после деревьев (init/ModChests)
         ModChests.init();
+        // Экспериментальное дерево (init/ModTestTree)
+        ModTestTree.init();
         // Инструменты регистрируются в статическом блоке ModTools
         ModTools.init();
         // Руды, слитки и шихта регистрируются в статическом блоке ModOres

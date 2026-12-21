@@ -1,0 +1,43 @@
+{
+  "variants": {
+    "thickness=4": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_4"
+    },
+    "thickness=5": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_5"
+    },
+    "thickness=6": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_6"
+    },
+    "thickness=7": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_7"
+    },
+    "thickness=8": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_8"
+    },
+    "thickness=9": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_9"
+    },
+    "thickness=10": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_10"
+    },
+    "thickness=11": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_11"
+    },
+    "thickness=12": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_12"
+    },
+    "thickness=13": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_13"
+    },
+    "thickness=14": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_14"
+    },
+    "thickness=15": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_15"
+    },
+    "thickness=16": {
+      "model": "trailcraft:block/experimental_tree_trunk/thickness_16"
+    }
+  }
+}

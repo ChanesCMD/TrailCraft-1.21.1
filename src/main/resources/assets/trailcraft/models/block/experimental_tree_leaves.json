@@ -1,0 +1,8 @@
+{
+  "parent": "trailcraft:block/leaves_with_cross",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "all": "trailcraft:block/oak_leaves",
+    "overlay": "trailcraft:block/oak_leaves_overlay"
+  }
+}

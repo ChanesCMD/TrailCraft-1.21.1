@@ -1615,5 +1615,10 @@
   "tooltip.trailcraft.item_hot": "Горячее — держать только щипцами",
   "gui.trailcraft.hot_tongs": "Горячо! Нужны щипцы",
   "gui.trailcraft.jug.mold_mismatch": "Эта форма не принимает этот металл",
-  "gui.trailcraft.inventory_full": "Инвентарь полон — отливка выпала на землю"
+  "gui.trailcraft.inventory_full": "Инвентарь полон — отливка выпала на землю",
+  "block.trailcraft.experimental_tree_trunk": "Экспериментальный ствол",
+  "block.trailcraft.experimental_tree_branch": "Экспериментальная ветвь",
+  "block.trailcraft.experimental_tree_twig": "Экспериментальная веточка",
+  "block.trailcraft.experimental_tree_leaves": "Листва экспериментального дерева",
+  "block.trailcraft.experimental_tree_sapling": "Саженец экспериментального дерева"
 }

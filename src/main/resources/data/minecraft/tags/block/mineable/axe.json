@@ -422,6 +422,9 @@
     "trailcraft:log_pile",
     "trailcraft:cellar_wall_wood",
     "trailcraft:cellar_door",
-    "trailcraft:cellar_shelf"
+    "trailcraft:cellar_shelf",
+    "trailcraft:experimental_tree_trunk",
+    "trailcraft:experimental_tree_branch",
+    "trailcraft:experimental_tree_twig"
   ]
 }

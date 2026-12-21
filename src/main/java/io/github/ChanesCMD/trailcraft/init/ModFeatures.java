@@ -4,6 +4,7 @@ import io.github.ChanesCMD.trailcraft.TrailCraft;
 import io.github.ChanesCMD.trailcraft.worldgen.BiomeSoilProvider;
 import io.github.ChanesCMD.trailcraft.worldgen.CocoaPodFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.ColumbineFeature;
+import io.github.ChanesCMD.trailcraft.worldgen.ExperimentalTreeFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.FallenBranchFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.HighDenseGrassFeature;
 import io.github.ChanesCMD.trailcraft.worldgen.JungleGrassDistributionFeature;
@@ -62,6 +63,10 @@ public final class ModFeatures {
 
     public static final DeferredHolder<Feature<?>, Feature<TrailTreeConfig>> TRAIL_TREE =
             FEATURES.register("trail_tree", TrailTreeFeature::new);
+
+    /** Экспериментальное дерево из собственного саженца: сужающийся ствол и ветви, без стадий роста. */
+    public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> EXPERIMENTAL_TREE =
+            FEATURES.register("experimental_tree", ExperimentalTreeFeature::new);
 
     /** Провайдеры блоков для генерации: земля под азалией — по почве биома (worldgen/BiomeSoilProvider). */
     public static final DeferredRegister<BlockStateProviderType<?>> STATE_PROVIDERS =

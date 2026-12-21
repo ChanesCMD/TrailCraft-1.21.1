@@ -252,6 +252,7 @@ public class ModCreativeTabs {
                                 output.accept(item);
                             }
                         }
+                        ModTestTree.ITEMS.forEach(output::accept);
                     }).build());
 
     /** Руды (каждая во всех своих породах), то, что с них падает, уголь, шихта, порошок гематита и слитки. */
