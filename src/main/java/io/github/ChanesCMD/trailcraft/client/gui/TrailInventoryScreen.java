@@ -366,9 +366,11 @@ public class TrailInventoryScreen extends AbstractContainerScreen<TrailInventory
     private void renderLandSubmenu(GuiGraphics g, int mouseX, int mouseY) {
         boolean claimsHover = CornerButtons.isClaims(CornerButtons.hovered(cornerButtons, mouseX, mouseY));
         int baseY = landSubmenuY();
+        // Одна непрерывная область от флажка до низа «Городов»: промежутки между плашками и флажком
+        // тоже держат подменю открытым. Открыть его одна эта область не может — только наведение на флажок.
         boolean subHover = mouseX >= 36 && mouseX <= 108
-                && ((mouseY >= baseY && mouseY <= baseY + 13)
-                || (mouseY >= baseY + 16 && mouseY <= baseY + 29));
+                && mouseY >= CornerButtons.Y + CornerButtons.SIZE
+                && mouseY <= baseY + 29;
         // Открываем только с флажка. На пустое место под ним наводиться бесполезно; если подменю уже открыто,
         // пункты держат его, пока курсор на них. Немного плавного закрытия нужно, чтобы перескочить зазор.
         if (claimsHover) {
