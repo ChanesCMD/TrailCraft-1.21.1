@@ -12,6 +12,8 @@ import java.util.List;
 
 /** Границы государств, городов и приватов для карты. kind: 0 — государство, 1 — город, 2 — приват. */
 public record LandMapPayload(List<Area> areas) implements CustomPacketPayload {
+    public static final int KIND_STATE = 0, KIND_CITY = 1, KIND_CLAIM = 2;
+
     /** group — UUID объекта, чтобы одинаковые имена в разных местах не сливались. */
     public record Area(int kind, int minX, int minZ, int maxX, int maxZ, String label, int color,
                        String group, boolean enclave) {}

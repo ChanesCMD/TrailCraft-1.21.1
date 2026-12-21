@@ -31,6 +31,18 @@ public final class State {
         this.members.add(sovereign);
     }
 
+    /** Касается ли клетка государства клетки cell (по стороне или углу). */
+    public boolean touches(LandCell cell) {
+        for (LandCell existing : cells) {
+            int dx = Math.abs(existing.x - cell.x);
+            int dz = Math.abs(existing.z - cell.z);
+            if (Math.max(dx, dz) <= 1) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Главная связанная часть: от столицы, иначе от первой клетки. */
     public Set<LandCell> mainComponent() {
         LandCell start = capital != null && cells.contains(capital) ? capital : cells.stream().findFirst().orElse(null);

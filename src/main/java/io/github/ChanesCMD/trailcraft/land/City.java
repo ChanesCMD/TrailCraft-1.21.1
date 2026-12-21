@@ -7,6 +7,8 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class City {
+    /** Больше этого числа чанков город не расширяется. */
+    public static final int MAX_CHUNKS = 36;
     public UUID id;
     public Map<String, Boolean> flags = new HashMap<>();
     public UUID stateId;

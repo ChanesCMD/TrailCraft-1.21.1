@@ -221,9 +221,8 @@ public final class LandCommand {
         if (data.stateAtCell(cell) != null) return 0;
         Set<LandCell> main = state.mainComponent();
         if (main.isEmpty()) return 0;
-        for (LandCell existing : state.cells) {
-            int dx = Math.abs(existing.x - cell.x), dz = Math.abs(existing.z - cell.z);
-            if (Math.max(dx, dz) <= 1) {
+        for (State other : data.states) {
+            if (other.touches(cell)) {
                 ctx.getSource().sendFailure(Component.translatable("commands.trailcraft.land.state.enclave_touch"));
                 return 0;
             }
@@ -345,7 +344,7 @@ public final class LandCommand {
             }
         }
         if (city == null) return 0;
-        if (city.chunks.size() >= 36 || data.cityAtChunk(chunk.x, chunk.z) != null) return 0;
+        if (city.chunks.size() >= City.MAX_CHUNKS || data.cityAtChunk(chunk.x, chunk.z) != null) return 0;
         State state = data.stateById(city.stateId);
         BlockPos center = player.blockPosition();
         if (state == null || data.stateAtCell(LandCell.of(center.getX(), center.getZ())) != state) return 0;

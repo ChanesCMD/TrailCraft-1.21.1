@@ -9,12 +9,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import io.github.ChanesCMD.trailcraft.client.map.Waypoints.Waypoint;
+import io.github.ChanesCMD.trailcraft.land.LandActionPayload;
+import io.github.ChanesCMD.trailcraft.land.LandCell;
+import io.github.ChanesCMD.trailcraft.land.LandMapPayload;
 import io.github.ChanesCMD.trailcraft.map.MapTeleport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -46,6 +50,9 @@ public class MapScreen extends Screen {
     /** Контекстное меню (ПКМ): пункт без действия — заголовок. Пока оно открыто, список не пуст. */
     private final List<MenuItem> menu = new ArrayList<>();
     private int menuX, menuY, menuW;
+    /** Точка, по которой открыто меню, и какие клетки/чанки оно подсвечивает. */
+    private int menuBx, menuBz;
+    private boolean menuCityTarget, menuStateTarget;
 
     private record MenuItem(Component label, @Nullable Runnable action) {}
 
@@ -105,6 +112,7 @@ public class MapScreen extends Screen {
         MapGrid.drawLandmarks(g, 0, BAR_H, width, mapHeight(), centerX, centerZ, zoom, 0,
                 new double[]{border.getMinX(), border.getMinZ(), border.getMaxX(), border.getMaxZ()},
                 spawn.getX(), spawn.getZ());
+        drawMenuTargets(g);
         double midX = width / 2.0, midY = BAR_H + mapHeight() / 2.0;
         ResourceLocation dimension = player.level().dimension().location();
         Waypoint hovered = menu.isEmpty() ? waypointAt(dimension, mouseX, mouseY) : null;
@@ -168,6 +176,7 @@ public class MapScreen extends Screen {
         }
         Component hint = Component.translatable("gui.trailcraft.map.hint");
         g.drawString(font, hint, width - 8 - font.width(hint), height - 14, 0xFFC0C0C0, true);
+        drawNotice(g);
 
         if (!menu.isEmpty()) {
             renderMenu(g, mouseX, mouseY);
@@ -210,6 +219,55 @@ public class MapScreen extends Screen {
         return (int) Math.round(BAR_H + mapHeight() / 2.0 + (worldZ - centerZ) * zoom);
     }
 
+    /** Подсветка чанка города и клетки государства 9×9 под точкой, по которой открыто ПКМ-меню. */
+    private void drawMenuTargets(GuiGraphics g) {
+        if (menu.isEmpty() || !(menuCityTarget || menuStateTarget)) {
+            return;
+        }
+        g.enableScissor(0, BAR_H, width, height);
+        int thickness = Math.max(1, Math.round(1f / zoom));
+        if (menuStateTarget) {
+            int x0 = Math.floorDiv(menuBx, LandCell.SIZE) * LandCell.SIZE;
+            int z0 = Math.floorDiv(menuBz, LandCell.SIZE) * LandCell.SIZE;
+            drawTargetBox(g, x0, z0, x0 + LandCell.SIZE, z0 + LandCell.SIZE,
+                    0x18FFD700, 0xCCFFD700, thickness);
+        }
+        if (menuCityTarget) {
+            int x0 = Math.floorDiv(menuBx, 16) * 16;
+            int z0 = Math.floorDiv(menuBz, 16) * 16;
+            drawTargetBox(g, x0, z0, x0 + 16, z0 + 16, 0x2200AAFF, 0xCC00AAFF, thickness);
+        }
+        g.disableScissor();
+    }
+
+    private void drawTargetBox(GuiGraphics g, int x0, int z0, int x1, int z1,
+                               int fillColor, int lineColor, int thickness) {
+        int sx0 = Math.min(screenX(x0), screenX(x1));
+        int sx1 = Math.max(screenX(x0), screenX(x1));
+        int sz0 = Math.min(screenY(z0), screenY(z1));
+        int sz1 = Math.max(screenY(z0), screenY(z1));
+        if (sx1 <= sx0 || sz1 <= sz0) {
+            return;
+        }
+        g.fill(sx0, sz0, sx1, sz1, fillColor);
+        g.fill(sx0, sz0, sx1, sz0 + thickness, lineColor);
+        g.fill(sx0, sz1 - thickness, sx1, sz1, lineColor);
+        g.fill(sx0, sz0, sx0 + thickness, sz1, lineColor);
+        g.fill(sx1 - thickness, sz0, sx1, sz1, lineColor);
+    }
+
+    private void drawNotice(GuiGraphics g) {
+        if (!ClientLandNotice.visible()) {
+            return;
+        }
+        Component text = Component.translatable(ClientLandNotice.key());
+        int textWidth = font.width(text);
+        int x = (width - textWidth) / 2;
+        int y = BAR_H + 6;
+        g.fill(x - 4, y - 2, x + textWidth + 4, y + 10, 0xB0000000);
+        g.drawString(font, text, x, y, ClientLandNotice.success() ? 0xFF80FF80 : 0xFFFF8080, true);
+    }
+
     /** Ближайшая к курсору путевая точка в пределах 6 px или null. */
     @Nullable
     private Waypoint waypointAt(ResourceLocation dimension, double mouseX, double mouseY) {
@@ -243,13 +301,15 @@ public class MapScreen extends Screen {
         g.drawString(font, waypoint.name(), sx + 7, sy - 4, hovered ? 0xFFFFFF55 : 0xFFFFFFFF, true);
     }
 
-    /** Открывает меню в точке экрана: у путевой точки — изменить, удалить, телепорт; на пустом месте — добавить метку, телепорт. */
+    /** Открывает меню в точке экрана: путевые точки, клейм городов и государств. */
     private void openMenu(double mouseX, double mouseY) {
         Player player = minecraft.player;
         if (player == null) {
             return;
         }
         ResourceLocation dimension = player.level().dimension().location();
+        int bx = Mth.floor(centerX + (mouseX - width / 2.0) / zoom);
+        int bz = Mth.floor(centerZ + (mouseY - (BAR_H + mapHeight() / 2.0)) / zoom);
         Waypoint waypoint = waypointAt(dimension, mouseX, mouseY);
         boolean admin = player.hasPermissions(2);
         menu.clear();
@@ -262,7 +322,6 @@ public class MapScreen extends Screen {
                 menu.add(new MenuItem(Component.translatable("gui.trailcraft.map.menu.teleport"), () -> teleport(waypoint.x(), waypoint.z())));
             }
         } else {
-            int bx = Mth.floor(centerX + (mouseX - width / 2.0) / zoom), bz = Mth.floor(centerZ + (mouseY - (BAR_H + mapHeight() / 2.0)) / zoom);
             BlockPos surface = MapSampler.surfaceAt(player.level(), bx, bz);
             Waypoint fresh = new Waypoint(Component.translatable("gui.trailcraft.waypoint.default", Waypoints.count() + 1).getString(),
                     dimension, bx, surface != null ? surface.getY() + 1 : player.getBlockY(), bz,
@@ -274,12 +333,57 @@ public class MapScreen extends Screen {
                 menu.add(new MenuItem(Component.translatable("gui.trailcraft.map.menu.teleport"), () -> teleport(bx, bz)));
             }
         }
+        appendLandMenu(player, bx, bz);
         menuW = 12;
         for (MenuItem item : menu) {
             menuW = Math.max(menuW, font.width(item.label()) + 12);
         }
         menuX = Mth.clamp((int) mouseX, 2, Math.max(2, width - menuW - 2));
         menuY = Mth.clamp((int) mouseY, BAR_H, Math.max(BAR_H, height - menu.size() * ITEM_H - 6));
+    }
+
+    /** Пункты клейма в текущее ПКМ-меню: город — чанк, государство — клетка 9×9. */
+    private void appendLandMenu(Player player, int bx, int bz) {
+        menuCityTarget = false;
+        menuStateTarget = false;
+        menuBx = bx;
+        menuBz = bz;
+        if (player.level().dimension() != Level.OVERWORLD) {
+            return;
+        }
+        List<MenuItem> land = new ArrayList<>();
+        LandMapPayload.Area city = ClientLandMap.areaAt(LandMapPayload.KIND_CITY, bx, bz);
+        if (city == null) {
+            if (ClientLandRoles.hasCityRole()) {
+                land.add(new MenuItem(Component.translatable("gui.trailcraft.map.land.city.claim"),
+                        () -> sendLandAction(LandActionPayload.KIND_CITY, true, bx, bz)));
+                menuCityTarget = true;
+            }
+        } else if (ClientLandRoles.isCityLeader(city.group())) {
+            land.add(new MenuItem(Component.translatable("gui.trailcraft.map.land.city.unclaim"),
+                    () -> sendLandAction(LandActionPayload.KIND_CITY, false, bx, bz)));
+            menuCityTarget = true;
+        }
+        LandMapPayload.Area state = ClientLandMap.areaAt(LandMapPayload.KIND_STATE, bx, bz);
+        if (state == null) {
+            if (ClientLandRoles.canClaimState()) {
+                land.add(new MenuItem(Component.translatable("gui.trailcraft.map.land.state.claim"),
+                        () -> sendLandAction(LandActionPayload.KIND_STATE, true, bx, bz)));
+                menuStateTarget = true;
+            }
+        } else if (ClientLandRoles.isStateLeader(state.group())) {
+            land.add(new MenuItem(Component.translatable("gui.trailcraft.map.land.state.unclaim"),
+                    () -> sendLandAction(LandActionPayload.KIND_STATE, false, bx, bz)));
+            menuStateTarget = true;
+        }
+        if (!land.isEmpty()) {
+            menu.add(new MenuItem(Component.translatable("gui.trailcraft.map.land.header"), null));
+            menu.addAll(land);
+        }
+    }
+
+    private void sendLandAction(int kind, boolean claim, int bx, int bz) {
+        PacketDistributor.sendToServer(new LandActionPayload(kind, claim, bx, bz));
     }
 
     /** Сервер сам проверит права и подберёт высоту; карта закрывается. */

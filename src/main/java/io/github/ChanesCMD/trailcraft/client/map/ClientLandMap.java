@@ -16,5 +16,16 @@ public final class ClientLandMap {
         return areas;
     }
 
+    /** Область данного вида под точкой или null. */
+    public static LandMapPayload.Area areaAt(int kind, int x, int z) {
+        for (LandMapPayload.Area area : areas) {
+            if (area.kind() == kind && x >= area.minX() && x <= area.maxX()
+                    && z >= area.minZ() && z <= area.maxZ()) {
+                return area;
+            }
+        }
+        return null;
+    }
+
     private ClientLandMap() {}
 }
