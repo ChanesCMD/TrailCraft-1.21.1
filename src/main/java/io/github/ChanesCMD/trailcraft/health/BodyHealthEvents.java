@@ -374,7 +374,7 @@ public final class BodyHealthEvents {
         boolean head = affected(temperatures[0], heat);
         boolean torsoArms = affected(temperatures[1], heat);
         boolean legs = affected(temperatures[2], heat) || affected(temperatures[3], heat);
-        boolean torsoAllowed = torsoArms && (heat || lowLimbs(data) >= 2);
+        boolean torsoAllowed = torsoArms && (heat || lowLimbs(data) >= 1);
         float body = 0f;
         boolean partDamaged = false;
         if (head) {
