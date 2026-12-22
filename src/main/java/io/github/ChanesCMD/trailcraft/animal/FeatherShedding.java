@@ -82,7 +82,8 @@ public final class FeatherShedding {
             return false;
         }
         BlockState feather = ModBlocks.FEATHER.get().defaultBlockState()
-                .setValue(FeatherBlock.VARIANT, level.getRandom().nextInt(6));
+                .setValue(FeatherBlock.VARIANT, level.getRandom().nextInt(6))
+                .setValue(FeatherBlock.ROTATION, level.getRandom().nextInt(4));
         if (target.snowLayers() > 0) {
             feather = feather.setValue(SnowCover.SNOW, target.snowLayers());
         }

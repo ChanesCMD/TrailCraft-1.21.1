@@ -1,9 +1,6 @@
 {
   "variants": {
-    "waterlogged=false": {
-      "model": "trailcraft:block/hydrilla"
-    },
-    "waterlogged=true": {
+    "": {
       "model": "trailcraft:block/hydrilla"
     }
   }

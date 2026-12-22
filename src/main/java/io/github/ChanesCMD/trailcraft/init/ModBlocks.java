@@ -44,6 +44,7 @@ import io.github.ChanesCMD.trailcraft.block.GrassPlantBlock;
 import io.github.ChanesCMD.trailcraft.block.CattailBlock;
 import io.github.ChanesCMD.trailcraft.block.ColumbineBlock;
 import io.github.ChanesCMD.trailcraft.block.HydrillaBlock;
+import io.github.ChanesCMD.trailcraft.block.HydrillaPlantBlock;
 import io.github.ChanesCMD.trailcraft.block.PlantPetalsBlock;
 import io.github.ChanesCMD.trailcraft.block.StoneAnvilBlock;
 import io.github.ChanesCMD.trailcraft.block.CellarShelfBlock;
@@ -527,9 +528,14 @@ public class ModBlocks {
     public static final DeferredBlock<Block> SPURGE = BLOCKS.registerBlock("spurge",
             PlantPetalsBlock::new, wildPlantProps().sound(SoundType.PINK_PETALS));
 
-    /** Гидралла — подводное растение пресных водоёмов. */
+    /** Гидралла — подводное растение пресных водоёмов; верхняя голова, как у ламинарии. */
     public static final DeferredBlock<Block> HYDRALLA = BLOCKS.registerBlock("hydrilla", HydrillaBlock::new,
             wildPlantProps().sound(SoundType.WET_GRASS));
+    /** Стебель гидраллы; без предмета, растёт под головой. */
+    public static final DeferredBlock<HydrillaPlantBlock> HYDRALLA_PLANT =
+            BLOCKS.registerBlock("hydrilla_plant", HydrillaPlantBlock::new,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable().noCollission().instabreak()
+                            .sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY));
 
     /** Каменная наковальня: получается ударом каменного молотка по породе. */
     public static final DeferredBlock<Block> STONE_ANVIL = BLOCKS.registerBlock("stone_anvil", StoneAnvilBlock::new,

@@ -46,7 +46,7 @@ public final class Water {
     public static final TagKey<Fluid> SEA_WATER_FLUID = TagKey.create(Registries.FLUID,
             ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "sea_water"));
     /** На сколько морская вода светлее цвета воды биома (доля белого, 0..1). */
-    public static final float SEA_WATER_LIGHTEN = 0.12f;
+    public static final float SEA_WATER_LIGHTEN = 0.16f;
     /**
      * Ширина смешивания цвета воды на границе биомов, блоков. Ваниль смешивает воду в радиусе настройки
      * biomeBlendRadius (обычно 2, то есть 5×5 блоков); для воды берём не меньше этого значения, чтобы море и

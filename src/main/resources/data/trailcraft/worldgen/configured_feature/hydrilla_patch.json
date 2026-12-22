@@ -13,6 +13,7 @@
             "state": {
               "Name": "trailcraft:hydrilla",
               "Properties": {
+                "age": "0",
                 "waterlogged": "true"
               }
             }

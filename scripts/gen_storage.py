@@ -180,9 +180,9 @@ def barrel(client):
             img.save(os.path.join(TEX, "block", f"{name}_{part}.png"))
             if part == "side":
                 previews.append(img)
-        write(f"assets/{NS}/models/block/{name}.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {
-            "top": f"{NS}:block/{name}_top", "side": f"{NS}:block/{name}_side", "bottom": f"{NS}:block/{name}_bottom"}})
-        write(f"assets/{NS}/blockstates/{name}.json", {"variants": {"": {"model": f"{NS}:block/{name}"}}})
+        # Геометрия бочек (закрытая/открытая, лёжа с краником) и multipart-блокстейт лежат в
+        # assets/trailcraft/models/block/*_barrel*.json и blockstates/*_barrel*.json и правятся
+        # вручную: скрипт их не перезаписывает, иначе потеряются open/краник и facing/open.
         write(f"assets/{NS}/models/item/{name}.json", {"parent": f"{NS}:block/{name}"})
         write(f"data/{NS}/loot_table/blocks/{name}.json", {
             "type": "minecraft:block", "random_sequence": f"{NS}:blocks/{name}",

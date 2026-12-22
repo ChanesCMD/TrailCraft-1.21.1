@@ -1622,6 +1622,7 @@
   "block.trailcraft.pearlwort": "Мшанка",
   "block.trailcraft.spurge": "Молочай",
   "block.trailcraft.hydrilla": "Гидралла",
+  "block.trailcraft.hydrilla_plant": "Стебель гидраллы",
   "item.trailcraft.tongs": "Щипцы",
   "tooltip.trailcraft.tongs": "Держите в другой руке, чтобы брать горячие формы и заготовки; хватает на 5 минут",
   "tooltip.trailcraft.item_heat": "Температура: %s °C",

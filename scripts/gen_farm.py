@@ -295,8 +295,11 @@ def models():
             item_model(plant, f"{NS}:item/{plant}")
         elif plant in WATER_PLANTS:
             cross(plant)
-            blockstate(plant, {"waterlogged=false": plant, "waterlogged=true": plant})
+            blockstate(plant, {"": plant})
             item_model(plant, f"{NS}:item/{plant}")
+            if plant == "hydrilla":
+                cross("hydrilla_plant")
+                blockstate("hydrilla_plant", {"": "hydrilla_plant"})
         elif plant == "cattail":
             tinted_cross("cattail_bottom", overlay=False)
             tinted_cross("cattail_top")
@@ -403,6 +406,8 @@ def loot():
                 }])
             else:
                 loot_table(plant, [pool(f"{NS}:{plant}")])
+    # стебель гидраллы тоже отдаёт саму гидраллу
+    loot_table("hydrilla_plant", [pool(f"{NS}:hydrilla")])
     # двойные растения — только с нижней половины (верхнюю ломают — нижняя ломается следом и даёт лут)
     lower = state_is("wild_jute", half="lower")
     loot_table("wild_jute", [pool(f"{NS}:jute", [count(1, 2)], [lower]), pool(f"{NS}:jute_seeds", [], [lower])])
@@ -480,7 +485,7 @@ def worldgen():
             # Рогоз ставится у поверхности, гидралла — на дно; оба только в пресной воде.
             state = ({"Name": f"{NS}:cattail", "Properties": {"half": "lower", "waterlogged": "true"}}
                      if plant == "cattail" else
-                     {"Name": f"{NS}:{plant}", "Properties": {"waterlogged": "true"}})
+                     {"Name": f"{NS}:{plant}", "Properties": {"age": "0", "waterlogged": "true"}})
             configured = {
                 "type": "minecraft:random_patch",
                 "config": {

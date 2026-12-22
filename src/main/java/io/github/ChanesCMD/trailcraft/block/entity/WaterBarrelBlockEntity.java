@@ -1,5 +1,6 @@
 package io.github.ChanesCMD.trailcraft.block.entity;
 
+import io.github.ChanesCMD.trailcraft.block.WaterBarrelBlock;
 import io.github.ChanesCMD.trailcraft.init.ModBlockEntities;
 import io.github.ChanesCMD.trailcraft.init.ModComponents;
 import io.github.ChanesCMD.trailcraft.init.ModFluids;
@@ -21,6 +22,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.sounds.SoundEvents;
@@ -52,6 +54,7 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
     public static final int EMPTY = 0, FRESH = 1, SALTY = 2, TANNIN = 3;
 
     private boolean sealed;
+    private Boolean pendingOpen;
     private int soak;
     /** Шкуры (только выскобленные, до MAX_HIDES) и готовая кожа. */
     public final ItemStackHandler items = new ItemStackHandler(2) {
@@ -186,11 +189,17 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
     /** Открыть или запечатать бочку (кнопка в окне); звук — как у ванильной бочки. */
     public void toggleSealed() {
         sealed = !sealed;
-        changed();
-        if (level != null && !level.isClientSide) {
-            level.playSound(null, worldPosition, sealed ? SoundEvents.BARREL_CLOSE : SoundEvents.BARREL_OPEN,
-                    SoundSource.BLOCKS, 1.0f, 1.0f);
+        if (level != null) {
+            BlockState state = getBlockState();
+            if (state.hasProperty(WaterBarrelBlock.OPEN)) {
+                level.setBlock(worldPosition, state.setValue(WaterBarrelBlock.OPEN, !sealed), Block.UPDATE_ALL);
+            }
+            if (!level.isClientSide) {
+                level.playSound(null, worldPosition, sealed ? SoundEvents.BARREL_CLOSE : SoundEvents.BARREL_OPEN,
+                        SoundSource.BLOCKS, 1.0f, 1.0f);
+            }
         }
+        changed();
     }
 
     public int hides() {
@@ -247,6 +256,13 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, WaterBarrelBlockEntity barrel) {
+        if (barrel.pendingOpen != null) {
+            BlockState current = level.getBlockState(pos);
+            if (current.hasProperty(WaterBarrelBlock.OPEN) && current.getValue(WaterBarrelBlock.OPEN) != barrel.pendingOpen) {
+                level.setBlock(pos, current.setValue(WaterBarrelBlock.OPEN, barrel.pendingOpen), Block.UPDATE_ALL);
+            }
+            barrel.pendingOpen = null;
+        }
         // Дождь набирается только в открытую бочку; запечатанная закрыта.
         if (!barrel.sealed && level.getGameTime() % RAIN_INTERVAL == 0 && level.isRainingAt(pos.above()) && barrel.tannin() == 0) {
             barrel.add(RAIN_MB, false);
@@ -290,6 +306,12 @@ public class WaterBarrelBlockEntity extends BlockEntity implements MenuProvider 
             tank.setFluid(new FluidStack(ModFluids.SEA_WATER.source.get(), tank.getFluidAmount()));
         }
         sealed = tag.getBoolean("Sealed");
+        if (level != null) {
+            BlockState state = getBlockState();
+            if (state.hasProperty(WaterBarrelBlock.OPEN) && state.getValue(WaterBarrelBlock.OPEN) != !sealed) {
+                pendingOpen = !sealed;
+            }
+        }
         items.deserializeNBT(registries, tag.getCompound("Items"));
         soak = tag.getInt("Soak");
     }

@@ -1622,6 +1622,7 @@
   "block.trailcraft.pearlwort": "Pearlwort",
   "block.trailcraft.spurge": "Spurge",
   "block.trailcraft.hydrilla": "Hydrilla",
+  "block.trailcraft.hydrilla_plant": "Hydrilla Stem",
   "item.trailcraft.tongs": "Tongs",
   "tooltip.trailcraft.tongs": "Hold in the other hand to handle hot molds and blanks; lasts 5 minutes",
   "tooltip.trailcraft.item_heat": "Temperature: %s °C",

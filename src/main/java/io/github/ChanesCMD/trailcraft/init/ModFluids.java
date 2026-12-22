@@ -3,6 +3,7 @@ package io.github.ChanesCMD.trailcraft.init;
 import io.github.ChanesCMD.trailcraft.TrailCraft;
 import io.github.ChanesCMD.trailcraft.block.OilLiquidBlock;
 import io.github.ChanesCMD.trailcraft.water.SeaWaterFluid;
+import io.github.ChanesCMD.trailcraft.water.Water;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
@@ -51,7 +52,7 @@ public final class ModFluids {
     public static final Liquid TANNIN = new Liquid("tannin", 0xFF7A4A22, 1000, 1000);
     public static final Liquid OIL = new Liquid("oil", 0xFF18120C, 1200, 3000, Kind.OIL);
     /** Цвет — 0x5E8CE8 цвета морской воды биомов, осветлённый на Water.SEA_WATER_LIGHTEN. */
-    public static final Liquid SEA_WATER = new Liquid("sea_water", 0xFF719AEB, 1025, 1000, Kind.SEA_WATER);
+    public static final Liquid SEA_WATER = new Liquid("sea_water", Water.seaWaterColor(0x5E8CE8), 1025, 1000, Kind.SEA_WATER);
 
     private ModFluids() {}
 

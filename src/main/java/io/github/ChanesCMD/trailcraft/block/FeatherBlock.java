@@ -32,11 +32,13 @@ public class FeatherBlock extends BushBlock {
     public static final MapCodec<FeatherBlock> CODEC = simpleCodec(FeatherBlock::new);
     /** Один из шести снимков пера; при установке выбирается случайно. */
     public static final IntegerProperty VARIANT = IntegerProperty.create("variant", 0, 5);
+    /** Один из четырёх поворотов пера на земле. */
+    public static final IntegerProperty ROTATION = IntegerProperty.create("rotation", 0, 3);
     protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 2.0, 14.0);
 
     public FeatherBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(SnowCover.SNOW, 0).setValue(VARIANT, 0));
+        registerDefaultState(stateDefinition.any().setValue(SnowCover.SNOW, 0).setValue(VARIANT, 0).setValue(ROTATION, 0));
     }
 
     @Override
@@ -56,7 +58,7 @@ public class FeatherBlock extends BushBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SnowCover.SNOW, VARIANT);
+        builder.add(SnowCover.SNOW, VARIANT, ROTATION);
     }
 
     @Override
@@ -66,7 +68,9 @@ public class FeatherBlock extends BushBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(VARIANT, context.getLevel().getRandom().nextInt(6));
+        return defaultBlockState()
+                .setValue(VARIANT, context.getLevel().getRandom().nextInt(6))
+                .setValue(ROTATION, context.getLevel().getRandom().nextInt(4));
     }
 
     @Override

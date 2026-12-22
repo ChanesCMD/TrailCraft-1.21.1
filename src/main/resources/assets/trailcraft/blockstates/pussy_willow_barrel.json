@@ -1,7 +1,114 @@
 {
-  "variants": {
-    "": {
-      "model": "trailcraft:block/pussy_willow_barrel"
+  "multipart": [
+    {
+      "when": {
+        "facing": "up",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trailcraft:block/pussy_willow_barrel_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trailcraft:block/pussy_willow_barrel"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trailcraft:block/pussy_willow_barrel_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trailcraft:block/pussy_willow_barrel"
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "trailcraft:block/pussy_willow_barrel",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "trailcraft:block/barrel_tap"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "trailcraft:block/pussy_willow_barrel",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "trailcraft:block/barrel_tap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "trailcraft:block/pussy_willow_barrel",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "trailcraft:block/barrel_tap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "trailcraft:block/pussy_willow_barrel",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "trailcraft:block/barrel_tap",
+        "y": 270
+      }
     }
-  }
+  ]
 }

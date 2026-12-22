@@ -1,0 +1,168 @@
+{
+  "textures": {
+    "tap": "trailcraft:block/barrel_tap",
+    "particle": "trailcraft:block/barrel_tap"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        6.5,
+        15.75
+      ],
+      "to": [
+        9.5,
+        9.5,
+        16.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tap"
+        },
+        "south": {
+          "texture": "#tap"
+        },
+        "east": {
+          "texture": "#tap"
+        },
+        "west": {
+          "texture": "#tap"
+        },
+        "up": {
+          "texture": "#tap"
+        },
+        "down": {
+          "texture": "#tap"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        7,
+        16.5
+      ],
+      "to": [
+        9,
+        9,
+        18.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tap"
+        },
+        "south": {
+          "texture": "#tap"
+        },
+        "east": {
+          "texture": "#tap"
+        },
+        "west": {
+          "texture": "#tap"
+        },
+        "up": {
+          "texture": "#tap"
+        },
+        "down": {
+          "texture": "#tap"
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        5.25,
+        17.0
+      ],
+      "to": [
+        8.75,
+        7.0,
+        18.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tap"
+        },
+        "south": {
+          "texture": "#tap"
+        },
+        "east": {
+          "texture": "#tap"
+        },
+        "west": {
+          "texture": "#tap"
+        },
+        "up": {
+          "texture": "#tap"
+        },
+        "down": {
+          "texture": "#tap"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        9.0,
+        16.75
+      ],
+      "to": [
+        8.5,
+        10.25,
+        17.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tap"
+        },
+        "south": {
+          "texture": "#tap"
+        },
+        "east": {
+          "texture": "#tap"
+        },
+        "west": {
+          "texture": "#tap"
+        },
+        "up": {
+          "texture": "#tap"
+        },
+        "down": {
+          "texture": "#tap"
+        }
+      }
+    },
+    {
+      "from": [
+        6.25,
+        10.25,
+        16.75
+      ],
+      "to": [
+        9.75,
+        11.0,
+        17.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tap"
+        },
+        "south": {
+          "texture": "#tap"
+        },
+        "east": {
+          "texture": "#tap"
+        },
+        "west": {
+          "texture": "#tap"
+        },
+        "up": {
+          "texture": "#tap"
+        },
+        "down": {
+          "texture": "#tap"
+        }
+      }
+    }
+  ]
+}
