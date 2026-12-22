@@ -27,15 +27,23 @@ public final class UiDraw {
         ResourceLocation tex = hover ? TAB_HOVER : TAB_NORMAL;
         int b = TAB_BORDER;
         int t = TAB_TEXTURE_SIZE;
-        g.blit(tex, x, y, 0, 0, b, b, t, t);
-        g.blit(tex, x + b, y, b, 0, w - 2 * b, b, t, t);
-        g.blit(tex, x + w - b, y, t - b, 0, b, b, t, t);
-        g.blit(tex, x, y + b, 0, b, b, h - 2 * b, t, t);
-        g.blit(tex, x + b, y + b, b, b, w - 2 * b, h - 2 * b, t, t);
-        g.blit(tex, x + w - b, y + b, t - b, b, b, h - 2 * b, t, t);
-        g.blit(tex, x, y + h - b, 0, t - b, b, b, t, t);
-        g.blit(tex, x + b, y + h - b, b, t - b, w - 2 * b, b, t, t);
-        g.blit(tex, x + w - b, y + h - b, t - b, t - b, b, b, t, t);
+        // У blit(x, y, width, height, u, v, uWidth, vHeight, textureWidth, textureHeight) ширина
+        // и высота — экранные, а uWidth/vHeight — размер куска текстуры. Раньше middle-полосы
+        // рисовались с width вместо uWidth, из-за чего текстура повторялась и давала полосы.
+        tabSlice(g, tex, x, y, b, b, 0, 0, b, b);
+        tabSlice(g, tex, x + b, y, w - 2 * b, b, b, 0, t - 2 * b, b);
+        tabSlice(g, tex, x + w - b, y, b, b, t - b, 0, b, b);
+        tabSlice(g, tex, x, y + b, b, h - 2 * b, 0, b, b, t - 2 * b);
+        tabSlice(g, tex, x + b, y + b, w - 2 * b, h - 2 * b, b, b, t - 2 * b, t - 2 * b);
+        tabSlice(g, tex, x + w - b, y + b, b, h - 2 * b, t - b, b, b, t - 2 * b);
+        tabSlice(g, tex, x, y + h - b, b, b, 0, t - b, b, b);
+        tabSlice(g, tex, x + b, y + h - b, w - 2 * b, b, b, t - b, t - 2 * b, b);
+        tabSlice(g, tex, x + w - b, y + h - b, b, b, t - b, t - b, b, b);
+    }
+
+    private static void tabSlice(GuiGraphics g, ResourceLocation tex, int x, int y, int width, int height,
+                                 float u, float v, int uWidth, int vHeight) {
+        g.blit(tex, x, y, width, height, u, v, uWidth, vHeight, TAB_TEXTURE_SIZE, TAB_TEXTURE_SIZE);
     }
 
     /** Панель: чёрный контур, белый блик сверху-слева, #555555 снизу-справа. */
