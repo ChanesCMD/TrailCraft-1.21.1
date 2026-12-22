@@ -320,6 +320,17 @@ tasks.matching { it.name == 'runClient' }.configureEach {
     }
 }
 
+// Sable (Rapier) каждый раз удаляет и заново распаковывает нативный DLL; если старый файл занят
+// (предыдущая копия игры, антивирус), создание мира падает с AccessDeniedException. Чистим кэш до запуска.
+tasks.matching { it.name == 'runClient' || it.name == 'runServer' }.configureEach {
+    def sableNatives = file('run/.sable/natives')
+    doFirst { task ->
+        if (sableNatives.exists() && !sableNatives.deleteDir()) {
+            task.logger.warn('Не удалось удалить {}; Sable может не загрузить Rapier natives', sableNatives)
+        }
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }

@@ -66,8 +66,8 @@ for /f %%h in ('git rev-parse --short HEAD 2^>nul') do set "COMMIT=%%h"
 if defined COMMIT set "TRAILCRAFT_START_STATUS=%TRAILCRAFT_START_STATUS% [%BRANCH% %COMMIT%]"
 echo %TRAILCRAFT_START_STATUS%
 
-rem A second copy of the game in the same run folder would crash: close the one started earlier first.
-if exist "run\trailcraft-game.pid" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0stop-game.ps1" -PidFile "%CD%\run\trailcraft-game.pid"
+rem A second copy of the game in the same run folder would crash: close any earlier copy first.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0stop-game.ps1" -PidFile "%CD%\run\trailcraft-game.pid"
 
 echo Starting the game...
 call .\gradlew.bat runClient
