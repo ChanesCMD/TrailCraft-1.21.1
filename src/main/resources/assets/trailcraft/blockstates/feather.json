@@ -1,40 +1,122 @@
 {
   "multipart": [
     {
-      "when": { "snow": "0" },
-      "apply": { "model": "trailcraft:block/feather" }
+      "when": {
+        "snow": "0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "trailcraft:block/feather"
+      }
     },
     {
-      "when": { "snow": "1" },
-      "apply": { "model": "minecraft:block/snow_height2" }
+      "when": {
+        "snow": "0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "trailcraft:block/feather_1"
+      }
     },
     {
-      "when": { "snow": "2" },
-      "apply": { "model": "minecraft:block/snow_height4" }
+      "when": {
+        "snow": "0",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "trailcraft:block/feather_2"
+      }
     },
     {
-      "when": { "snow": "3" },
-      "apply": { "model": "minecraft:block/snow_height6" }
+      "when": {
+        "snow": "0",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "trailcraft:block/feather_3"
+      }
     },
     {
-      "when": { "snow": "4" },
-      "apply": { "model": "minecraft:block/snow_height8" }
+      "when": {
+        "snow": "0",
+        "variant": "4"
+      },
+      "apply": {
+        "model": "trailcraft:block/feather_4"
+      }
     },
     {
-      "when": { "snow": "5" },
-      "apply": { "model": "minecraft:block/snow_height10" }
+      "when": {
+        "snow": "0",
+        "variant": "5"
+      },
+      "apply": {
+        "model": "trailcraft:block/feather_5"
+      }
     },
     {
-      "when": { "snow": "6" },
-      "apply": { "model": "minecraft:block/snow_height12" }
+      "when": {
+        "snow": "1"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height2"
+      }
     },
     {
-      "when": { "snow": "7" },
-      "apply": { "model": "minecraft:block/snow_height14" }
+      "when": {
+        "snow": "2"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height4"
+      }
     },
     {
-      "when": { "snow": "8" },
-      "apply": { "model": "minecraft:block/snow_block" }
+      "when": {
+        "snow": "3"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height6"
+      }
+    },
+    {
+      "when": {
+        "snow": "4"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height8"
+      }
+    },
+    {
+      "when": {
+        "snow": "5"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height10"
+      }
+    },
+    {
+      "when": {
+        "snow": "6"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height12"
+      }
+    },
+    {
+      "when": {
+        "snow": "7"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_height14"
+      }
+    },
+    {
+      "when": {
+        "snow": "8"
+      },
+      "apply": {
+        "model": "minecraft:block/snow_block"
+      }
     }
   ]
 }

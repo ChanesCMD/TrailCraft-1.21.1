@@ -81,7 +81,8 @@ public final class FeatherShedding {
         if (target == null || FeatherBlock.count(level, target.pos()) >= MAX_PER_CHUNK) {
             return false;
         }
-        BlockState feather = ModBlocks.FEATHER.get().defaultBlockState();
+        BlockState feather = ModBlocks.FEATHER.get().defaultBlockState()
+                .setValue(FeatherBlock.VARIANT, level.getRandom().nextInt(6));
         if (target.snowLayers() > 0) {
             feather = feather.setValue(SnowCover.SNOW, target.snowLayers());
         }

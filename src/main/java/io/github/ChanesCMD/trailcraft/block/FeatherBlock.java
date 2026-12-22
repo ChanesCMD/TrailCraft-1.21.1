@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -29,11 +30,13 @@ import java.util.List;
  */
 public class FeatherBlock extends BushBlock {
     public static final MapCodec<FeatherBlock> CODEC = simpleCodec(FeatherBlock::new);
+    /** Один из шести снимков пера; при установке выбирается случайно. */
+    public static final IntegerProperty VARIANT = IntegerProperty.create("variant", 0, 5);
     protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 2.0, 14.0);
 
     public FeatherBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(SnowCover.SNOW, 0));
+        registerDefaultState(stateDefinition.any().setValue(SnowCover.SNOW, 0).setValue(VARIANT, 0));
     }
 
     @Override
@@ -53,7 +56,7 @@ public class FeatherBlock extends BushBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SnowCover.SNOW);
+        builder.add(SnowCover.SNOW, VARIANT);
     }
 
     @Override
@@ -63,7 +66,7 @@ public class FeatherBlock extends BushBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState();
+        return defaultBlockState().setValue(VARIANT, context.getLevel().getRandom().nextInt(6));
     }
 
     @Override
