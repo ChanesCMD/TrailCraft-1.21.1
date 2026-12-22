@@ -1,6 +1,7 @@
 package io.github.ChanesCMD.trailcraft.climate;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
+import io.github.ChanesCMD.trailcraft.health.BodyHealthEvents;
 import io.github.ChanesCMD.trailcraft.init.ModAttachments;
 import io.github.ChanesCMD.trailcraft.init.ModEffects;
 import io.github.ChanesCMD.trailcraft.init.ModTags;
@@ -10,6 +11,7 @@ import io.github.ChanesCMD.trailcraft.item.WarmClothingItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -26,7 +28,7 @@ import java.util.WeakHashMap;
 
 /**
  * Жара и холод игрока. Тело делится на четыре зоны: голова, торс с руками, ноги и ступни.
- * Каждая зона считает свою температуру; HUD показывает худшую (самую холодную) зону,
+ * Каждая зона считает свою температуру; HUD показывает самую крайнюю по модулю зону (холодную или горячую),
  * а замерзание и тепловой удар проверяются по самой холодной и самой горячей зоне соответственно.
  */
 @EventBusSubscriber(modid = TrailCraft.MODID)
@@ -63,17 +65,20 @@ public final class ClimateEvents {
 
     private ClimateEvents() {}
 
-    /** Самая холодная зона с учётом одежды — то, что HUD показывает в скобках. */
+    /**
+     * «Самая крайняя» зона с одеждой: максимальный модуль температуры, но без модуля в ответе.
+     * При холоде это самая незащищённая от холода часть, при жаре — самая горячая.
+     */
     public static float inner(Player player) {
-        return min(localTemperatures(player, true));
+        return extreme(localTemperatures(player, true));
     }
 
-    /** Самая холодная зона без одежды — внешнее число HUD и иконка. */
+    /** Внешняя температура без одежды (все зоны без неё одинаковы). */
     public static float outer(Player player) {
-        return min(localTemperatures(player, false));
+        return extreme(localTemperatures(player, false));
     }
 
-    /** Совместимость: ощущаемая температура с одеждой (холоднейшая зона). */
+    /** Совместимость: ощущаемая температура с одеждой (самая крайняя по модулю зона). */
     public static float felt(Player player) {
         return inner(player);
     }
@@ -165,6 +170,16 @@ public final class ClimateEvents {
         return result;
     }
 
+    private static float extreme(float[] values) {
+        float result = values[0];
+        for (int i = 1; i < values.length; i++) {
+            if (Math.abs(values[i]) > Math.abs(result)) {
+                result = values[i];
+            }
+        }
+        return result;
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
@@ -187,14 +202,14 @@ public final class ClimateEvents {
         // Тепловой удар — по самой горячей зоне, а не по средней.
         if (player.tickCount % HEAT_DAMAGE_PERIOD == 0 && hottest > HEAT_LIMIT
                 && !player.hasEffect(MobEffects.FIRE_RESISTANCE)) {
-            player.hurt(player.damageSources().hotFloor(), 1f);
+            player.hurt(player.damageSources().source(BodyHealthEvents.CLIMATE_HEAT), 1f);
         }
         // Босые ноги на раскалённой земле: воздух выше +40 °C; любая обувь защищает.
         if (player.tickCount % HOT_GROUND_PERIOD == 0 && player.onGround() && !hasFootwear(player)
                 && Climate.air(player.level(), player.blockPosition()) > HEAT_LIMIT
                 && player.level().getBlockState(player.blockPosition().below()).is(ModTags.HOT_GROUND)
                 && !player.hasEffect(MobEffects.FIRE_RESISTANCE)) {
-            player.hurt(player.damageSources().hotFloor(), 1f);
+            BodyHealthEvents.damageHotGround((ServerPlayer) player, 1f);
         }
     }
 

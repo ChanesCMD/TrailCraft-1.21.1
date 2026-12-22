@@ -547,6 +547,8 @@
   "death.attack.bleeding": "%1$s bled to death",
   "death.attack.trailcraft.thirst": "%1$s died of thirst",
   "death.attack.trailcraft.thirst.player": "%1$s died of thirst while fighting %2$s",
+  "death.attack.trailcraft.climate_heat": "%1$s died of overheating",
+  "death.attack.trailcraft.climate_heat.player": "%1$s died of overheating while fighting %2$s",
   "item.trailcraft.wooden_ruler": "Wooden Ruler",
   "item.trailcraft.wooden_watering_can": "Wooden Watering Can",
   "item.trailcraft.zinc_watering_can": "Zinc Watering Can",

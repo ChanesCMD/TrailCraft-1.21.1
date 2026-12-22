@@ -1,6 +1,7 @@
 package io.github.ChanesCMD.trailcraft.health;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
+import io.github.ChanesCMD.trailcraft.climate.ClimateEvents;
 import io.github.ChanesCMD.trailcraft.init.ModParticles;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
@@ -42,6 +43,8 @@ public final class BodyHealthEvents {
     private static final ResourceLocation ONE_LEG = ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "one_leg");
     private static final ResourceKey<DamageType> BLEEDING = ResourceKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "bleeding"));
+    public static final ResourceKey<DamageType> CLIMATE_HEAT = ResourceKey.create(Registries.DAMAGE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "climate_heat"));
 
     @SubscribeEvent
     public static void onDamage(LivingIncomingDamageEvent event) {
@@ -58,7 +61,11 @@ public final class BodyHealthEvents {
         DamageResult result;
         if (source.is(DamageTypes.FALL)) {
             result = damageFall(player, data, amount);
-        } else if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.FREEZE)) {
+        } else if (source.is(DamageTypes.FREEZE)) {
+            result = damageClimate(player, data, amount, false);
+        } else if (source.is(CLIMATE_HEAT)) {
+            result = damageClimate(player, data, amount, true);
+        } else if (source.is(DamageTypeTags.IS_FIRE)) {
             result = damageThermal(player, data, amount);
         } else {
             result = new DamageResult(amount, false);
@@ -325,12 +332,7 @@ public final class BodyHealthEvents {
         }
 
         // Тело получает тепловой удар только когда уже хотя бы две конечности ниже половины HP.
-        int lowLimbs = 0;
-        for (BodyHealth.Part limb : new BodyHealth.Part[]{LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG}) {
-            if (data.hp[limb.ordinal()] < BodyHealth.MAX[limb.ordinal()] / 2f) {
-                lowLimbs++;
-            }
-        }
+        int lowLimbs = lowLimbs(data);
 
         List<BodyHealth.Part> pool = new ArrayList<>();
         for (BodyHealth.Part part : unprotected) {
@@ -359,6 +361,74 @@ public final class BodyHealthEvents {
             }
         }
         return new DamageResult(body, partDamaged);
+    }
+
+    /**
+     * Холод/жара по температурным зонам. Горячие/холодные зоны бьют по своим частям тела:
+     * голова → голова, торс с руками → обе руки + торс, ноги/ступни → обе ноги.
+     * При холоде торс получает урон только после конечностей; при жаре — сразу.
+     * Ванильная броня здесь не участвует: зоны уже учитывают нашу одежду.
+     */
+    private static DamageResult damageClimate(ServerPlayer player, BodyHealthData data, float amount, boolean heat) {
+        float[] temperatures = ClimateEvents.localTemperatures(player, true);
+        boolean head = affected(temperatures[0], heat);
+        boolean torsoArms = affected(temperatures[1], heat);
+        boolean legs = affected(temperatures[2], heat) || affected(temperatures[3], heat);
+        boolean torsoAllowed = torsoArms && (heat || lowLimbs(data) >= 2);
+        float body = 0f;
+        boolean partDamaged = false;
+        if (head) {
+            partDamaged |= damagePart(data, HEAD, amount);
+        }
+        if (torsoArms) {
+            partDamaged |= damagePart(data, LEFT_ARM, amount);
+            partDamaged |= damagePart(data, RIGHT_ARM, amount);
+        }
+        if (torsoAllowed) {
+            body += amount;
+        }
+        if (legs) {
+            partDamaged |= damagePart(data, LEFT_LEG, amount);
+            partDamaged |= damagePart(data, RIGHT_LEG, amount);
+        }
+        return new DamageResult(body, partDamaged);
+    }
+
+    private static boolean affected(float temperature, boolean heat) {
+        return heat ? temperature > ClimateEvents.HEAT_LIMIT : temperature < ClimateEvents.COLD_LIMIT;
+    }
+
+    private static boolean damagePart(BodyHealthData data, BodyHealth.Part part, float amount) {
+        if (part == TORSO || data.hp[part.ordinal()] <= 0f) {
+            return false;
+        }
+        damage(data, part, amount);
+        return true;
+    }
+
+    private static int lowLimbs(BodyHealthData data) {
+        int low = 0;
+        for (BodyHealth.Part limb : new BodyHealth.Part[]{LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG}) {
+            if (data.hp[limb.ordinal()] < BodyHealth.MAX[limb.ordinal()] / 2f) {
+                low++;
+            }
+        }
+        return low;
+    }
+
+    /** Раскалённая земля бьёт по одной ноге за раз; любая обувь проверяется в ClimateEvents. */
+    public static void damageHotGround(ServerPlayer player, float amount) {
+        BodyHealthData data = BodyHealth.data(player);
+        BodyHealth.Part leg = player.getRandom().nextBoolean() ? LEFT_LEG : RIGHT_LEG;
+        if (data.hp[leg.ordinal()] <= 0f) {
+            leg = leg == LEFT_LEG ? RIGHT_LEG : LEFT_LEG;
+        }
+        if (data.hp[leg.ordinal()] <= 0f) {
+            return;
+        }
+        damage(data, leg, amount);
+        BodySync.send(player);
+        hurtEffect(player);
     }
 
     /** Звук удара и покачивание камеры, когда тело не получило урона, а часть тела — да. */
