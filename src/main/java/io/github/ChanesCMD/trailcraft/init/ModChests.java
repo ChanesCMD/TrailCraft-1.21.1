@@ -43,7 +43,7 @@ public final class ModChests {
             }
             String id = set.id + "_barrel";
             DeferredBlock<WaterBarrelBlock> block = ModBlocks.BLOCKS.registerBlock(id, WaterBarrelBlock::new,
-                    BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).ignitedByLava());
+                    BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).ignitedByLava().noOcclusion());
             BARRELS.put(set.id, block);
             BARREL_ITEMS.put(set.id, ModItems.ITEMS.registerSimpleBlockItem(id, block));
         }

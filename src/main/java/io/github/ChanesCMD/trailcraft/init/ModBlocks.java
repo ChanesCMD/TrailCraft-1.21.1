@@ -351,7 +351,7 @@ public class ModBlocks {
 
     /** Бочка — хранилище воды (WaterBarrelBlock); трубы Create качают из неё и в неё. */
     public static final DeferredBlock<WaterBarrelBlock> WATER_BARREL = BLOCKS.registerBlock("water_barrel", WaterBarrelBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).ignitedByLava());
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).ignitedByLava().noOcclusion());
 
     /** Кровать из соломы: только точка возрождения, спать нельзя (StrawBedBlock). */
     public static final DeferredBlock<Block> STRAW_BED = BLOCKS.registerBlock("straw_bed", StrawBedBlock::new,
