@@ -61,8 +61,9 @@ public final class Water {
     public static final int DAMAGE_INTERVAL = 80;
 
     /**
-     * Вода в этом месте морская. Решает жидкость (trailcraft:sea_water), а не биом. Исключение — водяные растения
-     * и прочие водоносные блоки: они всегда хранят ванильную воду, поэтому в морском биоме считаем их морскими.
+     * Вода в этом месте морская. Решает жидкость (trailcraft:sea_water), а не биом. Гидралла и ванильные водяные
+     * растения хранят ванильную воду, поэтому в морском биоме считаем их морскими; длинная водоросль уже содержит
+     * sea_water сама.
      */
     public static boolean isSalty(Level level, BlockPos pos) {
         FluidState state = level.getFluidState(pos);

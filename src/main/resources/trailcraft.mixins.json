@@ -31,6 +31,9 @@
     "ItemInHandRendererMixin",
     "LevelRendererMixin",
     "LeavesBlockClientMixin",
+    "LiquidBlockRendererMixin",
+    "SodiumBlockOcclusionCacheMixin",
+    "SodiumDefaultFluidRendererMixin",
     "SkyColorMixin",
     "LightTextureMixin",
     "WaterColorMixin"

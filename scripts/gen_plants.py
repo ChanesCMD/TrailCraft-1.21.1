@@ -99,11 +99,13 @@ RIVERS = [f"{NS}:{s}_river" for s in ("burozem", "chernozem", "zheltozem")]
 SHORES = [f"{NS}:{s}_shore" for s in ("burozem", "chernozem", "zheltozem")]
 # растение: (биомы, тип размещения)
 WORLD = {
-    "seaweed": RIVERS + [f"{NS}:sea"] + SHORES,
+    # Гидралла — пресноводная, только в реках; морская ламинария — отдельно, только в море.
+    "seaweed": RIVERS,
     "cactus": [f"{NS}:desert", f"{NS}:red_desert"],
     "sugar_cane": RIVERS + SHORES + [f"{NS}:palm_shore", f"{NS}:burozem_willow_forest", f"{NS}:chernozem_willow_forest"],
     "cocoa": [f"{NS}:ebony_forest", f"{NS}:palm_shore"],
 }
+TALL_SEAWEED_BIOMES = [f"{NS}:sea"]
 
 
 def path(rel):
@@ -333,7 +335,7 @@ def worldgen(client):
     write(f"data/{NS}/worldgen/placed_feature/cocoa_pods.json", {"feature": f"{NS}:cocoa_pods",
                                                                  "placement": [{"type": "minecraft:biome"}]})
     write(f"data/{NS}/neoforge/biome_modifier/plants_tall_seaweed.json", {
-        "type": "neoforge:add_features", "biomes": WORLD["seaweed"], "features": [f"{NS}:patch_tall_seaweed"],
+        "type": "neoforge:add_features", "biomes": TALL_SEAWEED_BIOMES, "features": [f"{NS}:patch_tall_seaweed"],
         "step": "vegetal_decoration"})
     for plant, biomes in WORLD.items():
         feature = "cocoa_pods" if plant == "cocoa" else f"patch_{plant}"

@@ -1,13 +1,7 @@
 {
   "type": "neoforge:add_features",
   "biomes": [
-    "trailcraft:burozem_river",
-    "trailcraft:chernozem_river",
-    "trailcraft:zheltozem_river",
-    "trailcraft:sea",
-    "trailcraft:burozem_shore",
-    "trailcraft:chernozem_shore",
-    "trailcraft:zheltozem_shore"
+    "trailcraft:sea"
   ],
   "features": [
     "trailcraft:patch_tall_seaweed"

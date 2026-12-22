@@ -3,11 +3,7 @@
   "biomes": [
     "trailcraft:burozem_river",
     "trailcraft:chernozem_river",
-    "trailcraft:zheltozem_river",
-    "trailcraft:sea",
-    "trailcraft:burozem_shore",
-    "trailcraft:chernozem_shore",
-    "trailcraft:zheltozem_shore"
+    "trailcraft:zheltozem_river"
   ],
   "features": [
     "trailcraft:patch_seaweed"
