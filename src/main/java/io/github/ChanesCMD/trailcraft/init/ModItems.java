@@ -11,6 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.Tiers;
+import io.github.ChanesCMD.trailcraft.item.CellarFrameItem;
 import io.github.ChanesCMD.trailcraft.item.SupportItem;
 import io.github.ChanesCMD.trailcraft.item.SteigerHammerItem;
 import io.github.ChanesCMD.trailcraft.item.GeologicalHammerItem;
@@ -344,6 +345,8 @@ public class ModItems {
     public static final DeferredItem<DoubleHighBlockItem> CELLAR_DOOR = ITEMS.registerItem("cellar_door",
             props -> new DoubleHighBlockItem(ModBlocks.CELLAR_DOOR.get(), props));
     public static final DeferredItem<BlockItem> CELLAR_SHELF = ITEMS.registerSimpleBlockItem("cellar_shelf", ModBlocks.CELLAR_SHELF);
+    /** Обрешётка подвала: ПКМ по почве делает из неё землю в обрешётке. */
+    public static final DeferredItem<CellarFrameItem> CELLAR_FRAME = ITEMS.registerItem("cellar_frame", CellarFrameItem::new);
 
     // === ОПОРЫ ===
     /** Опора: стойка столбом до 3 блоков, а по боку другой опоры — перекладина (SupportItem). */
@@ -457,6 +460,8 @@ public class ModItems {
             props -> new FlintItem(ModBlocks.FLINT_PEBBLE.get(), props));
 
     // === ПЕРО И КОСТЬ (свои вместо ванильных: с животных и из всего лута — loot/ReplaceItemModifier) ===
+    /** Модовое перо: кладётся на землю как кремень, выпадает из птиц и из блоков-перьев. */
+    public static final DeferredItem<BlockItem> FEATHER = ITEMS.registerSimpleBlockItem("feather", ModBlocks.FEATHER);
 
     // === МУСОР (пока без функционала) ===
     public static final DeferredItem<Item> METAL_SCRAP = ITEMS.registerSimpleItem("metal_scrap");

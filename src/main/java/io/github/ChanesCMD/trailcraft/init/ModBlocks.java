@@ -7,6 +7,8 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import io.github.ChanesCMD.trailcraft.block.FeatherBlock;
+import io.github.ChanesCMD.trailcraft.block.CellarWallEarthBlock;
 import io.github.ChanesCMD.trailcraft.block.PebbleBlock;
 import io.github.ChanesCMD.trailcraft.block.SupportBlock;
 import io.github.ChanesCMD.trailcraft.block.CoalBurnerBlock;
@@ -294,6 +296,11 @@ public class ModBlocks {
     public static final DeferredBlock<Block> FALLEN_BRANCH = BLOCKS.registerBlock("fallen_branch", PebbleBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instabreak().sound(SoundType.WOOD).noCollission().noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY));
 
+    /** Перо, лежащее на земле (как кремень/камушек); под снегом скрыто blockstate. */
+    public static final DeferredBlock<FeatherBlock> FEATHER = BLOCKS.registerBlock("feather", FeatherBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.1f).sound(SoundType.WOOL)
+                    .noCollission().noOcclusion().pushReaction(PushReaction.DESTROY));
+
     /** Пень для рубки: бревно на нём раскалывается топором на 4 тонких ({@link ChoppingStumpBlock#THIN_LOGS}). */
     public static final DeferredBlock<Block> CHOPPING_STUMP = BLOCKS.registerBlock("chopping_stump", ChoppingStumpBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).ignitedByLava());
@@ -579,7 +586,8 @@ public class ModBlocks {
     }
 
     // === ПОГРЕБ: 5 материалов стен, вентиляция, дверь и полка ===
-    public static final DeferredBlock<Block> CELLAR_WALL_EARTH = BLOCKS.registerSimpleBlock("cellar_wall_earth",
+    public static final DeferredBlock<CellarWallEarthBlock> CELLAR_WALL_EARTH = BLOCKS.registerBlock("cellar_wall_earth",
+            CellarWallEarthBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(1.0f).sound(SoundType.GRAVEL));
     public static final DeferredBlock<Block> CELLAR_WALL_WOOD = BLOCKS.registerSimpleBlock("cellar_wall_wood",
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD));

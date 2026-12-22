@@ -37,6 +37,17 @@ public class TurfBlock extends Block {
         ALL.add(this);
     }
 
+    /** Голая почва под дёрном (для обрешётки подвала); у ванильной травы — земля. */
+    public static Block bareSoil(BlockState state) {
+        if (state.getBlock() instanceof TurfBlock turf) {
+            return turf.soil.get();
+        }
+        if (state.is(Blocks.GRASS_BLOCK)) {
+            return Blocks.DIRT;
+        }
+        return state.getBlock();
+    }
+
     /** Дёрн для блока почвы или null, если это не почва. */
     private static Block turfFor(Block block) {
         if (turfBySoil == null) {

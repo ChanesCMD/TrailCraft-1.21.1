@@ -52,6 +52,8 @@ public class ClientEvents {
                 io.github.ChanesCMD.trailcraft.client.StoneAnvilRenderer::new);
         e.registerBlockEntityRenderer(ModBlockEntities.WOOD_CHEST.get(), io.github.ChanesCMD.trailcraft.client.WoodChestRenderer::new);
         e.registerBlockEntityRenderer(ModBlockEntities.CELLAR_SHELF.get(), io.github.ChanesCMD.trailcraft.client.CellarShelfRenderer::new);
+        e.registerBlockEntityRenderer(ModBlockEntities.CELLAR_WALL_EARTH.get(),
+                io.github.ChanesCMD.trailcraft.client.CellarWallEarthRenderer::new);
         // укреплённый бак — свой тип блок-сущности, рисуется рендером бака Create (жидкость внутри)
         e.registerBlockEntityRenderer(io.github.ChanesCMD.trailcraft.init.ModReinforced.TANK_ENTITY.get(),
                 com.simibubi.create.content.fluids.tank.FluidTankRenderer::new);

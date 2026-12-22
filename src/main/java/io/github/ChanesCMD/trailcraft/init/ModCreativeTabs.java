@@ -92,6 +92,7 @@ public class ModCreativeTabs {
                         output.accept(ModBlocks.SANDSTONE_PEBBLE);
                         output.accept(ModBlocks.SHALE_PEBBLE);
                         output.accept(ModItems.FLINT);
+                        output.accept(ModItems.FEATHER);
                         output.accept(ModItems.CHOPPING_STUMP);
                         output.accept(ModItems.RAW_HIDE);
                         output.accept(ModItems.WOOLLY_HIDE);
@@ -144,6 +145,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.CELLAR_VENT);
                         output.accept(ModItems.CELLAR_DOOR);
                         output.accept(ModItems.CELLAR_SHELF);
+                        output.accept(ModItems.CELLAR_FRAME);
                         output.accept(ModItems.MINI_PRECISION_MECHANISM);
                         output.accept(ModItems.THERMOMETER);
                         ModItems.COINS.forEach(output::accept);

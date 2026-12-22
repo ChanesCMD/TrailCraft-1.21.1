@@ -2,6 +2,7 @@ package io.github.ChanesCMD.trailcraft.init;
 
 import com.mojang.serialization.Codec;
 import io.github.ChanesCMD.trailcraft.TrailCraft;
+import io.github.ChanesCMD.trailcraft.animal.FeatherState;
 import io.github.ChanesCMD.trailcraft.inventory.BackpackHandler;
 import io.github.ChanesCMD.trailcraft.inventory.BeltHandler;
 import io.github.ChanesCMD.trailcraft.inventory.DeathRecord;
@@ -101,6 +102,15 @@ public final class ModAttachments {
     /** HP частей тела (health/BodyHealth). */
     public static final Supplier<AttachmentType<BodyHealthData>> BODY_HEALTH = ATTACHMENT_TYPES.register("body_health",
             () -> AttachmentType.<BodyHealthData>builder(() -> new BodyHealthData()).serialize(BodyHealthData.CODEC).build());
+
+    /** Сколько перьев птица уже сбросила за жизнь и когда в последний раз (dayTime). */
+    public static final Supplier<AttachmentType<FeatherState>> BIRD_FEATHERS = ATTACHMENT_TYPES.register("bird_feathers",
+            () -> AttachmentType.builder(() -> FeatherState.EMPTY).serialize(FeatherState.CODEC).build());
+
+    /** Позиции лежащих перьев в чанке: не больше 5 на чанк. */
+    public static final Supplier<AttachmentType<Set<Long>>> FEATHER_BLOCKS = ATTACHMENT_TYPES.register("feather_blocks",
+            () -> AttachmentType.<Set<Long>>builder(() -> new HashSet<>())
+                    .serialize(Codec.LONG.listOf().xmap(list -> (Set<Long>) new HashSet<>(list), set -> List.copyOf(set))).build());
 
     /** Морская вода в чанке уже разложена при загрузке (water/SeaWaterEvents): один раз, воду игрока потом не трогает. */
     public static final Supplier<AttachmentType<Boolean>> SEA_WATER_DONE = ATTACHMENT_TYPES.register("sea_water_done",
