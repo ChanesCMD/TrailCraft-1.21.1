@@ -30,6 +30,8 @@ public class ClothingLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
     private static final ResourceLocation LEAF_CLOAK = armour("leaf_cloak_layer_1");
     private static final ResourceLocation STRAW_PANAMA = armour("straw_panama_layer_1");
     private static final ResourceLocation BAST_SHOES = armour("bast_shoes_layer_1");
+    private static final ResourceLocation LEAF_CLOAK_CAPE = armour("leaf_cloak_cape");
+    private static final ResourceLocation STRAW_PANAMA_BRIM = armour("straw_panama_brim");
 
     private final HumanoidArmorModel<AbstractClientPlayer> model;
 
@@ -70,7 +72,50 @@ public class ClothingLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             }
             VertexConsumer consumer = buffers.getBuffer(RenderType.armorCutoutNoCull(texture));
             model.renderToBuffer(pose, consumer, light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+            if (stack.is(ModItems.LEAF_CLOAK.get())) {
+                renderCape(pose, buffers, light);
+            } else if (stack.is(ModItems.STRAW_PANAMA.get())) {
+                renderBrim(pose, buffers, light);
+            }
         }
+    }
+
+    /** Длинный задний плащ: плоскость за телом от плеч до голени. */
+    private void renderCape(PoseStack pose, MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        getParentModel().body.translateAndRotate(pose);
+        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(LEAF_CLOAK_CAPE));
+        PoseStack.Pose p = pose.last();
+        float x = 4.2f / 16f, z = 2.2f / 16f, top = 0.5f / 16f, bottom = 22f / 16f;
+        vertex(consumer, p, -x, top, z, 0f, 0f, light, 0f, 0f, 1f);
+        vertex(consumer, p, x, top, z, 1f, 0f, light, 0f, 0f, 1f);
+        vertex(consumer, p, x, bottom, z, 1f, 1f, light, 0f, 0f, 1f);
+        vertex(consumer, p, -x, bottom, z, 0f, 1f, light, 0f, 0f, 1f);
+        pose.popPose();
+    }
+
+    /** Поля панамки: плоское кольцо вокруг головы; середина прозрачная, голова проходит сквозь неё. */
+    private void renderBrim(PoseStack pose, MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        getParentModel().head.translateAndRotate(pose);
+        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(STRAW_PANAMA_BRIM));
+        PoseStack.Pose p = pose.last();
+        float y = -5.2f / 16f, s = 8f / 16f;
+        vertex(consumer, p, -s, y, -s, 0f, 0f, light, 0f, 1f, 0f);
+        vertex(consumer, p, s, y, -s, 1f, 0f, light, 0f, 1f, 0f);
+        vertex(consumer, p, s, y, s, 1f, 1f, light, 0f, 1f, 0f);
+        vertex(consumer, p, -s, y, s, 0f, 1f, light, 0f, 1f, 0f);
+        pose.popPose();
+    }
+
+    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z,
+                               float u, float v, int light, float nx, float ny, float nz) {
+        consumer.addVertex(pose, x, y, z)
+                .setColor(0xFFFFFFFF)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light)
+                .setNormal(pose, nx, ny, nz);
     }
 
     private static ResourceLocation texture(ItemStack stack) {
