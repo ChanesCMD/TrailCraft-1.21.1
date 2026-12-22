@@ -1,7 +1,6 @@
 package io.github.ChanesCMD.trailcraft.client.hud;
 
 import io.github.ChanesCMD.trailcraft.climate.ClimateEvents;
-import io.github.ChanesCMD.trailcraft.climate.Climate;
 import io.github.ChanesCMD.trailcraft.ServerConfig;
 import io.github.ChanesCMD.trailcraft.TrailCraft;
 import io.github.ChanesCMD.trailcraft.calendar.Calendar;
@@ -46,10 +45,10 @@ import java.util.List;
  */
 @EventBusSubscriber(modid = TrailCraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class TrailHud {
-    /** Цель температуры в HUD (воздух + огонь) и сглаженное значение. */
+    /** Цели температуры в HUD: внешняя (без одежды) и с одеждой; сглаженные значения. */
     private static int temperatureTick = -1;
-    private static float temperatureTarget, shownTemperature = Float.NaN;
-    /** Ощущаемая игроком температура для иконки (с одеждой и огнём). */
+    private static float temperatureTarget, temperatureTargetInner, shownTemperature = Float.NaN, shownInner = Float.NaN;
+    /** Внешняя температура без одежды — на неё смотрит иконка. */
     private static float felt;
     private static int feltTick = -1;
     private static float shownFelt = Float.NaN;
@@ -140,17 +139,20 @@ public class TrailHud {
                 lines.add(Component.literal(date.time()));
             }
         }
-        // температура воздуха с огнём рядом (без одежды) и с учётом охлаждения — раз в секунду; переход плавный
+        // внешняя температура (без одежды) и в одежде — раз в секунду; переход плавный
         if (temperatureTick < 0 || Math.abs(player.tickCount - temperatureTick) >= 20) {
             temperatureTick = player.tickCount;
-            temperatureTarget = Climate.air(player.level(), player.blockPosition())
-                    + Climate.heat(player.level(), player.blockPosition()) - ClimateEvents.cooling(player);
+            temperatureTarget = ClimateEvents.outer(player);
+            temperatureTargetInner = ClimateEvents.inner(player);
             if (Float.isNaN(shownTemperature)) {
                 shownTemperature = temperatureTarget;
+                shownInner = temperatureTargetInner;
             }
         }
         shownTemperature = smooth(shownTemperature, temperatureTarget, delta);
-        lines.add(Component.translatable("gui.trailcraft.hud.temperature", Math.round(shownTemperature)));
+        shownInner = smooth(shownInner, temperatureTargetInner, delta);
+        lines.add(Component.translatable("gui.trailcraft.hud.temperature",
+                Math.round(shownTemperature), Math.round(shownInner)));
         int textH = lines.size() * 10, gap = showMap && textH > 0 ? 3 : 0;
         int blockH = (showMap ? size : 0) + gap + textH;
         int top = corner.bottom() ? g.guiHeight() - 6 - blockH : 6;
@@ -229,7 +231,7 @@ public class TrailHud {
     private static void renderTemperature(GuiGraphics g, Player player, int rowY, DeltaTracker delta) {
         if (feltTick < 0 || Math.abs(player.tickCount - feltTick) >= 10) {
             feltTick = player.tickCount;
-            felt = ClimateEvents.felt(player);
+            felt = ClimateEvents.outer(player);
         }
         if (Float.isNaN(shownFelt)) {
             shownFelt = felt;

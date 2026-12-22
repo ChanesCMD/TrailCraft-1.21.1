@@ -37,7 +37,7 @@ LANG = {
     "item.trailcraft.felt_boots": ("Валенки", "Felt Boots"),
     "tooltip.trailcraft.warm_clothing": ("Тепло: +%s °C", "Warmth: +%s °C"),
     "tooltip.trailcraft.crop_temperature": ("Растёт при %s…%s °C", "Grows at %s…%s °C"),
-    "gui.trailcraft.hud.temperature": ("%s °C", "%s °C"),
+    "gui.trailcraft.hud.temperature": ("%s(%s)", "%s(%s)"),
     "commands.trailcraft.calendar.temperature": ("Температура здесь: %s °C (средняя за сутки %s °C)",
                                                  "Temperature here: %s °C (daily mean %s °C)"),
 }

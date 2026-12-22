@@ -3,6 +3,8 @@ package io.github.ChanesCMD.trailcraft;
 import io.github.ChanesCMD.trailcraft.init.ModBlocks;
 import io.github.ChanesCMD.trailcraft.init.ModFluids;
 import io.github.ChanesCMD.trailcraft.init.ModItems;
+import net.minecraft.client.model.HumanoidArmorModel;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -13,6 +15,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import io.github.ChanesCMD.trailcraft.client.BackpackLayer;
+import io.github.ChanesCMD.trailcraft.client.ClothingLayer;
 import io.github.ChanesCMD.trailcraft.client.ThrownSpearRenderer;
 import io.github.ChanesCMD.trailcraft.client.CushionRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -102,12 +105,16 @@ public class ClientEvents {
         for (PlayerSkin.Model skin : e.getSkins()) {
             if (e.getSkin(skin) instanceof PlayerRenderer renderer) {
                 renderer.addLayer(new BackpackLayer(renderer));
+                renderer.addLayer(new ClothingLayer(renderer, e.getEntityModels()));
             }
         }
     }
 
     @SubscribeEvent
     public static void entityLayers(EntityRenderersEvent.RegisterLayerDefinitions e) {
+        e.registerLayerDefinition(ClothingLayer.LAYER,
+                () -> net.minecraft.client.model.geom.builders.LayerDefinition.create(
+                        HumanoidArmorModel.createBodyLayer(new CubeDeformation(0.5f)), 64, 32));
         e.registerLayerDefinition(CapercaillieModel.LAYER, CapercaillieModel::createBodyLayer);
         for (Species species : Species.values()) {
             if (!VanillaLook.has(species)) {

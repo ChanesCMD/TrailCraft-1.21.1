@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "tag": "minecraft:leaves" },
+    { "tag": "minecraft:leaves" },
+    { "item": "trailcraft:cloth" },
+    { "item": "trailcraft:rope" }
+  ],
+  "result": { "id": "trailcraft:leaf_cloak", "count": 1 }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": { "item": "trailcraft:straw" }
+  },
+  "pattern": [ "SS" ],
+  "result": { "id": "trailcraft:straw_mat", "count": 1 }
+}

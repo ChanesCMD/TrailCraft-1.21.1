@@ -12,6 +12,10 @@ public class ModTags {
     public static final TagKey<Block> ROCKS = TagKey.create(Registries.BLOCK,
             ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "rocks"));
 
+    /** Раскалённая земля: песок, гравий и природный камень. Список: data/trailcraft/tags/block/hot_ground.json */
+    public static final TagKey<Block> HOT_GROUND = TagKey.create(Registries.BLOCK,
+            ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "hot_ground"));
+
     /** Блоки, на которых может расти трава (grass_small/medium/tall). Список: data/trailcraft/tags/block/grass_plantable.json */
     public static final TagKey<Block> GRASS_PLANTABLE = TagKey.create(Registries.BLOCK,
             ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "grass_plantable"));

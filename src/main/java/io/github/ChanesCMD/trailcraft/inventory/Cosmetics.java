@@ -30,6 +30,9 @@ public final class Cosmetics {
         for (int i = 0; i < 4; i++) {
             shown.add((toggles & (1 << i)) != 0 ? slots.getStackInSlot(PlayerSlots.COSMETIC + i).copy() : ItemStack.EMPTY);
         }
+        for (int i = 0; i < 4; i++) {
+            shown.add(slots.getStackInSlot(PlayerSlots.WARMTH + i).copy());
+        }
         shown.add(backpack(slots));
         return shown;
     }
@@ -62,6 +65,11 @@ public final class Cosmetics {
         for (int i = 0; i < 4; i++) {
             ItemStack shown = (toggles & (1 << i)) != 0 ? slots.getStackInSlot(PlayerSlots.COSMETIC + i) : ItemStack.EMPTY;
             if (!ItemStack.matches(shown, sent.get(i))) {
+                return true;
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            if (!ItemStack.matches(slots.getStackInSlot(PlayerSlots.WARMTH + i), sent.get(CosmeticPayload.CLOTHING + i))) {
                 return true;
             }
         }

@@ -131,6 +131,7 @@ public class ModCreativeTabs {
                         ModChests.BARREL_ITEMS.values().forEach(output::accept);
                         ModChests.ITEMS.values().forEach(output::accept);
                         output.accept(ModItems.STRAW_BLOCK);
+                        output.accept(ModItems.STRAW_MAT);
                         output.accept(ModItems.STRAW_BED);
                         output.accept(ModItems.CHARCOAL_LAYER);
                         output.accept(ModItems.WOODEN_SUPPORT);
@@ -338,6 +339,9 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SHEEPSKIN_COAT);
                         output.accept(ModItems.QUILTED_TROUSERS);
                         output.accept(ModItems.FELT_BOOTS);
+                        output.accept(ModItems.LEAF_CLOAK);
+                        output.accept(ModItems.STRAW_PANAMA);
+                        output.accept(ModItems.BAST_SHOES);
                         output.accept(ModItems.SMALL_POCKET);
                         output.accept(ModItems.MEDIUM_POCKET);
                         output.accept(ModItems.LARGE_POCKET);

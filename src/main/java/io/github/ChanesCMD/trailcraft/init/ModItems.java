@@ -17,6 +17,8 @@ import io.github.ChanesCMD.trailcraft.item.GeologicalHammerItem;
 import io.github.ChanesCMD.trailcraft.item.BackpackItem;
 import io.github.ChanesCMD.trailcraft.item.PocketItem;
 import io.github.ChanesCMD.trailcraft.item.WarmClothingItem;
+import io.github.ChanesCMD.trailcraft.item.HeatClothingItem;
+import io.github.ChanesCMD.trailcraft.item.BastShoesItem;
 import io.github.ChanesCMD.trailcraft.item.CoinItem;
 import io.github.ChanesCMD.trailcraft.item.ClaimWandItem;
 import io.github.ChanesCMD.trailcraft.item.FlaskItem;
@@ -432,13 +434,22 @@ public class ModItems {
 
     // === ТЁПЛАЯ ОДЕЖДА (слоты «Тепло»; градусы тепла — climate/ClimateEvents) ===
     public static final DeferredItem<WarmClothingItem> FUR_HAT = ITEMS.registerItem("fur_hat",
-            props -> new WarmClothingItem(props, 0, 4));
+            props -> new WarmClothingItem(props, 0, 15));
     public static final DeferredItem<WarmClothingItem> SHEEPSKIN_COAT = ITEMS.registerItem("sheepskin_coat",
-            props -> new WarmClothingItem(props, 1, 10));
+            props -> new WarmClothingItem(props, 1, 15));
     public static final DeferredItem<WarmClothingItem> QUILTED_TROUSERS = ITEMS.registerItem("quilted_trousers",
-            props -> new WarmClothingItem(props, 2, 6));
+            props -> new WarmClothingItem(props, 2, 15));
     public static final DeferredItem<WarmClothingItem> FELT_BOOTS = ITEMS.registerItem("felt_boots",
-            props -> new WarmClothingItem(props, 3, 5));
+            props -> new WarmClothingItem(props, 3, 15));
+
+    // === ЛЁГКАЯ ОДЕЖДА ДЛЯ ЖАРЫ ===
+    public static final DeferredItem<HeatClothingItem> LEAF_CLOAK = ITEMS.registerItem("leaf_cloak",
+            props -> new HeatClothingItem(props, 1, 2, 6));
+    public static final DeferredItem<HeatClothingItem> STRAW_PANAMA = ITEMS.registerItem("straw_panama",
+            props -> new HeatClothingItem(props, 0, 6, 2));
+    public static final DeferredItem<BastShoesItem> BAST_SHOES = ITEMS.registerItem("bast_shoes",
+            BastShoesItem::new);
+    public static final DeferredItem<Item> STRAW_MAT = ITEMS.registerSimpleItem("straw_mat");
 
     // === КРЕМЕНЬ ===
     /** Новый кремень: ставится на землю как камушек (блок flint_pebble) и выпадает из него; ПКМ по породе — оббивка. */

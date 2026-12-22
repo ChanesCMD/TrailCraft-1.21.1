@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "trailcraft:straw_mat" },
+    { "item": "trailcraft:straw_block" }
+  ],
+  "result": { "id": "trailcraft:straw_panama", "count": 1 }
+}

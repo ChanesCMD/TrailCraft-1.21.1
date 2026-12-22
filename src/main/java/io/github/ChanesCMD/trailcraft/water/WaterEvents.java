@@ -136,9 +136,8 @@ public class WaterEvents {
     }
 
     private static void refresh(ServerPlayer player) {
-        if (ClimateEvents.felt(player) > ClimateEvents.REFRESHMENT_THRESHOLD) {
-            player.addEffect(new MobEffectInstance(ModEffects.REFRESHMENT, ClimateEvents.REFRESHMENT_DURATION));
-        }
+        // Эффект выдаётся с любого глотка; сам он охлаждает только там, где зона выше +28 °C.
+        player.addEffect(new MobEffectInstance(ModEffects.REFRESHMENT, ClimateEvents.REFRESHMENT_DURATION));
     }
 
     private static void saltThirst(ServerPlayer player) {

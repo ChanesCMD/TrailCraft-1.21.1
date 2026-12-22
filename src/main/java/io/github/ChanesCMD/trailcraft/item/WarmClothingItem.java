@@ -10,9 +10,9 @@ import java.util.List;
 
 /**
  * Тёплая одежда для слотов «Тепло» (inventory/PlayerSlots.WARMTH): шапка, куртка, штаны, обувь — каждая в свой слот.
- * Греет на {@link #warmth} градусов (climate/ClimateEvents): одетый полностью не мёрзнет до −20 °C.
+ * Греет свою зону на {@link #warmth} градусов (climate/ClimateEvents): каждая вещь даёт +15 °C своей зоне.
  */
-public class WarmClothingItem extends Item {
+public class WarmClothingItem extends Item implements ClothingPart {
     /** Номер слота «Тепло»: 0 — шапка, 1 — куртка, 2 — штаны, 3 — обувь. */
     private final int part;
     private final int warmth;
@@ -23,6 +23,7 @@ public class WarmClothingItem extends Item {
         this.warmth = warmth;
     }
 
+    @Override
     public int part() {
         return part;
     }

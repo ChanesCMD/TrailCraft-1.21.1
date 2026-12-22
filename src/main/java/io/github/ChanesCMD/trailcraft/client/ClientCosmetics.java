@@ -1,7 +1,10 @@
 package io.github.ChanesCMD.trailcraft.client;
 
 import io.github.ChanesCMD.trailcraft.TrailCraft;
+import io.github.ChanesCMD.trailcraft.init.ModAttachments;
 import io.github.ChanesCMD.trailcraft.inventory.CosmeticPayload;
+import io.github.ChanesCMD.trailcraft.inventory.PlayerSlots;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -29,12 +32,30 @@ public final class ClientCosmetics {
 
     public static void set(CosmeticPayload payload) {
         SHOWN.put(payload.entityId(), payload.stacks());
+        // Локальный игрок считает HUD по своим слотам, поэтому кладём надетую одежду
+        // в синхронизированную копию слотов. Для чужих игроков слои рисуются из SHOWN.
+        Player local = Minecraft.getInstance().player;
+        if (local != null && local.getId() == payload.entityId()) {
+            PlayerSlots slots = local.getData(ModAttachments.PLAYER_SLOTS);
+            for (int i = 0; i < 4 && CosmeticPayload.CLOTHING + i < payload.stacks().size(); i++) {
+                slots.setStackInSlot(PlayerSlots.WARMTH + i, payload.stacks().get(CosmeticPayload.CLOTHING + i).copy());
+            }
+        }
     }
 
     /** Какой рюкзак надет на игроке (пустой — никакого). */
     public static ItemStack backpack(int entityId) {
         List<ItemStack> shown = SHOWN.get(entityId);
         return shown == null || shown.size() <= CosmeticPayload.BACKPACK ? ItemStack.EMPTY : shown.get(CosmeticPayload.BACKPACK);
+    }
+
+    /** Четыре вещи в слотах «Тепло» (голова, торс, ноги, ступни). */
+    public static List<ItemStack> clothing(int entityId) {
+        List<ItemStack> shown = SHOWN.get(entityId);
+        if (shown == null || shown.size() < CosmeticPayload.CLOTHING + 4) {
+            return List.of();
+        }
+        return shown.subList(CosmeticPayload.CLOTHING, CosmeticPayload.CLOTHING + 4);
     }
 
     /** Самый низкий приоритет: если отрисовку отменил другой мод, Post не придёт, и подменять нечего. */
