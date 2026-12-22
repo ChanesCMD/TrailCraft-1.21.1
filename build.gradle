@@ -320,6 +320,27 @@ tasks.matching { it.name == 'runClient' }.configureEach {
     }
 }
 
+// NoRestart: для mixin'ов с изменением раскладки уже загруженных классов нужен JBR 21 и этот флаг.
+// JBR кладётся в run/jbr-21.0.11 (или путь можно передать через -PjbrJava=...); -PnoJbr=true отключает.
+def noJbr = (providers.gradleProperty('noJbr').orNull ?: '').toBoolean()
+def jbrExe = System.getProperty('os.name', '').toLowerCase().contains('win') ? 'java.exe' : 'java'
+def jbrJava = file(providers.gradleProperty('jbrJava').orNull ?: "run/jbr-21.0.11/bin/${jbrExe}")
+def useJbr = { JavaExec task ->
+    if (noJbr) {
+        task.logger.lifecycle('{}: JBR-режим отключён (-PnoJbr=true)', task.name)
+        return
+    }
+    if (jbrJava.exists()) {
+        task.doFirst { executable = jbrJava.absolutePath }
+        task.jvmArgs '-XX:+AllowEnhancedClassRedefinition'
+    } else {
+        task.logger.warn('{}: JBR 21 не найден по пути {}; mixin-горячая загрузка с изменением раскладки будет недоступна',
+                task.name, jbrJava)
+    }
+}
+tasks.named('runClient', JavaExec).configure { useJbr(it) }
+tasks.named('runServer', JavaExec).configure { useJbr(it) }
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }

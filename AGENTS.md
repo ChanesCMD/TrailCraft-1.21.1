@@ -67,6 +67,9 @@
   время запуска в `run/trailcraft-game.pid` (`client/DevInstance.java`, путь — свойство `trailcraft.pidFile` из
   `build.gradle`), `scripts/stop-game.ps1` сначала закрывает окно игры (мир сохраняется), через 30 с убивает процесс.
 - В bat-файлах только ASCII: путь к проекту содержит кириллицу, а cmd ломает строки с UTF-8.
+- NoRestart для dev-горячей загрузки: в `run/mods` лежат `NoRestart` и `MixinRuntime`, JBR 21 — в `run/jbr-21.0.11`.
+  `build.gradle` запускает `runClient`/`runServer` на JBR с `-XX:+AllowEnhancedClassRedefinition`; `-PnoJbr=true`
+  отключает это, `-PjbrJava=...` задаёт другой путь. Сами jar'ы и JBR лежат в `run/` и в git не попадают.
 - Внешний вид (позы, модели в руке) проверялся временным клиентским автотестом: заходит в мир, снимает скриншоты
   `Screenshot.grab`, камера — невидимая стойка для брони сбоку. Такой тест в репозиторий не коммитится.
 - Панорама главного меню — своя: `assets/minecraft/textures/gui/title/background/panorama_0..5.png`
