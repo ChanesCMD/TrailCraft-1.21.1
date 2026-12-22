@@ -1552,7 +1552,7 @@
   "tooltip.trailcraft.food.spoiled": "Spoiled",
   "message.trailcraft.food.spoiled": "This food is spoiled",
   "message.trailcraft.food.stale": "The food is stale — reduced nutrition",
-  "block.trailcraft.cellar_wall_earth": "Framed Earth",
+  "block.trailcraft.cellar_earth": "Framed Earth",
   "block.trailcraft.feather": "Feather",
   "item.trailcraft.feather": "Feather",
   "item.trailcraft.cellar_frame": "Cellar Lattice",

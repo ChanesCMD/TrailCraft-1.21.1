@@ -1,0 +1,4 @@
+{
+  "parent": "trailcraft:block/clay_red",
+  "render_type": "minecraft:cutout"
+}

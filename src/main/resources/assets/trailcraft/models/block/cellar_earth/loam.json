@@ -1,0 +1,4 @@
+{
+  "parent": "trailcraft:block/loam",
+  "render_type": "minecraft:cutout"
+}

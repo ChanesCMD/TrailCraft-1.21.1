@@ -1,8 +1,7 @@
 package io.github.ChanesCMD.trailcraft.item;
 
-import io.github.ChanesCMD.trailcraft.block.CellarWallEarthBlock;
+import io.github.ChanesCMD.trailcraft.block.CellarEarthBlock;
 import io.github.ChanesCMD.trailcraft.block.TurfBlock;
-import io.github.ChanesCMD.trailcraft.block.entity.CellarWallEarthBlockEntity;
 import io.github.ChanesCMD.trailcraft.init.ModBlocks;
 import io.github.ChanesCMD.trailcraft.init.ModTags;
 import net.minecraft.core.BlockPos;
@@ -38,15 +37,17 @@ public class CellarFrameItem extends Item {
         BlockPos pos = context.getClickedPos();
         BlockState target = level.getBlockState(pos);
         if (!(target.is(ModTags.COLLAPSIBLE_SOILS) || target.is(BlockTags.DIRT))
-                || target.getBlock() instanceof CellarWallEarthBlock) {
+                || target.getBlock() instanceof CellarEarthBlock) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) {
             Block source = TurfBlock.bareSoil(target);
-            level.setBlock(pos, ModBlocks.CELLAR_WALL_EARTH.get().defaultBlockState(), Block.UPDATE_ALL);
-            if (level.getBlockEntity(pos) instanceof CellarWallEarthBlockEntity be) {
-                be.setSource(source);
+            CellarEarthBlock.Soil soil = CellarEarthBlock.Soil.byBlock(source);
+            if (soil == null) {
+                return InteractionResult.PASS;
             }
+            level.setBlock(pos, ModBlocks.CELLAR_EARTH.get().defaultBlockState()
+                    .setValue(CellarEarthBlock.SOIL, soil), Block.UPDATE_ALL);
             Player player = context.getPlayer();
             if (player != null && !player.getAbilities().instabuild) {
                 context.getItemInHand().shrink(1);

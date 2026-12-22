@@ -1,0 +1,4 @@
+{
+  "parent": "trailcraft:block/chernozem",
+  "render_type": "minecraft:cutout"
+}

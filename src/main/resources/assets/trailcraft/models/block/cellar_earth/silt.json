@@ -1,0 +1,4 @@
+{
+  "parent": "trailcraft:block/silt",
+  "render_type": "minecraft:cutout"
+}

@@ -52,8 +52,6 @@ public class ClientEvents {
                 io.github.ChanesCMD.trailcraft.client.StoneAnvilRenderer::new);
         e.registerBlockEntityRenderer(ModBlockEntities.WOOD_CHEST.get(), io.github.ChanesCMD.trailcraft.client.WoodChestRenderer::new);
         e.registerBlockEntityRenderer(ModBlockEntities.CELLAR_SHELF.get(), io.github.ChanesCMD.trailcraft.client.CellarShelfRenderer::new);
-        e.registerBlockEntityRenderer(ModBlockEntities.CELLAR_WALL_EARTH.get(),
-                io.github.ChanesCMD.trailcraft.client.CellarWallEarthRenderer::new);
         // укреплённый бак — свой тип блок-сущности, рисуется рендером бака Create (жидкость внутри)
         e.registerBlockEntityRenderer(io.github.ChanesCMD.trailcraft.init.ModReinforced.TANK_ENTITY.get(),
                 com.simibubi.create.content.fluids.tank.FluidTankRenderer::new);
@@ -133,6 +131,12 @@ public class ClientEvents {
         io.github.ChanesCMD.trailcraft.client.model.ReinforcedSprites.clearCache();
         // листва по сезонам (client/SeasonColors): осенью и зимой — свои текстуры; у хвои их нет, она не меняется
         io.github.ChanesCMD.trailcraft.client.SeasonColors.clearCache();
+        // Земля в обрешётке: почва — обычная модель, рамка — квады по ModelData (без BER).
+        io.github.ChanesCMD.trailcraft.client.model.FramedSoilModel.clearCache();
+        for (var state : ModBlocks.CELLAR_EARTH.get().getStateDefinition().getPossibleStates()) {
+            e.getModels().computeIfPresent(net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state),
+                    (location, model) -> new io.github.ChanesCMD.trailcraft.client.model.FramedSoilModel(model));
+        }
         for (net.minecraft.world.level.block.Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
             boolean ours = TrailCraft.MODID.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getNamespace());
             // листва азалии ванильная, но зимой у неё своя текстура — её модели тоже оборачиваем

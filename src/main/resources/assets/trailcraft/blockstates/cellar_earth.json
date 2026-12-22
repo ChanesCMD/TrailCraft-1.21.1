@@ -1,0 +1,67 @@
+{
+  "variants": {
+    "soil=dirt": {
+      "model": "trailcraft:block/cellar_earth/dirt"
+    },
+    "soil=coarse_dirt": {
+      "model": "trailcraft:block/cellar_earth/coarse_dirt"
+    },
+    "soil=podzol": {
+      "model": "trailcraft:block/cellar_earth/podzol"
+    },
+    "soil=mycelium": {
+      "model": "trailcraft:block/cellar_earth/mycelium"
+    },
+    "soil=rooted_dirt": {
+      "model": "trailcraft:block/cellar_earth/rooted_dirt"
+    },
+    "soil=moss_block": {
+      "model": "trailcraft:block/cellar_earth/moss_block"
+    },
+    "soil=mud": {
+      "model": "trailcraft:block/cellar_earth/mud"
+    },
+    "soil=muddy_mangrove_roots": {
+      "model": "trailcraft:block/cellar_earth/muddy_mangrove_roots"
+    },
+    "soil=burozem": {
+      "model": "trailcraft:block/cellar_earth/burozem"
+    },
+    "soil=chernozem": {
+      "model": "trailcraft:block/cellar_earth/chernozem"
+    },
+    "soil=zheltozem": {
+      "model": "trailcraft:block/cellar_earth/zheltozem"
+    },
+    "soil=peat": {
+      "model": "trailcraft:block/cellar_earth/peat"
+    },
+    "soil=loam": {
+      "model": "trailcraft:block/cellar_earth/loam"
+    },
+    "soil=clay_white": {
+      "model": "trailcraft:block/cellar_earth/clay_white"
+    },
+    "soil=clay_blue": {
+      "model": "trailcraft:block/cellar_earth/clay_blue"
+    },
+    "soil=clay_gray": {
+      "model": "trailcraft:block/cellar_earth/clay_gray"
+    },
+    "soil=clay_red": {
+      "model": "trailcraft:block/cellar_earth/clay_red"
+    },
+    "soil=silt": {
+      "model": "trailcraft:block/cellar_earth/silt"
+    },
+    "soil=rooted_burozem": {
+      "model": "trailcraft:block/cellar_earth/rooted_burozem"
+    },
+    "soil=rooted_chernozem": {
+      "model": "trailcraft:block/cellar_earth/rooted_chernozem"
+    },
+    "soil=rooted_zheltozem": {
+      "model": "trailcraft:block/cellar_earth/rooted_zheltozem"
+    }
+  }
+}

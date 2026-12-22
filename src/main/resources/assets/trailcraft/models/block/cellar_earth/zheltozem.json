@@ -1,0 +1,4 @@
+{
+  "parent": "trailcraft:block/zheltozem",
+  "render_type": "minecraft:cutout"
+}

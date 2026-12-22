@@ -1,0 +1,4 @@
+{
+  "parent": "trailcraft:block/rooted_burozem",
+  "render_type": "minecraft:cutout"
+}

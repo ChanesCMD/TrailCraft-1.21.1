@@ -336,7 +336,6 @@ public class ModItems {
     public static final DeferredItem<BlockItem> STRAW_BLOCK = ITEMS.registerSimpleBlockItem("straw_block", ModBlocks.STRAW_BLOCK);
     public static final DeferredItem<BlockItem> CHARCOAL_LAYER = ITEMS.registerSimpleBlockItem("charcoal_layer", ModBlocks.CHARCOAL_LAYER);
     public static final DeferredItem<BlockItem> STRAW_BED = ITEMS.registerSimpleBlockItem("straw_bed", ModBlocks.STRAW_BED);
-    public static final DeferredItem<BlockItem> CELLAR_WALL_EARTH = ITEMS.registerSimpleBlockItem("cellar_wall_earth", ModBlocks.CELLAR_WALL_EARTH);
     public static final DeferredItem<BlockItem> CELLAR_WALL_WOOD = ITEMS.registerSimpleBlockItem("cellar_wall_wood", ModBlocks.CELLAR_WALL_WOOD);
     public static final DeferredItem<BlockItem> CELLAR_WALL_STONE = ITEMS.registerSimpleBlockItem("cellar_wall_stone", ModBlocks.CELLAR_WALL_STONE);
     public static final DeferredItem<BlockItem> CELLAR_WALL_BRICK = ITEMS.registerSimpleBlockItem("cellar_wall_brick", ModBlocks.CELLAR_WALL_BRICK);

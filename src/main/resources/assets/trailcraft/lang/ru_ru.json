@@ -1552,7 +1552,7 @@
   "tooltip.trailcraft.food.spoiled": "Испорченная",
   "message.trailcraft.food.spoiled": "Эта еда испорчена",
   "message.trailcraft.food.stale": "Еда залежалая — питательность снижена",
-  "block.trailcraft.cellar_wall_earth": "Земля в обрешётке",
+  "block.trailcraft.cellar_earth": "Земля в обрешётке",
   "block.trailcraft.feather": "Перо",
   "item.trailcraft.feather": "Перо",
   "item.trailcraft.cellar_frame": "Обрешётка подвала",

@@ -8,7 +8,7 @@ import java.util.Map;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import io.github.ChanesCMD.trailcraft.block.FeatherBlock;
-import io.github.ChanesCMD.trailcraft.block.CellarWallEarthBlock;
+import io.github.ChanesCMD.trailcraft.block.CellarEarthBlock;
 import io.github.ChanesCMD.trailcraft.block.PebbleBlock;
 import io.github.ChanesCMD.trailcraft.block.SupportBlock;
 import io.github.ChanesCMD.trailcraft.block.CoalBurnerBlock;
@@ -586,8 +586,8 @@ public class ModBlocks {
     }
 
     // === ПОГРЕБ: 5 материалов стен, вентиляция, дверь и полка ===
-    public static final DeferredBlock<CellarWallEarthBlock> CELLAR_WALL_EARTH = BLOCKS.registerBlock("cellar_wall_earth",
-            CellarWallEarthBlock::new,
+    public static final DeferredBlock<CellarEarthBlock> CELLAR_EARTH = BLOCKS.registerBlock("cellar_earth",
+            CellarEarthBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(1.0f).sound(SoundType.GRAVEL));
     public static final DeferredBlock<Block> CELLAR_WALL_WOOD = BLOCKS.registerSimpleBlock("cellar_wall_wood",
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD));

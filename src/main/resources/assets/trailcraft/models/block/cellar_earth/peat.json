@@ -1,0 +1,4 @@
+{
+  "parent": "trailcraft:block/peat",
+  "render_type": "minecraft:cutout"
+}
