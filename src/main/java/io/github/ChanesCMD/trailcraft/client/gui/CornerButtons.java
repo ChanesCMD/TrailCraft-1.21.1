@@ -40,7 +40,7 @@ public final class CornerButtons {
         list.add(new Entry("map", MAP, CornerButtons::openMap));
         list.add(new Entry("voice", MIC, voice));
         list.add(new Entry("claims", FLAG, CornerButtons::openLand));
-        list.add(new Entry("guide", GUIDE, CornerButtons::soon));
+        list.add(new Entry("guide", GUIDE, CornerButtons::openGuide));
         return list;
     }
 
@@ -61,10 +61,12 @@ public final class CornerButtons {
         MapScreen.open();
     }
 
-    private static void soon() {
+    private static void openGuide() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            mc.player.displayClientMessage(Component.translatable("message.trailcraft.soon"), true);
+            // Гайдбук — отдельный экран; меню инвентаря на сервере нужно закрыть, как у карты и земель.
+            TrailInventoryScreen.closeInventoryMenu();
+            mc.setScreen(new GuideBookScreen());
         }
     }
 

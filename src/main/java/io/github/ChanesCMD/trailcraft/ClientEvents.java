@@ -68,17 +68,17 @@ public class ClientEvents {
     @SubscribeEvent
     public static void clientExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) {
         io.github.ChanesCMD.trailcraft.client.WoodChestItemRenderer.register(e);
-        // креозот и танин — ванильная вода в цвете жидкости
+        // креозот и танин — ванильная вода в цвете жидкости; у морской воды свои, более прозрачные текстуры
         for (io.github.ChanesCMD.trailcraft.init.ModFluids.Liquid liquid : io.github.ChanesCMD.trailcraft.init.ModFluids.ALL) {
             e.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
                 @Override
                 public net.minecraft.resources.ResourceLocation getStillTexture() {
-                    return net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/water_still");
+                    return stillTexture(liquid);
                 }
 
                 @Override
                 public net.minecraft.resources.ResourceLocation getFlowingTexture() {
-                    return net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/water_flow");
+                    return flowingTexture(liquid);
                 }
 
                 @Override
@@ -97,6 +97,26 @@ public class ClientEvents {
                 }
             }, liquid.type.get());
         }
+    }
+
+    /**
+     * Морская вода использует свои текстуры (scripts/gen_water.py): альфа 140 вместо 230,
+     * иначе море выглядело полностью непрозрачным. Пресная вода и креозот с танином — ванильная текстура.
+     */
+    private static net.minecraft.resources.ResourceLocation stillTexture(io.github.ChanesCMD.trailcraft.init.ModFluids.Liquid liquid) {
+        return seaWater(liquid)
+                ? net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "block/sea_water_still")
+                : net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/water_still");
+    }
+
+    private static net.minecraft.resources.ResourceLocation flowingTexture(io.github.ChanesCMD.trailcraft.init.ModFluids.Liquid liquid) {
+        return seaWater(liquid)
+                ? net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TrailCraft.MODID, "block/sea_water_flow")
+                : net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/water_flow");
+    }
+
+    private static boolean seaWater(io.github.ChanesCMD.trailcraft.init.ModFluids.Liquid liquid) {
+        return liquid == io.github.ChanesCMD.trailcraft.init.ModFluids.SEA_WATER;
     }
 
     /** Рюкзак на спине — у обоих видов скина игрока. */

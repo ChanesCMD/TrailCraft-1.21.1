@@ -101,7 +101,8 @@ public final class ModTiers {
     /** Нож слабее меча (у меча 3 и -2.4). */
     public static final int KNIFE_DAMAGE = 1;
     public static final float KNIFE_SPEED = -2.0f;
-    public static final float SICKLE_DAMAGE = 1.5f, SICKLE_SPEED = -2.2f;
+    /** Серп — лёгкий сборщик, а не оружие: слабее ножа и заметно слабее топора. */
+    public static final float SICKLE_DAMAGE = 1.0f, SICKLE_SPEED = -2.2f;
     public static final float SCYTHE_DAMAGE = 3.0f, SCYTHE_SPEED = -3.0f;
     public static final float SAW_DAMAGE = 1.0f, SAW_SPEED = -2.8f;
     public static final float CUTTERS_DAMAGE = 0.5f, CUTTERS_SPEED = -2.4f;
@@ -127,6 +128,11 @@ public final class ModTiers {
     public static final float SPEAR_KNOCKBACK_SPEED = 5.1f, SPEAR_DAMAGE_SPEED = 4.6f;
     /** Одну и ту же цель разгон задевает не чаще раза в столько тиков. */
     public static final int SPEAR_CONTACT_COOLDOWN = 10;
+    /**
+     * Метательное копьё в рукопашной — почти бесполезно: базовый удар 1 (модификатор 0 к базе игрока 1)
+     * и скорость 0.5 удара в секунду (модификатор -3.5 к базовым 4). Его роль — только бросок.
+     */
+    public static final float THROWING_SPEAR_MELEE_DAMAGE = 0.0f, THROWING_SPEAR_MELEE_SPEED = -3.5f;
     /** «Выпад»: толчок вперёд за уровень (блоков за тик), истощение за уровень и сколько еды нужно, чтобы он сработал. */
     public static final double LUNGE_IMPULSE = 0.458;
     public static final float LUNGE_EXHAUSTION = 4;

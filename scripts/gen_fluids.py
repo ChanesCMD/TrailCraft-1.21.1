@@ -130,7 +130,9 @@ def textures(client):
 def blocks():
     """Блок жидкости в мире: модель только с частицами (рисует его игра, как воду)."""
     for fluid in FLUIDS:
-        write(f"assets/{NS}/models/block/{fluid}.json", {"textures": {"particle": "minecraft:block/water_still"}})
+        # у морской воды своя, более прозрачная текстура (scripts/gen_water.py)
+        particle = f"{NS}:block/sea_water_still" if fluid == "sea_water" else "minecraft:block/water_still"
+        write(f"assets/{NS}/models/block/{fluid}.json", {"textures": {"particle": particle}})
         write(f"assets/{NS}/blockstates/{fluid}.json", {"variants": {"": {"model": f"{NS}:block/{fluid}"}}})
 
 

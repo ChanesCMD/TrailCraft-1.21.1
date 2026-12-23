@@ -74,7 +74,7 @@ public final class ModTools {
         // метательные копья: обычное копьё и 3 пера (item/ThrowingSpearItem, бросок — spear/ThrownSpear)
         for (Material m : Material.values()) {
             reg(m.id + "_throwing_spear", p -> new ThrowingSpearItem(m, p.durability(m.tier.getUses())
-                    .attributes(SwordItem.createAttributes(m.tier, ModTiers.KNIFE_DAMAGE, ModTiers.KNIFE_SPEED))));
+                    .attributes(ThrowingSpearItem.createAttributes())));
         }
         // серпы, косы, пилы, кусачки — по виду, внутри вида по материалу (так и во вкладке креатива)
         for (Material m : Material.values()) {
